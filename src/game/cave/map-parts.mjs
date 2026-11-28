@@ -1,12 +1,13 @@
-import {CAVE_TILE as TILE} from '../../../data/maps/cave/floors.mjs?v=cave-maps-1-stair-links-1-exploration-1-maze-2-stairs-2';
-import {drawStairwell,drawAscent} from './stair-art.mjs?v=cave-visual-1-stair-links-1-guardian-1-pair-1-stairs-2-rise-1-topdown-1-stone-1-side-2';
-import {createCaveTerrain,drawCaveRim} from './terrain-art.mjs?v=cave-visual-1-guardian-1-mountain-tunnel-1';
+import {TUNNEL_GATE_FIND} from '../../../data/maps/cave/finds.mjs?v=guardian-1-tunnel-puzzle-1';
+import {CAVE_TILE as TILE} from '../../../data/maps/cave/floors.mjs?v=cave-maps-1-stair-links-1-exploration-1-maze-2-stairs-2-tunnel-puzzle-1';
+import {drawStairwell,drawAscent} from './stair-art.mjs?v=cave-visual-1-stair-links-1-guardian-1-pair-1-stairs-2-rise-1-topdown-1-stone-1-side-2-tunnel-puzzle-1';
+import {createCaveTerrain,drawCaveRim} from './terrain-art.mjs?v=cave-visual-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1';
 
 export function createCaveMap(layout,{floorArt,wallArt,ledgeArt,crateArt}){
  const {ground,rim}=createCaveTerrain(layout,floorArt,wallArt);
  const paint=ground.getContext('2d');
  const objects=[];
- for(const {kind,origin:[col,row],id} of layout.features){
+ for(const {kind,origin:[col,row],id,rune,sequence} of layout.features){
   const x=col*TILE,y=row*TILE;
   switch(kind){
    case 'down':
@@ -14,6 +15,23 @@ export function createCaveMap(layout,{floorArt,wallArt,ledgeArt,crateArt}){
     break;
    case 'up':
     drawAscent(paint,col,row);
+    break;
+   case 'tunnel-gate':
+    objects.push({id:TUNNEL_GATE_FIND,depth:y+TILE,draw:ctx=>{
+     ctx.fillStyle='#211d20';
+     ctx.fillRect(x,y-14,TILE,TILE+14);
+     ctx.fillStyle='#564747';
+     for(let row=0;row<4;row++)ctx.fillRect(x+2,y-12+row*15,TILE-4,12);
+    }});
+    break;
+   case 'tunnel-rune':
+    objects.push({depth:y+TILE/2,draw:(ctx,foundItems,progress)=>{
+     ctx.drawImage(ledgeArt,x,y+TILE/2-ledgeArt.height);
+     ctx.fillStyle=progress>=sequence||foundItems.includes(TUNNEL_GATE_FIND)?'#fff3a2':rune.color;
+     ctx.font='bold 14px sans-serif';
+     ctx.textAlign='center';
+     ctx.fillText(rune.name[0],x+TILE/2,y+3);
+    }});
     break;
    case 'seal':
    case 'inscription':
@@ -42,9 +60,9 @@ export function createCaveMap(layout,{floorArt,wallArt,ledgeArt,crateArt}){
  }
  return {
   width:ground.width,height:ground.height,
-  draw(ctx,x,y,actors,foundItems){
+  draw(ctx,x,y,actors,foundItems,progress){
    ctx.drawImage(ground,0,0);
-   for(const item of [...objects,...actors].sort((a,b)=>a.depth-b.depth))if(!foundItems.includes(item.id))item.draw(ctx,foundItems);
+   for(const item of [...objects,...actors].sort((a,b)=>a.depth-b.depth))if(!foundItems.includes(item.id))item.draw(ctx,foundItems,progress);
    drawCaveRim(ctx,rim,x,y);
   }
  };

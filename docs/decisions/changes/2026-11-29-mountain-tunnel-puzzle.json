@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-11-29-mountain-tunnel-puzzle",
+  "kind": "user-approved",
+  "scopes": ["progression", "balance", "equipment"],
+  "affectedFiles": [
+    "docs/MAP_ENEMY_EQUIPMENT_RECONCILIATION.md",
+    "src/field/walk.mjs",
+    "src/game/battle/rules.mjs",
+    "src/game/shiomachi/interior-preview.mjs"
+  ],
+  "readBeforeEditing": [
+    "docs/MAP_ENEMY_EQUIPMENT_RECONCILIATION.md の東西出口と迂回路の位置を確認",
+    "docs/BALANCE_PROGRESSION_CONTRACT.md と docs/BATTLE_BALANCE.md の戦闘仕様を確認",
+    "data/maps/cave/floors.mjs と src/game/save/save-game.mjs の洞窟階層とセーブ仕様を確認",
+    "docs/FOUR_VILLAGES_EQUIPMENT_PLAN.md を確認。潮待村の室内はセーブモジュールのキャッシュ更新のみ"
+  ],
+  "previousDesign": "山越えの洞窟は一層の短い通路で、探索の分岐や開錠の仕掛けが少なかった。",
+  "intendedDifference": "両側の通路と支道を延長し、石碑から順序を読み解いて中央の岩戸を開く仕掛けを追加する。解いた結果を既存の発見フラグとして保存する。",
+  "impactAnalysis": "洞窟内の通過に謎解きが必要になり、歩数と遭遇機会が増える。旧版の洞窟内チェックポイントは同じ側の新しい入口へ移す。",
+  "preservedBoundaries": "フィールド上の東西口と既存の敵編成を維持する。攻守、報酬、段成長、装備には変更を加えない。",
+  "verification": "岩戸の閉鎖と開放時の経路、誤入力、保存後の開錠、滝側からの歩行と戦闘復帰、西口からの退出を検査する。",
+  "userEvidence": {
+    "status": "explicit-user-instruction",
+    "date": "2026-11-29",
+    "quote": "山越えの洞窟もっともっと長くして。\n謎解き要素も入れたい。",
+    "source": "本会話での山越えの洞窟の拡張と謎解きの依頼。紋と岩戸の構成は今回の制作判断。"
+  }
+}

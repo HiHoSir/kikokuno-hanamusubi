@@ -3,11 +3,11 @@ import {REGIONAL_ENEMIES} from '../../../data/maps/field/regional-enemies.mjs?v=
 // First-game one-hero B-formula v2 rules. Pure game logic: no DOM, timers, or assets.
 // Approved base/growth/T0–T6 values must match data/characters/hizuki-status.json.
 import {VILLAGE_FINDS} from '../../../data/maps/hozuki-village/finds.mjs';
-import {CAVE_FINDS} from '../../../data/maps/cave/finds.mjs?v=guardian-1';
+import {CAVE_FINDS} from '../../../data/maps/cave/finds.mjs?v=guardian-1-tunnel-puzzle-1';
 import {normalizeCoveShells} from '../../../data/maps/sea-cove/shells.mjs';
 import {SHIOMACHI_ARMORY_STOCK} from '../../../data/maps/shiomachi-village/armory.mjs?v=shiomachi-gear-1';
 
-import {CAVE_BOSS_ID} from '../../../data/maps/cave/floors.mjs?v=guardian-1';
+import {CAVE_BOSS_ID} from '../../../data/maps/cave/floors.mjs?v=guardian-1-tunnel-puzzle-1';
 
 export const PLAYER_KEY='kikokuno-hanamusubi-battle-player';
 const FINDS={...VILLAGE_FINDS,...CAVE_FINDS};

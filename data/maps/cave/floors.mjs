@@ -1,11 +1,11 @@
-import {CAVE_WHITE_SEAL,CAVE_BLACK_SEAL} from './finds.mjs?v=guardian-1';
+import {CAVE_WHITE_SEAL,CAVE_BLACK_SEAL,TUNNEL_GATE_FIND} from './finds.mjs?v=guardian-1-tunnel-puzzle-1';
 
 export const CAVE_TILE=48;
 export const MOUNTAIN_TUNNEL_NAME='山越えの洞窟';
 
 const tunnelPortals=[
- {place:'tunnel-west',entry:[2,11],exit:[2,12]},
- {place:'tunnel-east',entry:[24,11],exit:[24,12]}
+ {place:'tunnel-west',entry:[3,25],exit:[3,26]},
+ {place:'tunnel-east',entry:[41,25],exit:[41,26]}
 ];
 export const CAVE_BOSS_ID='cave-guardian';
 export const CAVE_TOOL_NAME='岩砕きの槌';
@@ -93,18 +93,44 @@ const floors=[
 ];
 
 export const MOUNTAIN_TUNNEL_FLOOR=floors.length;
+export const TUNNEL_LAYOUT_VERSION=2;
+const mountainGate=[22,12];
+const runes=[
+ {id:'water',name:'水紋',color:'#73b8cf'},
+ {id:'root',name:'根紋',color:'#a7bc7b'},
+ {id:'peak',name:'峰紋',color:'#d4b18b'}
+];
+const panel=(x)=>[runes[2],runes[0],runes[1]].map((rune,index)=>({
+ kind:'tunnel-rune',origin:[x,10+index*2],rune,sequence:runes.indexOf(rune)+1
+}));
+
+export function pressTunnelRune(progress,rune){
+ if(runes[progress]?.id!==rune)return {progress:0,message:'石の光が消えた。初めから刻み直せる。'};
+ const next=progress+1;
+ return {progress:next,open:next===runes.length,message:runes[progress].name+'が響いた。'};
+}
+
 floors.push({
- grid:gallery(27,13,[
-  [[2,12],[2,8],[6,8],[6,5],[11,5],[11,3],[16,3],[16,7],[21,7],[21,9],[24,9],[24,12]],
-  [[11,5],[11,8],[15,8],[15,7],[16,7]],
-  [[17,7],[17,10],[19,10]]
- ],[[4,7,7,9],[10,2,16,4],[14,6,19,8],[21,8,24,10]]),
+ grid:gallery(45,27,[
+  [[3,26],[3,22],[10,22],[10,18],[5,18],[5,13],[8,13],[8,8],[3,8],[3,4],[11,4],[11,7],[16,7],[16,12],[22,12]],
+  [[41,26],[41,21],[35,21],[35,17],[40,17],[40,13],[36,13],[36,9],[41,9],[41,4],[33,4],[33,7],[28,7],[28,12],[22,12]],
+  [[10,20],[15,20],[15,17],[17,17]],
+  [[5,15],[2,15],[2,12]],
+  [[8,10],[12,10],[12,13],[10,13]],
+  [[35,19],[30,19],[30,16],[27,16]],
+  [[40,15],[43,15],[43,12]],
+  [[36,11],[33,11],[33,14],[35,14]]
+ ],[[1,11,3,13],[41,11,43,13],[17,9,21,15],[23,9,27,15]]),
  name:MOUNTAIN_TUNNEL_NAME,entry:tunnelPortals[1].entry,
  portals:tunnelPortals,visibilityRadius:345,
- danger:(x,y)=>x>=6&&x<=20&&y<=9,
+ danger:(x,y)=>((x>=5&&x<=16)||(x>=28&&x<=40))&&y>=7&&y<=14,
  scenery:[
-  {kind:'inscription',origin:[4,7],text:'西口は南へ。東口へは、岩棚の先の広間を抜けて進め。'},
-  {kind:'inscription',origin:[23,8],text:'東口は南へ。西口へは、岩棚の広間を抜けて進め。'}
+  {kind:'inscription',origin:[2,12],text:'水を受けた根は岩の裂け目へ伸びる。深く張った根が、崩れそうな峰を支える。'},
+  {kind:'inscription',origin:[42,12],text:'水を受けた根は岩の裂け目へ伸びる。深く張った根が、崩れそうな峰を支える。'},
+  {kind:'inscription',origin:[20,15],text:'岩戸の刻文。「山を支えるものを、その育つ順に刻め。誤れば初めの石から」'},
+  {kind:'inscription',origin:[24,15],text:'岩戸の刻文。「山を支えるものを、その育つ順に刻め。誤れば初めの石から」'},
+  {kind:'tunnel-gate',origin:mountainGate},
+  ...panel(19),...panel(25)
  ]
 });
 
@@ -127,7 +153,8 @@ export function caveFeatureBlocks(feature,x,y){
   if(kind==='up')return Math.abs(dx)<25&&dy>=-16&&dy<20;
   return Math.abs(dx)<CAVE_TILE/2&&Math.abs(dy)<CAVE_TILE/2;
  }
- if(['cache','seal','inscription'].includes(kind))
+ if(kind==='tunnel-gate')return stairOffset(feature,x,y).every(offset=>Math.abs(offset)<CAVE_TILE/2);
+ if(['cache','seal','inscription','tunnel-rune'].includes(kind))
   return Math.hypot(x-(origin[0]+.5)*CAVE_TILE,y-(origin[1]+.5)*CAVE_TILE)<18;
  return false;
 }
@@ -157,6 +184,8 @@ export function caveEncounterTerrain(floor,x,y){
 // Opening a route changes both its drawn edges and its walking grid.
 export function caveLayout(floor,foundItems){
  const base=CAVE_FLOORS[floor];
+ if(floor===MOUNTAIN_TUNNEL_FLOOR&&foundItems.includes(TUNNEL_GATE_FIND))
+  return {...base,features:base.features.filter(feature=>feature.kind!=='tunnel-gate')};
  if(!base.shortcut||!foundItems.includes(CAVE_BLACK_SEAL))return base;
  const grid=base.grid.slice();
  for(const [row,left,right] of base.shortcut)

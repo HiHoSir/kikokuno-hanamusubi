@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CAVE_FLOORS,CAVE_TILE,CAVE_BOSS_ID,MOUNTAIN_TUNNEL_FLOOR,caveExitPlace,caveCellOpen,caveCellCenter,caveFeatureBlocks,caveStairAt,caveEncounterTerrain,caveLayout} from '../data/maps/cave/floors.mjs';
+import {CAVE_FLOORS,CAVE_TILE,CAVE_BOSS_ID,MOUNTAIN_TUNNEL_FLOOR,TUNNEL_LAYOUT_VERSION,pressTunnelRune,caveExitPlace,caveCellOpen,caveCellCenter,caveFeatureBlocks,caveStairAt,caveEncounterTerrain,caveLayout} from '../data/maps/cave/floors.mjs';
 import {DEFAULT_PLAYER,createBattle,collectFind,chooseCaveEncounter,normalizePlayer,readPlayer,savePlayer} from '../src/game/battle/rules.mjs';
+import {TUNNEL_GATE_FIND} from '../data/maps/cave/finds.mjs';
 import {makeWalk} from '../src/game/village/movement.mjs';
 import {saveManualGame,restoreSavedGame,manualSaveLabel} from '../src/game/save/save-game.mjs';
 
@@ -167,9 +168,42 @@ test('a mountain tunnel checkpoint keeps its location and dungeon name',()=>{
  const storage={getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value),removeItem:key=>data.delete(key)};
  const floor=MOUNTAIN_TUNNEL_FLOOR;
  const [x,y]=caveCellCenter(CAVE_FLOORS[floor].entry);
- const location={scene:'cave',position:{floor,x,y,face:1}};
+ const location={scene:'cave',position:{floor,x,y,face:1,tunnelLayout:TUNNEL_LAYOUT_VERSION}};
  const result=saveManualGame(location,storage);
  assert.ok(result.accepted);
  assert.match(manualSaveLabel(result.save),/^山越えの洞窟/);
  assert.deepEqual(restoreSavedGame('manual',storage,storage).save.location,location);
+});
+
+
+test('each side can solve the stone puzzle and the open gate survives saving player progress',()=>{
+ const index=MOUNTAIN_TUNNEL_FLOOR;
+ const closed=caveLayout(index,[]);
+ const crosses=(layout)=>{
+  const [west,east]=layout.portals;
+  const distances=new Map([[west.entry.join(','),0]]);
+  const queue=[west.entry];
+  for(const [x,y] of queue){
+   for(const [nx,ny] of [[x+1,y],[x-1,y],[x,y+1],[x,y-1]]){
+    const key=[nx,ny].join(',');
+    if(layout.grid[ny]?.[nx]!=='.'||distances.has(key)||
+       layout.features.some(f=>caveFeatureBlocks(f,...caveCellCenter([nx,ny]))))continue;
+    distances.set(key,distances.get([x,y].join(','))+1);
+    queue.push([nx,ny]);
+   }
+  }
+  return distances.get(east.entry.join(','));
+ };
+ assert.equal(crosses(closed),undefined);
+ assert.equal(pressTunnelRune(0,'peak').progress,0);
+ assert.equal(pressTunnelRune(1,'peak').progress,0);
+ let step={progress:0};
+ for(const rune of ['water','root','peak'])step=pressTunnelRune(step.progress,rune);
+ assert.equal(step.open,true);
+ const opened=collectFind(DEFAULT_PLAYER,TUNNEL_GATE_FIND);
+ assert.equal(opened.accepted,true);
+ const layout=caveLayout(index,normalizePlayer(opened.player).foundItems);
+ assert.ok(crosses(layout)>=100,'the open tunnel is at least 100 steps long');
+ for(const offset of [0,3])assert.equal(closed.features.filter(f=>f.kind==='tunnel-rune')
+  .slice(offset,offset+3).map(f=>f.sequence).join(','),'3,1,2');
 });

@@ -1,14 +1,14 @@
-import {CAVE_WHITE_SEAL,CAVE_BLACK_SEAL} from '../../../data/maps/cave/finds.mjs?v=guardian-1';
-import {CAVE_TILE,CAVE_FLOORS,CAVE_BOSS_ID,MOUNTAIN_TUNNEL_FLOOR,caveExitPlace,caveCellCenter,caveFeatureBlocks,caveStairAt,caveEncounterTerrain,caveLayout}
- from '../../../data/maps/cave/floors.mjs?v=cave-maps-1-stair-links-1-exploration-1-maze-2-stairs-2-rise-1-topdown-1-side-2-mountain-tunnel-1';
+import {CAVE_WHITE_SEAL,CAVE_BLACK_SEAL,TUNNEL_GATE_FIND} from '../../../data/maps/cave/finds.mjs?v=guardian-1-tunnel-puzzle-1';
+import {CAVE_TILE,CAVE_FLOORS,CAVE_BOSS_ID,MOUNTAIN_TUNNEL_FLOOR,TUNNEL_LAYOUT_VERSION,pressTunnelRune,caveExitPlace,caveCellCenter,caveFeatureBlocks,caveStairAt,caveEncounterTerrain,caveLayout}
+ from '../../../data/maps/cave/floors.mjs?v=cave-maps-1-stair-links-1-exploration-1-maze-2-stairs-2-rise-1-topdown-1-side-2-mountain-tunnel-1-tunnel-puzzle-1';
 import {hizukiWalkDistance,makeWalk} from '../village/movement.mjs?v=shared-walk-1';
 import {bindDialogue} from '../village/dialogue.mjs';
 import {drawCharacter} from '../village/residents.mjs';
 import {WORLD_SCENE_ZOOM} from '../ui/world-scale.mjs';
-import {BATTLE_REQUEST_KEY,readPlayer,savePlayer,collectFind,chooseCaveEncounter} from '../battle/rules.mjs?v=cave-quest-1-finds-1-guardian-1-pools-1-mountain-tunnel-1';
-import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-mountain-tunnel-1';
-import {CAVE_DARK} from './terrain-art.mjs?v=cave-visual-1-guardian-1-mountain-tunnel-1';
-import {createCaveMap} from './map-parts.mjs?v=cave-maps-1-stair-links-1-exploration-1-maze-2-stairs-2-rise-1-topdown-1-stone-1-side-2-mountain-tunnel-1';
+import {BATTLE_REQUEST_KEY,readPlayer,savePlayer,collectFind,chooseCaveEncounter} from '../battle/rules.mjs?v=cave-quest-1-finds-1-guardian-1-pools-1-mountain-tunnel-1-tunnel-puzzle-1';
+import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1';
+import {CAVE_DARK} from './terrain-art.mjs?v=cave-visual-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1';
+import {createCaveMap} from './map-parts.mjs?v=cave-maps-1-stair-links-1-exploration-1-maze-2-stairs-2-rise-1-topdown-1-stone-1-side-2-mountain-tunnel-1-tunnel-puzzle-1';
 
 const root=new URL('../../../',import.meta.url);
 const scene=document.querySelector('#scene'),load=document.querySelector('#load');
@@ -38,14 +38,14 @@ async function start(){
  const hero={bitmap:heroArt};
  let player=readPlayer();
  const bossDefeated=player.caveQuest.rockBreaker;
- let encounterRemaining;
+ let encounterRemaining,tunnelRuneProgress=0;
  const clear=()=>{inputs.clear();pending=null;};
  const dialogue=bindDialogue(clear,()=>startBattle({enemyId:CAVE_BOSS_ID,count:1}));
- function tell(text){
+ function tell(text,duration=3000){
   notice.textContent=text;
   notice.hidden=false;
   clearTimeout(timer);
-  timer=setTimeout(()=>{notice.hidden=true;},3000);
+  timer=setTimeout(()=>{notice.hidden=true;},duration);
  }
  function enter(index,cell,point){
   clear();
@@ -74,7 +74,8 @@ async function start(){
   tell(layout.name??'地下'+(floor+1)+'階');
   window.parent?.KIKOKU_GAME?.autosave?.(window);
  }
- const snapshot=()=>({scene:'cave',position:{x,y,face,floor}});
+ const snapshot=()=>({scene:'cave',position:{x,y,face,floor,
+  ...(floor===MOUNTAIN_TUNNEL_FLOOR?{tunnelLayout:TUNNEL_LAYOUT_VERSION}:{})}});
  function occupied(px,py){
   if(layout.features.some(feature=>(feature.kind!=='cache'||!player.foundItems.includes(feature.id))&&caveFeatureBlocks(feature,px,py)))return true;
   if(!layout.boss||bossDefeated)return false;
@@ -86,7 +87,11 @@ async function start(){
  const returning=from==='guardian';
  const portal=CAVE_FLOORS[MOUNTAIN_TUNNEL_FLOOR].portals.find(({place})=>place===from);
  const initial=restored?.floor??(portal?MOUNTAIN_TUNNEL_FLOOR:returning?2:0);
- enter(initial,portal?.entry??CAVE_FLOORS[initial].entry,restored);
+ const legacyTunnel=initial===MOUNTAIN_TUNNEL_FLOOR&&restored&&restored.tunnelLayout!==TUNNEL_LAYOUT_VERSION;
+ const entry=legacyTunnel
+  ?CAVE_FLOORS[initial].portals[restored.x<13*tile?0:1].entry
+  :portal?.entry??CAVE_FLOORS[initial].entry;
+ enter(initial,entry,legacyTunnel?null:restored);
  if(returning&&bossDefeated)tell('岩砕きの槌を手に入れた。');
  load.hidden=true;
 
@@ -105,15 +110,35 @@ async function start(){
   }
   const [dx,dy]=Object.values(directions).find(([, ,row])=>row===face);
   const cache=layout.features.find(feature=>{
-   if(!['cache','seal','inscription','drop'].includes(feature.kind))return false;
+   if(!['cache','seal','inscription','drop','tunnel-rune','tunnel-gate'].includes(feature.kind))return false;
    if(feature.kind==='cache'&&player.foundItems.includes(feature.id))return false;
    const [tx,ty]=caveCellCenter(feature.origin);
    if(feature.kind==='drop')return dy===1&&y<ty&&ty-y<62&&Math.abs(x-tx)<26;
    return Math.hypot(tx-x,ty-y)<62&&(tx-x)*dx+(ty-y)*dy>0;
   });
   if(cache){
+   if(cache.kind==='tunnel-gate'){
+    tell('岩戸は動かない。そばの三つの石に紋が刻まれている。');
+    return;
+   }
+   if(cache.kind==='tunnel-rune'){
+    if(player.foundItems.includes(TUNNEL_GATE_FIND)){
+     tell(cache.rune.name+'の石。岩戸は開いている。');
+     return;
+    }
+    const step=pressTunnelRune(tunnelRuneProgress,cache.rune.id);
+    tunnelRuneProgress=step.progress;
+    if(step.open){
+     const opened=collectFind(readPlayer(),TUNNEL_GATE_FIND);
+     player=savePlayer(opened.player);
+     layout=caveLayout(floor,player.foundItems);
+     window.parent?.KIKOKU_GAME?.autosave?.(window);
+     tell(opened.message);
+    }else tell(cache.rune.name+'の石。'+step.message);
+    return;
+   }
    if(cache.kind==='inscription'){
-    tell(cache.text);
+    tell(cache.text,6500);
     return;
    }
    if(cache.kind==='drop'){
@@ -179,7 +204,7 @@ async function start(){
    const [bx,by]=caveCellCenter(layout.boss);
    actors.push({depth:by,draw:ctx=>ctx.drawImage(bossArt,bx-bossArt.width/2,by-bossArt.height+7)});
   }
-  terrain.draw(ctx,x,y,actors,player.foundItems);
+  terrain.draw(ctx,x,y,actors,player.foundItems,tunnelRuneProgress);
   if(layout.visibilityRadius){
    const radius=layout.visibilityRadius;
    const shade=ctx.createRadialGradient(x,y-28,radius*.42,x,y-28,radius);

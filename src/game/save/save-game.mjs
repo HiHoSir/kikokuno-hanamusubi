@@ -1,8 +1,8 @@
 // Two independent checkpoints: a user-written slot and a rotating autosave.
 // Existing live player/story keys remain unchanged.
 // Save data is not uploaded; Safari may erase site storage when website data is cleared.
-import {CAVE_FLOORS,MOUNTAIN_TUNNEL_FLOOR,MOUNTAIN_TUNNEL_NAME,caveCellCenter} from '../../../data/maps/cave/floors.mjs?v=maze-2-mountain-tunnel-1';
-import {PLAYER_KEY,DEFAULT_PLAYER,normalizePlayer,readPlayer,FIELD_RETURN_KEY,BATTLE_REQUEST_KEY} from '../battle/rules.mjs?v=shiomachi-gear-1-cave-quest-1-finds-1-guardian-1';
+import {CAVE_FLOORS,MOUNTAIN_TUNNEL_FLOOR,MOUNTAIN_TUNNEL_NAME,TUNNEL_LAYOUT_VERSION,caveCellCenter} from '../../../data/maps/cave/floors.mjs?v=maze-2-mountain-tunnel-1-tunnel-puzzle-1';
+import {PLAYER_KEY,DEFAULT_PLAYER,normalizePlayer,readPlayer,FIELD_RETURN_KEY,BATTLE_REQUEST_KEY} from '../battle/rules.mjs?v=shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-tunnel-puzzle-1';
 import {CHAPTER_ONE_KEY,CHAPTER_ONE_STAGES,normalizeStage,readStoryStage,
   USHIOHEI_HAMMER_KEY,hasUshioheiCelebratedHammer
 } from '../story/chapter-one.mjs?v=ushiohei-hammer-1';
@@ -30,6 +30,8 @@ function normalizeLocation(source){
   if(source.scene==='cave'){
     if(!Number.isInteger(point.floor)||point.floor<0||point.floor>=CAVE_FLOORS.length)return null;
     position.floor=point.floor;
+    if(point.floor===MOUNTAIN_TUNNEL_FLOOR&&point.tunnelLayout===TUNNEL_LAYOUT_VERSION)
+      position.tunnelLayout=point.tunnelLayout;
   }
   if(source.scene==='interiors'){
     const building=source.building;

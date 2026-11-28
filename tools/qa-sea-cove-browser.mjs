@@ -283,7 +283,7 @@ try{
  await coveAt(336,1296);
  await page.screenshot({path:'artifacts/sea-cove-south-exit.png'});
  await moveSouth('keydown');
- await fieldAt(49,52);
+ await fieldAt(49,53);
  assert.match(page.frames().find(frame=>frame.url().includes('/src/field/')).url(),/from=cove/);
  assert.deepEqual(errors,[],'no runtime JS exceptions or missing local assets');
  // Verify the public Pages review with the *same* real production renderer.

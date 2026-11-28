@@ -18,10 +18,10 @@ export function createCaveMap(layout,{floorArt,wallArt,ledgeArt,crateArt}){
     break;
    case 'tunnel-gate':
     objects.push({id:TUNNEL_GATE_FIND,depth:y+TILE,draw:ctx=>{
-     ctx.fillStyle='#211d20';
-     ctx.fillRect(x,y-14,TILE,TILE+14);
-     ctx.fillStyle='#564747';
-     for(let row=0;row<4;row++)ctx.fillRect(x+2,y-12+row*15,TILE-4,12);
+     ctx.drawImage(wallArt,0,0,TILE,TILE+14,x,y-14,TILE,TILE+14);
+     ctx.fillStyle='#131b22';
+     ctx.fillRect(x+TILE/2-1,y-14,2,TILE+14);
+     ctx.fillRect(x,y+TILE-3,TILE,3);
     }});
     break;
    case 'tunnel-rune':

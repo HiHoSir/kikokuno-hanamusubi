@@ -123,7 +123,7 @@ floors.push({
  ],[[1,11,3,13],[41,11,43,13],[17,9,21,15],[23,9,27,15]]),
  name:MOUNTAIN_TUNNEL_NAME,entry:tunnelPortals[1].entry,
  portals:tunnelPortals,visibilityRadius:345,
- danger:(x,y)=>((x>=5&&x<=16)||(x>=28&&x<=40))&&y>=5&&y<=21,
+ danger:(x,y)=>((x>=5&&x<=16)||(x>=28&&x<=40))&&y>=7&&y<=14,
  scenery:[
   {kind:'inscription',origin:[2,12],text:'水を受けた根は岩の裂け目へ伸びる。深く張った根が、崩れそうな峰を支える。'},
   {kind:'inscription',origin:[42,12],text:'水を受けた根は岩の裂け目へ伸びる。深く張った根が、崩れそうな峰を支える。'},

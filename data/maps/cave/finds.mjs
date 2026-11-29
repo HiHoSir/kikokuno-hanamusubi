@@ -7,6 +7,10 @@ export const CAVE_FINDS={
  [CAVE_WHITE_SEAL]:{message:'白い石が沈んだ。奥で何かがきしんだ。'},
  [CAVE_BLACK_SEAL]:{message:'黒い石が沈み、岩壁の奥で抜け道が開いた！'},
  'cave-sealed-passage':{item:'dango'},
+ 'tunnel-east-inscription-cache':{item:'onigiri'},
+ 'tunnel-west-inscription-cache':{item:'onigiri'},
+ 'tunnel-east-lower-cache':{item:'dango'},
+ 'tunnel-west-lower-cache':{item:'dango'},
  'cave-entry-shelf':{item:'herb'},
  'cave-upper-passage':{item:'dango'},
  'cave-guardian-alcove':{item:'onigiri'}

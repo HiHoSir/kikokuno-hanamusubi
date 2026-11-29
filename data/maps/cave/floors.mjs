@@ -144,7 +144,9 @@ floors.push({
  ],
  scenery:[
   {kind:'inscription',origin:[2,12],text:growthClue},
-  {kind:'inscription',origin:[42,12],text:growthClue}
+  {kind:'inscription',origin:[42,12],text:growthClue},
+  {kind:'cache',origin:[1,11],id:'tunnel-west-inscription-cache'},
+  {kind:'cache',origin:[43,11],id:'tunnel-east-inscription-cache'}
  ]
 },{
  grid:gallery(45,26,[
@@ -161,6 +163,8 @@ floors.push({
  scenery:[
   {kind:'inscription',origin:[20,15],text:'岩戸の刻文。「山を支えるものを、その育つ順に刻め。誤れば初めの石から」'},
   {kind:'inscription',origin:[24,15],text:'岩戸の刻文。「山を支えるものを、その育つ順に刻め。誤れば初めの石から」'},
+  {kind:'cache',origin:[10,14],id:'tunnel-west-lower-cache'},
+  {kind:'cache',origin:[34,14],id:'tunnel-east-lower-cache'},
   {kind:'tunnel-gate',origin:mountainGate},
   ...panel(19),...panel(25)
  ]

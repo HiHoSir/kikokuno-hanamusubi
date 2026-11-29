@@ -1,11 +1,11 @@
 import {CAVE_WHITE_SEAL,CAVE_BLACK_SEAL,TUNNEL_GATE_FIND} from '../../../data/maps/cave/finds.mjs?v=guardian-1-tunnel-puzzle-1';
 import {CAVE_TILE,CAVE_FLOORS,CAVE_BOSS_ID,MOUNTAIN_TUNNEL_FLOOR,TUNNEL_LAYOUT_VERSION,pressTunnelRune,caveExitPlace,caveCellCenter,caveFeatureBlocks,caveStairAt,caveStairDestination,caveEncounterTerrain,caveLayout}
- from '../../../data/maps/cave/floors.mjs?v=cave-maps-1-stair-links-1-exploration-1-maze-2-stairs-2-rise-1-topdown-1-side-2-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';
+ from '../../../data/maps/cave/floors.mjs?v=cave-maps-1-stair-links-1-exploration-1-maze-2-stairs-2-rise-1-topdown-1-side-2-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-supplies-1';
 import {hizukiWalkDistance,makeWalk} from '../village/movement.mjs?v=shared-walk-1';
 import {bindDialogue} from '../village/dialogue.mjs';
 import {drawCharacter} from '../village/residents.mjs';
 import {WORLD_SCENE_ZOOM} from '../ui/world-scale.mjs';
-import {BATTLE_REQUEST_KEY,readPlayer,savePlayer,collectFind,chooseCaveEncounter} from '../battle/rules.mjs?v=cave-quest-1-finds-1-guardian-1-pools-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';
+import {BATTLE_REQUEST_KEY,readPlayer,savePlayer,collectFind,chooseCaveEncounter} from '../battle/rules.mjs?v=cave-quest-1-finds-1-guardian-1-pools-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-supplies-1';
 import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';
 import {CAVE_DARK} from './terrain-art.mjs?v=cave-visual-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';
 import {createCaveMap} from './map-parts.mjs?v=cave-maps-1-stair-links-1-exploration-1-maze-2-stairs-2-rise-1-topdown-1-stone-1-side-2-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';

@@ -1,8 +1,8 @@
 // Two independent checkpoints: a user-written slot and a rotating autosave.
 // Existing live player/story keys remain unchanged.
 // Save data is not uploaded; Safari may erase site storage when website data is cleared.
-import {CAVE_FLOORS,MOUNTAIN_TUNNEL_FLOOR,MOUNTAIN_TUNNEL_NAME,TUNNEL_LAYOUT_VERSION,caveCellCenter} from '../../../data/maps/cave/floors.mjs?v=maze-2-mountain-tunnel-1-tunnel-puzzle-1';
-import {PLAYER_KEY,DEFAULT_PLAYER,normalizePlayer,readPlayer,FIELD_RETURN_KEY,BATTLE_REQUEST_KEY} from '../battle/rules.mjs?v=shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-tunnel-puzzle-1';
+import {CAVE_FLOORS,MOUNTAIN_TUNNEL_NAME,TUNNEL_LAYOUT_VERSION,caveCellCenter} from '../../../data/maps/cave/floors.mjs?v=maze-2-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';
+import {PLAYER_KEY,DEFAULT_PLAYER,normalizePlayer,readPlayer,FIELD_RETURN_KEY,BATTLE_REQUEST_KEY} from '../battle/rules.mjs?v=shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1';
 import {CHAPTER_ONE_KEY,CHAPTER_ONE_STAGES,normalizeStage,readStoryStage,
   USHIOHEI_HAMMER_KEY,hasUshioheiCelebratedHammer
 } from '../story/chapter-one.mjs?v=ushiohei-hammer-1';
@@ -30,7 +30,7 @@ function normalizeLocation(source){
   if(source.scene==='cave'){
     if(!Number.isInteger(point.floor)||point.floor<0||point.floor>=CAVE_FLOORS.length)return null;
     position.floor=point.floor;
-    if(point.floor===MOUNTAIN_TUNNEL_FLOOR&&point.tunnelLayout===TUNNEL_LAYOUT_VERSION)
+    if(CAVE_FLOORS[point.floor].name&&(point.tunnelLayout===TUNNEL_LAYOUT_VERSION||point.tunnelLayout===2))
       position.tunnelLayout=point.tunnelLayout;
   }
   if(source.scene==='interiors'){
@@ -150,7 +150,7 @@ export function startNewGame(storage=globalThis.localStorage,session=globalThis.
 }
 export function manualSaveLabel(save){
   if(!save)return '記録なし';
-  const area=save.location.scene==='cave'&&save.location.position.floor===MOUNTAIN_TUNNEL_FLOOR
+  const area=save.location.scene==='cave'&&CAVE_FLOORS[save.location.position.floor]?.name
     ?MOUNTAIN_TUNNEL_NAME:SCENES[save.location.scene];
   return area+'　'+save.player.lv+'段　'+save.player.gold+'両';
 }

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-11-29-mountain-tunnel-floors",
+  "kind": "user-approved",
+  "scopes": [
+    "progression",
+    "balance",
+    "equipment"
+  ],
+  "affectedFiles": [
+    "docs/MAP_ENEMY_EQUIPMENT_RECONCILIATION.md",
+    "src/field/walk.mjs",
+    "src/game/battle/rules.mjs",
+    "src/game/shiomachi/interior-preview.mjs"
+  ],
+  "readBeforeEditing": [
+    "docs/MAP_ENEMY_EQUIPMENT_RECONCILIATION.md の東西出口と迂回路の位置を確認",
+    "docs/BALANCE_PROGRESSION_CONTRACT.md と docs/BATTLE_BALANCE.md の戦闘仕様を確認",
+    "data/maps/cave/floors.mjs と src/game/save/save-game.mjs の洞窟階層とセーブ仕様を確認",
+    "docs/FOUR_VILLAGES_EQUIPMENT_PLAN.md を確認。潮待村の室内はセーブモジュールのキャッシュ更新のみ"
+  ],
+  "previousDesign": "山越えの洞窟は長い単層の迷路で、東西の通路を三つの紋の岩戸が隔てている。",
+  "intendedDifference": "東西の入口は上層に置く。地下1階の支道に手がかり、地下2階の広間に三つの紋と岩戸を置き、反対側の階段で上層に戻る。",
+  "impactAnalysis": "初回は東西どちらからでも上層・地下1階・地下2階を通る。既存の開錠は保存し、旧配置の洞窟内チェックポイントは同じ側の上層入口へ移す。",
+  "preservedBoundaries": "フィールド上の東西口と既存の敵編成を維持する。攻守、報酬、段成長、装備には変更を加えない。",
+  "verification": "双方向の階段と岩戸解錠前後の経路を検査し、ブラウザで階層移動、戦闘復帰、保存後の地下2階への復帰、反対側への退出を確認する。",
+  "userEvidence": {
+    "status": "explicit-user-instruction",
+    "date": "2026-11-29",
+    "quote": "いや、階層を増やしたりしてほしかったんだけど。",
+    "source": "本会話の階層追加の依頼。3層の役割と階段の位置は今回の制作判断。"
+  }
+}

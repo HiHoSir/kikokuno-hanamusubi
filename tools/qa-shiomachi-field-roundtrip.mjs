@@ -714,7 +714,13 @@ try{
  await enterTunnel('tunnel-east',[59,21]);
  const beforeTunnel=caveEncounters;
  const tunnelEnemy='晶殻ヤドカリ';
- await walkCave([[41,21],[35,21],[35,17],[40,17],[40,13],[41,13],[41,12]],tunnelEnemy);
+ const stairsTo=async(level)=>{
+  await caveButton.click();
+  await cave.locator('#scene[data-floor="'+level+'"]').waitFor();
+ };
+ await walkCave([[41,21],[35,21],[35,17]],tunnelEnemy);
+ await stairsTo(5);
+ await walkCave([[40,17],[40,13],[41,13],[41,12]],tunnelEnemy);
  await cave.locator('#scene').evaluate(()=>{
   dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));
   dispatchEvent(new KeyboardEvent('keyup',{key:'ArrowRight'}));
@@ -723,7 +729,9 @@ try{
   .KIKOKU_SAVE_SNAPSHOT().position.face===2);
  await caveButton.click();
  assert.match(await cave.locator('#notice').textContent(),/根は岩の裂け目/);
- await walkCave([[41,13],[40,13],[36,13],[36,9],[41,9],[41,4],[33,4],[33,7],[28,7],[28,12],[27,12],[27,10],[26,10]],tunnelEnemy);
+ await walkCave([[41,13],[40,13],[36,13],[36,9],[41,9],[41,4],[33,4],[33,7],[28,7],[28,10]],tunnelEnemy);
+ await stairsTo(6);
+ await walkCave([[31,18],[35,18],[35,15],[28,15],[28,12],[27,12],[27,10],[26,10]],tunnelEnemy);
  let panelRow=10;
  const stone=async(row,message)=>{
   // Approach the panel from the east to put the stone in front of the hero.
@@ -738,8 +746,11 @@ try{
  await stone(10,/岩戸が開いた/);
  const puzzlePosition=await cave.locator('#scene').evaluate(()=>window.KIKOKU_SAVE_SNAPSHOT().position);
  await snapshotAt('cave',puzzlePosition,'/src/game/cave/?qa=tunnel-puzzle-reload');
- await walkCave([[26,11],[23,11],[23,12],[21,12],[21,11],[17,11],[17,12],[16,12],[16,7],[11,7],[11,4],[3,4],[3,8],
-  [8,8],[8,13],[5,13],[5,18],[10,18],[10,22],[3,22],[3,25]],tunnelEnemy);
+ await walkCave([[26,11],[23,11],[23,12],[21,12],[21,11],[17,11],[17,12],[16,12],[16,15],[9,15],[9,18],[13,18],[13,23]],tunnelEnemy);
+ await stairsTo(5);
+ await walkCave([[16,7],[11,7],[11,4],[3,4],[3,8],[8,8],[8,13],[5,13],[5,18],[10,18]],tunnelEnemy);
+ await stairsTo(4);
+ await walkCave([[10,22],[3,22],[3,25]],tunnelEnemy);
  assert.ok(caveEncounters>beforeTunnel,'the tunnel produced its own battle and restored the walk');
  await exitTunnel('tunnel-west',[46,14]);
  await page.screenshot({path:'artifacts/mountain-tunnel-west.png'});

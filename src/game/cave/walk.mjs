@@ -1,14 +1,14 @@
 import {CAVE_WHITE_SEAL,CAVE_BLACK_SEAL,TUNNEL_GATE_FIND} from '../../../data/maps/cave/finds.mjs?v=guardian-1-tunnel-puzzle-1';
-import {CAVE_TILE,CAVE_FLOORS,CAVE_BOSS_ID,MOUNTAIN_TUNNEL_FLOOR,TUNNEL_LAYOUT_VERSION,pressTunnelRune,caveExitPlace,caveCellCenter,caveFeatureBlocks,caveStairAt,caveEncounterTerrain,caveLayout}
- from '../../../data/maps/cave/floors.mjs?v=cave-maps-1-stair-links-1-exploration-1-maze-2-stairs-2-rise-1-topdown-1-side-2-mountain-tunnel-1-tunnel-puzzle-1';
+import {CAVE_TILE,CAVE_FLOORS,CAVE_BOSS_ID,MOUNTAIN_TUNNEL_FLOOR,TUNNEL_LAYOUT_VERSION,pressTunnelRune,caveExitPlace,caveCellCenter,caveFeatureBlocks,caveStairAt,caveStairDestination,caveEncounterTerrain,caveLayout}
+ from '../../../data/maps/cave/floors.mjs?v=cave-maps-1-stair-links-1-exploration-1-maze-2-stairs-2-rise-1-topdown-1-side-2-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';
 import {hizukiWalkDistance,makeWalk} from '../village/movement.mjs?v=shared-walk-1';
 import {bindDialogue} from '../village/dialogue.mjs';
 import {drawCharacter} from '../village/residents.mjs';
 import {WORLD_SCENE_ZOOM} from '../ui/world-scale.mjs';
-import {BATTLE_REQUEST_KEY,readPlayer,savePlayer,collectFind,chooseCaveEncounter} from '../battle/rules.mjs?v=cave-quest-1-finds-1-guardian-1-pools-1-mountain-tunnel-1-tunnel-puzzle-1';
-import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1';
-import {CAVE_DARK} from './terrain-art.mjs?v=cave-visual-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1';
-import {createCaveMap} from './map-parts.mjs?v=cave-maps-1-stair-links-1-exploration-1-maze-2-stairs-2-rise-1-topdown-1-stone-1-side-2-mountain-tunnel-1-tunnel-puzzle-1';
+import {BATTLE_REQUEST_KEY,readPlayer,savePlayer,collectFind,chooseCaveEncounter} from '../battle/rules.mjs?v=cave-quest-1-finds-1-guardian-1-pools-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';
+import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';
+import {CAVE_DARK} from './terrain-art.mjs?v=cave-visual-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';
+import {createCaveMap} from './map-parts.mjs?v=cave-maps-1-stair-links-1-exploration-1-maze-2-stairs-2-rise-1-topdown-1-stone-1-side-2-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';
 
 const root=new URL('../../../',import.meta.url);
 const scene=document.querySelector('#scene'),load=document.querySelector('#load');
@@ -71,11 +71,11 @@ async function start(){
   document.title=title+'｜鬼哭の花結び';
   if(window.frameElement)window.frameElement.title='鬼哭の花結び '+title;
   document.querySelector('main').setAttribute('aria-label',title);
-  tell(layout.name??'地下'+(floor+1)+'階');
+  tell(layout.level??'地下'+(floor+1)+'階');
   window.parent?.KIKOKU_GAME?.autosave?.(window);
  }
  const snapshot=()=>({scene:'cave',position:{x,y,face,floor,
-  ...(floor===MOUNTAIN_TUNNEL_FLOOR?{tunnelLayout:TUNNEL_LAYOUT_VERSION}:{})}});
+  ...(layout.name?{tunnelLayout:TUNNEL_LAYOUT_VERSION}:{})}});
  function occupied(px,py){
   if(layout.features.some(feature=>(feature.kind!=='cache'||!player.foundItems.includes(feature.id))&&caveFeatureBlocks(feature,px,py)))return true;
   if(!layout.boss||bossDefeated)return false;
@@ -89,16 +89,15 @@ async function start(){
  const initial=restored?.floor??(portal?MOUNTAIN_TUNNEL_FLOOR:returning?2:0);
  const legacyTunnel=initial===MOUNTAIN_TUNNEL_FLOOR&&restored&&restored.tunnelLayout!==TUNNEL_LAYOUT_VERSION;
  const entry=legacyTunnel
-  ?CAVE_FLOORS[initial].portals[restored.x<13*tile?0:1].entry
+  ?CAVE_FLOORS[initial].portals[restored.x<(restored.tunnelLayout===2?22:13)*tile?0:1].entry
   :portal?.entry??CAVE_FLOORS[initial].entry;
  enter(initial,entry,legacyTunnel?null:restored);
  if(returning&&bossDefeated)tell('岩砕きの槌を手に入れた。');
  load.hidden=true;
 
  function useStair(stair){
-  const next=floor+(stair.kind==='down'?1:-1);
-  const arrival=stair.kind==='down'?CAVE_FLOORS[next].up:CAVE_FLOORS[next].down;
-  enter(next,arrival.approach);
+  const destination=caveStairDestination(floor,stair);
+  enter(destination.floor,destination.entry);
  }
  function interact(){
   if(leaving||paused)return;
@@ -244,7 +243,7 @@ async function start(){
    if(moving&&caveEncounterTerrain(floor,x,y)&&!caveStairAt(floor,x,y)){
     encounterRemaining-=travel;
     if(encounterRemaining<=0){
-     const encounter=chooseCaveEncounter(Math.random,floor===MOUNTAIN_TUNNEL_FLOOR?'mountain-cave':'shrine-cave');
+     const encounter=chooseCaveEncounter(Math.random,layout.name?'mountain-cave':'shrine-cave');
      if(startBattle(encounter))return;
      encounterRemaining=tile*9;
     }

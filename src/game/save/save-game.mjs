@@ -7,6 +7,9 @@ import {CHAPTER_ONE_KEY,CHAPTER_ONE_STAGES,normalizeStage,readStoryStage,
   USHIOHEI_HAMMER_KEY,hasUshioheiCelebratedHammer
 } from '../story/chapter-one.mjs?v=ushiohei-hammer-1';
 
+import {SHIOMACHI_ARMORY_STOCK} from '../../../data/maps/shiomachi-village/armory.mjs';
+import {VISITS_KEY,readVisits,knownVillages} from '../story/inn-rescue.mjs';
+
 export const MANUAL_SAVE_KEY='kikokuno-hanamusubi-manual-save';
 export const AUTO_SAVE_KEY='kikokuno-hanamusubi-auto-save';
 export const RESTORE_POSITION_KEY='kikokuno-hanamusubi-restore-position';
@@ -27,6 +30,11 @@ function normalizeLocation(source){
   const position={x:point.x,y:point.y};
   if(Number.isInteger(point.face)&&point.face>=0&&point.face<=3)position.face=point.face;
   if(Number.isInteger(point.row)&&point.row>=0&&point.row<=3)position.row=point.row;
+  if(point.inn===true&&(source.scene==='shiomachi'||source.scene==='kozuene'||
+     source.scene==='interiors'&&source.building==='inn-southeast')){
+    position.inn=true;
+    if(point.rescued===true)position.rescued=true;
+  }
   if(source.scene==='cave'){
     if(!Number.isInteger(point.floor)||point.floor<0||point.floor>=CAVE_FLOORS.length)return null;
     position.floor=point.floor;
@@ -50,8 +58,11 @@ export function readSavedGame(slot='manual',storage=globalThis.localStorage){
     const location=normalizeLocation(raw.location);
     if(!location||!CHAPTER_ONE_STAGES.includes(raw.story))return null;
     if(!Number.isFinite(Date.parse(raw.savedAt)))return null;
-    return {version:1,savedAt:raw.savedAt,player:normalizePlayer(raw.player),
-      story:normalizeStage(raw.story),ushioheiHammerCelebrated:raw.ushioheiHammerCelebrated===true,location};
+    const player=normalizePlayer(raw.player);
+    // Before visits were recorded, a purchase from the port proves a visit there.
+    const legacyVisits=SHIOMACHI_ARMORY_STOCK.some(item=>player.equipmentInventory[item.id]>0)?['shiomachi']:[];
+    return {version:1,savedAt:raw.savedAt,player,
+      visitedVillages:knownVillages(raw.visitedVillages??legacyVisits,location.scene),story:normalizeStage(raw.story),ushioheiHammerCelebrated:raw.ushioheiHammerCelebrated===true,location};
   }catch{return null;}
 }
 export const readManualGame=(storage=globalThis.localStorage)=>readSavedGame('manual',storage);
@@ -61,10 +72,13 @@ export function saveGame(slot,location,storage=globalThis.localStorage,now=Date.
   if(!key)return {accepted:false,message:'保存先を選んでください。'};
   const clean=normalizeLocation(location);
   if(!clean)return {accepted:false,message:'現在地を取得できません。移動後にもう一度お試しください。'};
-  const save={version:1,savedAt:new Date(now()).toISOString(),
+  const previousVisits=readVisits(storage);
+  const visitedVillages=knownVillages(previousVisits,clean.scene);
+  const save={visitedVillages,version:1,savedAt:new Date(now()).toISOString(),
     player:readPlayer(storage),story:readStoryStage(storage),
     ushioheiHammerCelebrated:hasUshioheiCelebratedHammer(storage),location:clean};
   try{
+    if(visitedVillages.length!==previousVisits.length)storage.setItem(VISITS_KEY,JSON.stringify(visitedVillages));
     storage.setItem(key,JSON.stringify(save));
     if(!readSavedGame(slot,storage))throw Error('save verification failed');
     return {accepted:true,save,message:slot==='manual'?'記録しました。':'自動保存しました。'};
@@ -99,7 +113,7 @@ export function routeForSavedGame(save,root){
 export function restoreSavedGame(slot,storage=globalThis.localStorage,session=globalThis.sessionStorage,{guardianRematch=false}={}){
   const save=readSavedGame(slot,storage);
   if(!save)return {accepted:false,message:'記録されたデータがありません。'};
-  const keys=[PLAYER_KEY,CHAPTER_ONE_KEY,USHIOHEI_HAMMER_KEY];
+  const keys=[VISITS_KEY,PLAYER_KEY,CHAPTER_ONE_KEY,USHIOHEI_HAMMER_KEY];
   let location=save.location,editedSlot=null;
   if(guardianRematch){
     if(!save.player.caveQuest.rockBreaker)return {accepted:false,message:'岩守の鬼を倒した記録がありません。'};
@@ -118,6 +132,7 @@ export function restoreSavedGame(slot,storage=globalThis.localStorage,session=gl
     previous=keys.map(key=>storage.getItem(key));
     // A one-time position is consumed only by the selected scene on arrival.
     session.setItem(RESTORE_POSITION_KEY,JSON.stringify(location));
+    storage.setItem(VISITS_KEY,JSON.stringify(save.visitedVillages));
     storage.setItem(PLAYER_KEY,JSON.stringify(save.player));
     storage.setItem(CHAPTER_ONE_KEY,save.story);
     if(save.ushioheiHammerCelebrated)storage.setItem(USHIOHEI_HAMMER_KEY,'1');
@@ -141,6 +156,7 @@ export function restoreSavedGame(slot,storage=globalThis.localStorage,session=gl
 export function startNewGame(storage=globalThis.localStorage,session=globalThis.sessionStorage){
   try{
     storage.setItem(PLAYER_KEY,JSON.stringify(normalizePlayer(DEFAULT_PLAYER)));
+    storage.removeItem(VISITS_KEY);
     storage.setItem(CHAPTER_ONE_KEY,'chief');
     storage.removeItem(USHIOHEI_HAMMER_KEY);
     for(const key of [RESTORE_POSITION_KEY,FIELD_RETURN_KEY,BATTLE_REQUEST_KEY,FIELD_PLACE_RETURN_KEY])

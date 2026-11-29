@@ -334,7 +334,7 @@ export function createBattle(enemyId='field-oni',player=DEFAULT_PLAYER,random=Ma
       if(hero.hp===0){
         // Money is deducted once, at defeat; it is not restored on town return.
         const lost=Math.floor(hero.gold*.25);hero.gold-=lost;
-        event('緋月は倒れた……'+lost+'両を失い、鬼灯村へ戻る。','defeat');
+        event('緋月は倒れた……'+lost+'両を失った。','defeat');
         finish('defeat');return;
       }
     }

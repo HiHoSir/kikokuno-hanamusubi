@@ -1,12 +1,13 @@
+import {greetRescuedGuest} from '../story/inn-rescue.mjs';
 import {WIDTH,HEIGHT,VILLAGES,villageBlockers} from '../../../data/maps/village-previews/scenes.mjs?v=villages-7';
 import {createVillageLandscape} from './render.mjs?v=centered-camera-1';
 import {hizukiWalkDistance,makeWalk} from '../village/movement.mjs';
 import {advanceResident,makeResident,residentInFront,RESIDENT_RADIUS} from '../village/residents.mjs';
 import {pixelViewport} from '../village/render.mjs';
-import {bindDialogue} from '../village/dialogue.mjs';
-import {consumeRestorePosition} from '../save/save-game.mjs?v=kozuene-1-tunnel-puzzle-1-tunnel-floors-1';
+import {bindDialogue} from '../village/dialogue.mjs?v=inn-rescue-1';
+import {consumeRestorePosition} from '../save/save-game.mjs?v=kozuene-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1';
 import {SHIOMACHI_ARMORY_STOCK} from '../../../data/maps/shiomachi-village/armory.mjs?v=shiomachi-gear-1';
-import {createShiomachiInteriorPreview} from '../shiomachi/interior-preview.mjs?v=inn-morning-1-armory-side-panel-1-trial-gold-1-tunnel-puzzle-1-tunnel-floors-1';
+import {createShiomachiInteriorPreview} from '../shiomachi/interior-preview.mjs?v=inn-morning-1-armory-side-panel-1-trial-gold-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1';
 
 const assets={
  hero:'characters/hizuki/walk-4dir-80x112.png',
@@ -102,7 +103,7 @@ async function start(){
  const sites=map.objects.flatMap(o=>o.site?[o.site]:[]);
  const residents=map.residents.map(o=>({...makeResident(o),bitmap:images[o.asset]}));
  const restored=fieldVillage?consumeRestorePosition(fieldVillage):null;
- const canRestore=restored&&walk.canStand(restored.x,restored.y)&&
+ const canRestore=restored&&!restored.inn&&walk.canStand(restored.x,restored.y)&&
    !residents.some(npc=>Math.hypot(restored.x-npc.x,restored.y-npc.y)<heroRadius+RESIDENT_RADIUS);
  const [x,y]=fieldVillage?[944,HEIGHT-85]:map.spawn;
  const hero=canRestore
@@ -126,6 +127,16 @@ async function start(){
      interior.openShop();
    }
  });
+ function enterRoom(site,position){
+   if(!site||!interior.enter(site,position))return;
+   clearInput();
+   title.textContent=site.name;
+   if(site.lines)interior.resident().lines=site.lines;
+ }
+ if(restored?.inn){
+   enterRoom(sites.find(site=>site.room==='inn'),restored);
+   if(restored.rescued)greetRescuedGuest(dialogue,fieldVillage);
+ }
  function interact(){
    if(portrait.matches||menuPaused)return;
    if(interior.shopActive)interior.confirmShop();
@@ -172,11 +183,7 @@ async function start(){
      }
      const traveled=Math.hypot(hero.x-x,hero.y-y);
      const site=face===1&&sites.find(site=>hero.y>=site.thresholdY&&y<site.thresholdY&&Math.abs(x-site.x)<=23);
-     if(site&&interior.enter(site)){
-       clearInput();
-       title.textContent=site.name;
-       if(site.lines)interior.resident().lines=site.lines;
-     }
+     enterRoom(site);
      Object.assign(hero,{x,y,face,moving:traveled>.01,distance:hero.distance+traveled});
    }
  }
@@ -238,7 +245,7 @@ async function start(){
  load.hidden=true;
  if(fieldVillage){
    window.KIKOKU_SAVE_SNAPSHOT=()=>({scene:fieldVillage,
-     position:{x:hero.x,y:hero.y,face:hero.face}});
+     position:interior.currentRoom==='inn'?{...interior.position(),inn:true}:{x:hero.x,y:hero.y,face:hero.face}});
    window.parent.KIKOKU_GAME?.autosave(window);
  }
  requestAnimationFrame(frame);

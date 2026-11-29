@@ -93,5 +93,5 @@ test('shrine alone advances story only when Shirotae finishes the shrine-stage t
  const walk=readFileSync('src/game/tenyo/walk.mjs','utf8');
  assert.match(walk,/!previewMode&&ended\.id==='shirotae'&&readStoryStage\(\)==='shrine'/);
  assert.match(walk,/advanceStoryStage\('cove'\)/);
- assert.match(walk,/mapUrl\.searchParams\.set\('v','tenyo-dialogue-20261120-1'\)/);
+ assert.match(walk,/mapUrl\.searchParams\.set\('v','tenyo-dialogue-forest-1'\)/);
 });

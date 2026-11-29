@@ -20,8 +20,7 @@ function surface(width,height){
  return {canvas,ctx};
 }
 
-export function createVillageLandscape(map,art){
- const {canvas,ctx}=surface(WIDTH,HEIGHT);
+function paintVillageGround(ctx,map,art){
  const paved=(x,y)=>map.paths.some(rect=>contains(rect,x+16,y+16));
  const pathArt=map.pool?art.cobble:art.road;
  for(let y=0;y<HEIGHT;y+=TILE)for(let x=0;x<WIDTH;x+=TILE){
@@ -42,6 +41,11 @@ export function createVillageLandscape(map,art){
      chip(ctx,art.crop,0,0,px,py);
    }
  }
+}
+
+export function createVillageLandscape(map,art,paintGround=paintVillageGround){
+ const {canvas,ctx}=surface(WIDTH,HEIGHT);
+ paintGround(ctx,map,art);
  const covers=new Set(map.objects.filter(object=>object.canopy||object.site).map(object=>object.sprite));
  const masks=new Map([...covers].map(sprite=>{
    const bitmap=art[sprite];

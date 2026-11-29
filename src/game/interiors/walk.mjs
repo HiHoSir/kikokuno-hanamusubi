@@ -1,12 +1,13 @@
+import {greetRescuedGuest} from '../story/inn-rescue.mjs';
 import {hizukiWalkDistance, makeWalk} from '../village/movement.mjs?v=shared-walk-1';
 import {DEFAULT_CAMERA_ZOOM, pixelViewport} from '../village/render.mjs?v=nonfield-world-scale-1';
 import {drawCharacter, RESIDENT_RADIUS, residentInFront} from '../village/residents.mjs';
-import {bindDialogue} from '../village/dialogue.mjs?v=field-menu-1';
+import {bindDialogue} from '../village/dialogue.mjs?v=field-menu-1-inn-rescue-1';
 import {rooms, resolveInterior, prepareInterior} from './rooms.mjs?v=interior-wall-anchor-1';
 import {paintRoom, paintPartition, paintContactShadow} from './room-art.mjs?v=interior-wall-anchor-1';
 import {drawFurnitureLife} from './life-effects.mjs?v=indoor-life-3-kamado';
 import {collectFind,readPlayer,savePlayer} from '../battle/rules.mjs?v=equipment-4slots-2-cove-shells-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1';
-import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1';
+import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1';
 import {VILLAGE_FINDS} from '../../../data/maps/hozuki-village/finds.mjs';
 import {drawFindHint,shouldShowFindHint} from '../village/find-indicator.mjs?v=nearby-1';
 import {createVillageShop} from './shop.mjs?v=shared-shops-1-cave-quest-1-finds-1-guardian-1-inn-stay-1-inn-morning-1-tunnel-puzzle-1-tunnel-floors-1';
@@ -264,6 +265,7 @@ async function start() {
   if(resumed&&walk.canStand(resumed.x,resumed.y)){
     x=resumed.x;y=resumed.y;face=resumed.face??1;
   }
+  if(resumed?.rescued)greetRescuedGuest(dialogue,'village');
   resize();
   new ResizeObserver(resize).observe(scene.parentElement);
   load.hidden = true;

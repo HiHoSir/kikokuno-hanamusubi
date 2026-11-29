@@ -19,7 +19,7 @@ export function createShiomachiInteriorPreview({
  let trial=normalizePlayer({...DEFAULT_PLAYER,gold:trialGold,hp:7,mp:3,shells:{bag:{white:1}}});
  const shop=createVillageShop({...shopPanel,clearInput,armoryStock:previewMode?trialArmoryStock:SHIOMACHI_ARMORY_STOCK,
    trial:previewMode?{read:()=>trial,save:player=>{trial=player;}}:undefined});
- function setRoom(nextSite){
+ function setRoom(nextSite,position){
    if(!nextSite||!Object.hasOwn(rooms,nextSite.room))return false;
    shop.close();
    site=nextSite;
@@ -29,6 +29,8 @@ export function createShiomachiInteriorPreview({
    plan.resident.bitmap=images[plan.resident.asset];
    walking=makeWalk(room.width,room.height,plan.blocked,8);
    hero={x:plan.spawn[0],y:plan.spawn[1],face:1,distance:0,moving:false};
+   if(position&&walking.canStand(position.x,position.y))
+     Object.assign(hero,{x:position.x,y:position.y,face:position.face??1});
    if(!walking.canStand(hero.x,hero.y))
      throw Error('室内の開始位置に立てません: '+site.room);
    floor=document.createElement('canvas');

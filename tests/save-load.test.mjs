@@ -261,3 +261,40 @@ test('Shiomachi live scene is a valid manual/autosave location without changing 
  assert.equal(consumeRestorePosition('shiomachi',session),null);
  assert.deepEqual(consumeRestorePosition('field',session),{x:1728,y:1648,row:1});
 });
+
+test('inn rescue selects by location among the visits in the active save',async()=>{
+ const {nearestInn,readVisits,rescueLocation}=await import('../src/game/story/inn-rescue.mjs');
+ const storage=makeStorage(),session=makeStorage();
+ const ship={scene:'shiomachi',position:{x:100,y:100}};
+ const forest={...ship,scene:'kozuene'};
+ const nearForest={x:56*32+16,y:36*32+16};
+ saveManualGame(ship,storage);
+ assert.equal(nearestInn(readVisits(storage),nearForest),'shiomachi');
+ saveAutoGame(forest,storage);
+ assert.equal(nearestInn(readVisits(storage),nearForest),'kozuene');
+ assert.equal(nearestInn(readVisits(storage),{x:53*32,y:52*32}),'shiomachi');
+ assert.equal(nearestInn(readVisits(storage),null,{floor:0,x:500}),'village');
+ assert.equal(nearestInn(readVisits(storage),null,{floor:5,x:1500}),'kozuene');
+ const location=rescueLocation('kozuene');
+ saveAutoGame(location,storage);
+ assert.deepEqual(restoreSavedGame('auto',storage,session).save.location,location);
+ restoreSavedGame('manual',storage,session);
+ assert.deepEqual(readVisits(storage),['village','shiomachi']);
+ startNewGame(storage,session);
+ assert.deepEqual(readVisits(storage),['village']);
+ const old=JSON.parse(storage.getItem(MANUAL_SAVE_KEY));
+ delete old.visitedVillages;
+ storage.setItem(MANUAL_SAVE_KEY,JSON.stringify(old));
+ restoreSavedGame('manual',storage,session);
+ assert.deepEqual(readVisits(storage),['village','shiomachi']);
+});
+
+test('a legacy field save retains a port visit evidenced by its purchased equipment',()=>{
+ const storage=makeStorage();
+ savePlayer({...DEFAULT_PLAYER,equipmentInventory:{'shiomachi-tide-blade':1}},storage);
+ saveManualGame({scene:'field',position:{x:500,y:500}},storage);
+ const old=JSON.parse(storage.getItem(MANUAL_SAVE_KEY));
+ delete old.visitedVillages;
+ storage.setItem(MANUAL_SAVE_KEY,JSON.stringify(old));
+ assert.deepEqual(readManualGame(storage).visitedVillages,['village','shiomachi']);
+});

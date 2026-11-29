@@ -1,3 +1,4 @@
+import {greetRescuedGuest} from '../story/inn-rescue.mjs';
 import {
  SHIOMACHI_MAP,SHIOMACHI_REVIEW_SPOTS,shiomachiWalkableCell,
  shiomachiCollision,shiomachiPierFixtureCollision,
@@ -6,11 +7,11 @@ import {
 import {makeWalk,hizukiWalkDistance} from '../village/movement.mjs?v=shared-walk-1';
 import {makeVillageFence,VILLAGE_FENCE_ART,VILLAGE_GATE_POST_ART} from '../village/boundary.mjs?v=gate-posts-1';
 import {advanceResident,makeResident,RESIDENT_RADIUS,residentInFront} from '../village/residents.mjs';
-import {bindDialogue} from '../village/dialogue.mjs';
+import {bindDialogue} from '../village/dialogue.mjs?v=inn-rescue-1';
 import {pixelViewport,DEFAULT_CAMERA_ZOOM} from '../village/render.mjs';
 import {createShiomachiRenderer} from './render.mjs?v=gate-posts-1-visible-signs-1';
-import {createShiomachiInteriorPreview} from './interior-preview.mjs?v=shop-clerk-1-shared-walk-1-shiomachi-gear-1-shared-shops-1-cave-quest-1-finds-1-guardian-1-inn-stay-1-inn-morning-1-tunnel-puzzle-1-tunnel-floors-1';
-import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1';
+import {createShiomachiInteriorPreview} from './interior-preview.mjs?v=shop-clerk-1-shared-walk-1-shiomachi-gear-1-shared-shops-1-cave-quest-1-finds-1-guardian-1-inn-stay-1-inn-morning-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1';
+import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1';
 
 // Preview and real game share the SAME village map, art and interior code.
 // The standalone review and the inn use trial resources.
@@ -114,7 +115,7 @@ async function start(){
    shiomachiPierFixtureCollision(x,y,radius,map);
  const heroResidentClearance=27;
  const restored=previewMode?null:consumeRestorePosition('shiomachi');
- const validRestore=restored&&walk.canStand(restored.x,restored.y,true)&&
+ const validRestore=restored&&!restored.inn&&walk.canStand(restored.x,restored.y,true)&&
    !sceneryOccupied(restored.x,restored.y,7);
  const initial=validRestore?{
    x:restored.x,y:restored.y,face:restored.face??map.entry.face
@@ -165,10 +166,10 @@ async function start(){
  },ended=>{
    if(interior.active&&ended===interior.resident())interior.openShop();
  });
- const enterRoom=site=>{
+ const enterRoom=(site,position)=>{
    if(!site||dialogue.active)return false;
    clearInput();moving=false;
-   const entered=interior.enter(site);
+   const entered=interior.enter(site,position);
    if(entered){
      const reviewTools=document.querySelector('.review-tools');
      if(reviewTools)reviewTools.open=false;
@@ -322,12 +323,16 @@ async function start(){
  window.addEventListener('blur',clearInput);
  window.addEventListener('pagehide',clearInput);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
+ if(restored?.inn){
+   enterRoom(map.interiors.find(site=>site.room==='inn'),restored);
+   if(restored.rescued)greetRescuedGuest(dialogue,'shiomachi');
+ }
  resize();new ResizeObserver(resize).observe(scene.parentElement);
  render(performance.now(),true);
  load.hidden=true;
  if(!previewMode){
    window.KIKOKU_SAVE_SNAPSHOT=()=>({scene:'shiomachi',
-     position:{x,y,face}});
+     position:interior.currentRoom==='inn'?{...interior.position(),inn:true}:{x,y,face}});
    window.parent?.KIKOKU_GAME?.autosave?.(window);
  }
  window.__SHIOMACHI_QA={

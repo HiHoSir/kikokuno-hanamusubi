@@ -108,5 +108,5 @@ export function bindDialogue(onOpen=()=>{}, onComplete=()=>{}) {
 
   talk.addEventListener('click',open);
   next.addEventListener('click',advance);
-  return {get active(){return !!conversation;},update,open,openMessage,advance,close};
+  return {get active(){return !!conversation;},update,open,openMessage,openLines:lines=>!conversation&&start({lines}),advance,close};
 }

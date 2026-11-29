@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-11-30-nearest-visited-inn",
+  "kind": "user-approved",
+  "scopes": [
+    "balance",
+    "equipment"
+  ],
+  "affectedFiles": [
+    "docs/BATTLE_BALANCE.md",
+    "docs/BALANCE_PROGRESSION_CONTRACT.md",
+    "docs/FOUR_VILLAGES_EQUIPMENT_PLAN.md",
+    "src/game/battle/rules.mjs",
+    "src/game/shiomachi/interior-preview.mjs"
+  ],
+  "readBeforeEditing": [
+    "docs/BATTLE_BALANCE.md と docs/BALANCE_PROGRESSION_CONTRACT.md の敗北処理",
+    "docs/FOUR_VILLAGES_EQUIPMENT_PLAN.md の旧帰還条件"
+  ],
+  "previousDesign": "仕様は最後に訪れた町、実装は鬼灯村の出口に固定されていた。",
+  "intendedDifference": "訪問済みの村から最寄りの宿を選んで、旅人に救われたと聞く会話を流す。",
+  "impactAnalysis": "達成済みの訪問履歴を各セーブに保持し、倒れた場所からの再出発距離を短くする。",
+  "preservedBoundaries": "所持両の四分の一の損失と体力・技の回復は従来どおりとする。",
+  "verification": "訪問済みの候補、洞窟・野外の帰還先、宿の会話と保存復帰を確認。",
+  "userEvidence": {
+    "status": "explicit-user-instruction",
+    "date": "2026-11-30",
+    "quote": "戦闘不能に陥ったとき、鬼灯村に戻るのダルすぎるので、最寄りの訪問済みの村の宿復帰で、それっぽい再開の会話を用意してほしい。例えば道中で倒れているのを見つけた旅人が連れてきてくれたとか。",
+    "source": "本会話での戦闘不能時の帰還先変更依頼。"
+  }
+}

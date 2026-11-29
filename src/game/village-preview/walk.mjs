@@ -4,9 +4,9 @@ import {hizukiWalkDistance,makeWalk} from '../village/movement.mjs';
 import {advanceResident,makeResident,residentInFront,RESIDENT_RADIUS} from '../village/residents.mjs';
 import {pixelViewport} from '../village/render.mjs';
 import {bindDialogue} from '../village/dialogue.mjs';
-import {consumeRestorePosition} from '../save/save-game.mjs?v=kozuene-1-tunnel-puzzle-1';
+import {consumeRestorePosition} from '../save/save-game.mjs?v=kozuene-1-tunnel-puzzle-1-tunnel-floors-1';
 import {SHIOMACHI_ARMORY_STOCK} from '../../../data/maps/shiomachi-village/armory.mjs?v=shiomachi-gear-1';
-import {createShiomachiInteriorPreview} from '../shiomachi/interior-preview.mjs?v=inn-morning-1-armory-side-panel-1-trial-gold-1-tunnel-puzzle-1';
+import {createShiomachiInteriorPreview} from '../shiomachi/interior-preview.mjs?v=inn-morning-1-armory-side-panel-1-trial-gold-1-tunnel-puzzle-1-tunnel-floors-1';
 
 const assets={
  hero:'characters/hizuki/walk-4dir-80x112.png',

@@ -93,7 +93,12 @@ const floors=[
 ];
 
 export const MOUNTAIN_TUNNEL_FLOOR=floors.length;
-export const TUNNEL_LAYOUT_VERSION=2;
+export const TUNNEL_LAYOUT_VERSION=3;
+const tunnelMiddle=MOUNTAIN_TUNNEL_FLOOR+1;
+const tunnelDeep=MOUNTAIN_TUNNEL_FLOOR+2;
+const tunnelStair=(kind,origin,approach,to,landing)=>({kind,origin,approach,to,landing});
+const growthClue='水を受けた根は岩の裂け目へ伸びる。深く張った根が、崩れそうな峰を支える。';
+
 const mountainGate=[22,12];
 const runes=[
  {id:'water',name:'水紋',color:'#73b8cf'},
@@ -112,21 +117,48 @@ export function pressTunnelRune(progress,rune){
 
 floors.push({
  grid:gallery(45,27,[
-  [[3,26],[3,22],[10,22],[10,18],[5,18],[5,13],[8,13],[8,8],[3,8],[3,4],[11,4],[11,7],[16,7],[16,12],[22,12]],
-  [[41,26],[41,21],[35,21],[35,17],[40,17],[40,13],[36,13],[36,9],[41,9],[41,4],[33,4],[33,7],[28,7],[28,12],[22,12]],
-  [[10,20],[15,20],[15,17],[17,17]],
-  [[5,15],[2,15],[2,12]],
-  [[8,10],[12,10],[12,13],[10,13]],
-  [[35,19],[30,19],[30,16],[27,16]],
-  [[40,15],[43,15],[43,12]],
-  [[36,11],[33,11],[33,14],[35,14]]
- ],[[1,11,3,13],[41,11,43,13],[17,9,21,15],[23,9,27,15]]),
- name:MOUNTAIN_TUNNEL_NAME,entry:tunnelPortals[1].entry,
- portals:tunnelPortals,visibilityRadius:345,
- danger:(x,y)=>((x>=5&&x<=16)||(x>=28&&x<=40))&&y>=7&&y<=14,
+  [[3,26],[3,22],[10,22],[10,18],[11,18]],
+  [[41,26],[41,21],[35,21],[35,17],[34,17]],
+  [[7,22],[7,24],[10,24]],[[38,21],[38,24],[35,24]]
+ ],[[2,23,4,25],[40,23,42,25]]),
+ name:MOUNTAIN_TUNNEL_NAME,level:'上層',entry:tunnelPortals[1].entry,
+ portals:tunnelPortals,visibilityRadius:345,scenery:[],
+ stairs:[
+  tunnelStair('down',[11,18],[10,18],tunnelMiddle,[10,18]),
+  tunnelStair('down',[34,17],[35,17],tunnelMiddle,[35,17])
+ ]
+},{
+ grid:gallery(45,20,[
+  [[11,18],[5,18],[5,13],[8,13],[8,8],[3,8],[3,4],[11,4],[11,7],[16,7],[16,10],[15,10]],
+  [[34,17],[40,17],[40,13],[36,13],[36,9],[41,9],[41,4],[33,4],[33,7],[28,7],[28,10],[29,10]],
+  [[5,15],[2,15],[2,12]],[[40,15],[43,15],[43,12]],
+  [[8,10],[12,10],[12,13],[10,13]],[[36,11],[33,11],[33,14],[35,14]]
+ ],[[1,11,3,13],[41,11,43,13]]),
+ name:MOUNTAIN_TUNNEL_NAME,level:'地下1階',entry:[35,17],visibilityRadius:320,
+ danger:(x,y)=>((x>=5&&x<=13)||(x>=31&&x<=40))&&y>=7&&y<=14,
+ stairs:[
+  tunnelStair('up',[11,18],[10,18],MOUNTAIN_TUNNEL_FLOOR,[10,18]),
+  tunnelStair('up',[34,17],[35,17],MOUNTAIN_TUNNEL_FLOOR,[35,17]),
+  tunnelStair('down',[15,10],[16,10],tunnelDeep,[13,23]),
+  tunnelStair('down',[29,10],[28,10],tunnelDeep,[31,23])
+ ],
  scenery:[
-  {kind:'inscription',origin:[2,12],text:'水を受けた根は岩の裂け目へ伸びる。深く張った根が、崩れそうな峰を支える。'},
-  {kind:'inscription',origin:[42,12],text:'水を受けた根は岩の裂け目へ伸びる。深く張った根が、崩れそうな峰を支える。'},
+  {kind:'inscription',origin:[2,12],text:growthClue},
+  {kind:'inscription',origin:[42,12],text:growthClue}
+ ]
+},{
+ grid:gallery(45,26,[
+  [[12,23],[13,23],[13,18],[9,18],[9,15],[16,15],[16,12],[22,12]],
+  [[32,23],[31,23],[31,18],[35,18],[35,15],[28,15],[28,12],[22,12]],
+  [[13,20],[16,20],[16,22]],[[31,20],[28,20],[28,22]]
+ ],[[17,9,21,15],[23,9,27,15],[8,14,10,16],[34,14,36,16]]),
+ name:MOUNTAIN_TUNNEL_NAME,level:'地下2階',entry:[31,23],visibilityRadius:345,
+ danger:(x,y)=>((x>=9&&x<=16)||(x>=28&&x<=35))&&y>=15&&y<=20,
+ stairs:[
+  tunnelStair('up',[12,23],[13,23],tunnelMiddle,[16,10]),
+  tunnelStair('up',[32,23],[31,23],tunnelMiddle,[28,10])
+ ],
+ scenery:[
   {kind:'inscription',origin:[20,15],text:'岩戸の刻文。「山を支えるものを、その育つ順に刻め。誤れば初めの石から」'},
   {kind:'inscription',origin:[24,15],text:'岩戸の刻文。「山を支えるものを、その育つ順に刻め。誤れば初めの石から」'},
   {kind:'tunnel-gate',origin:mountainGate},
@@ -136,8 +168,15 @@ floors.push({
 
 export const CAVE_FLOORS=floors.map(floor=>({
  ...floor,entry:floor.up?.approach??floor.entry,
- features:[floor.up,floor.down,...floor.scenery].filter(Boolean)
+ features:[floor.up,floor.down,...(floor.stairs??[]),...floor.scenery].filter(Boolean)
 }));
+
+export function caveStairDestination(floor,stair){
+ if(stair.to!==undefined)return {floor:stair.to,entry:stair.landing};
+ const down=stair.kind==='down';
+ const next=floor+(down?1:-1);
+ return {floor:next,entry:(down?CAVE_FLOORS[next].up:CAVE_FLOORS[next].down).approach};
+}
 
 export const caveCellCenter=cell=>cell.map(value=>(value+.5)*CAVE_TILE);
 export const caveCellOpen=(floor,x,y)=>CAVE_FLOORS[floor]?.grid[y]?.[x]==='.';
@@ -184,7 +223,7 @@ export function caveEncounterTerrain(floor,x,y){
 // Opening a route changes both its drawn edges and its walking grid.
 export function caveLayout(floor,foundItems){
  const base=CAVE_FLOORS[floor];
- if(floor===MOUNTAIN_TUNNEL_FLOOR&&foundItems.includes(TUNNEL_GATE_FIND))
+ if(floor===tunnelDeep&&foundItems.includes(TUNNEL_GATE_FIND))
   return {...base,features:base.features.filter(feature=>feature.kind!=='tunnel-gate')};
  if(!base.shortcut||!foundItems.includes(CAVE_BLACK_SEAL))return base;
  const grid=base.grid.slice();

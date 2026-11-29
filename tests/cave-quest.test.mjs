@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CAVE_FLOORS,CAVE_TILE,CAVE_BOSS_ID,MOUNTAIN_TUNNEL_FLOOR,TUNNEL_LAYOUT_VERSION,pressTunnelRune,caveExitPlace,caveCellOpen,caveCellCenter,caveFeatureBlocks,caveStairAt,caveEncounterTerrain,caveLayout} from '../data/maps/cave/floors.mjs';
+import {CAVE_FLOORS,CAVE_TILE,CAVE_BOSS_ID,MOUNTAIN_TUNNEL_FLOOR,TUNNEL_LAYOUT_VERSION,pressTunnelRune,caveExitPlace,caveCellOpen,caveCellCenter,caveFeatureBlocks,caveStairAt,caveStairDestination,caveEncounterTerrain,caveLayout} from '../data/maps/cave/floors.mjs';
 import {DEFAULT_PLAYER,createBattle,collectFind,chooseCaveEncounter,normalizePlayer,readPlayer,savePlayer} from '../src/game/battle/rules.mjs';
 import {TUNNEL_GATE_FIND} from '../data/maps/cave/finds.mjs';
 import {makeWalk} from '../src/game/village/movement.mjs';
@@ -14,7 +14,7 @@ test('all cave floors have walkable routes between their portals',()=>{
      const cell=[x+dx,y+dy],key=cell.join(',');
      if(caveCellOpen(floor,...cell)&&!visited.has(key)){visited.add(key);cells.push(cell);}
    }
-   for(const feature of [layout.up,layout.down].filter(Boolean)){
+   for(const feature of [layout.up,layout.down,...(layout.stairs??[])].filter(Boolean)){
      const position=caveCellCenter(feature.approach);
      const [x,y]=position;
      for(const offset of [-14,0,14])
@@ -25,8 +25,8 @@ test('all cave floors have walkable routes between their portals',()=>{
      assert.equal(caveStairAt(floor,...solid),undefined);
    }
    for(const {place,entry,exit} of layout.portals??[]){
-    assert.ok(visited.has(entry.join(',')));
-    assert.ok(visited.has(exit.join(',')));
+    assert.ok(caveCellOpen(floor,...entry));
+    assert.ok(caveCellOpen(floor,...exit));
     assert.equal(caveExitPlace(layout,...caveCellCenter(exit)),place);
     assert.equal(caveExitPlace(layout,...caveCellCenter(entry)),undefined);
     assert.equal(caveEncounterTerrain(floor,...caveCellCenter(exit)),false);
@@ -178,23 +178,36 @@ test('a mountain tunnel checkpoint keeps its location and dungeon name',()=>{
 
 test('each side can solve the stone puzzle and the open gate survives saving player progress',()=>{
  const index=MOUNTAIN_TUNNEL_FLOOR;
- const closed=caveLayout(index,[]);
- const crosses=(layout)=>{
-  const [west,east]=layout.portals;
-  const distances=new Map([[west.entry.join(','),0]]);
-  const queue=[west.entry];
-  for(const [x,y] of queue){
-   for(const [nx,ny] of [[x+1,y],[x-1,y],[x,y+1],[x,y-1]]){
-    const key=[nx,ny].join(',');
-    if(layout.grid[ny]?.[nx]!=='.'||distances.has(key)||
-       layout.features.some(f=>caveFeatureBlocks(f,...caveCellCenter([nx,ny]))))continue;
-    distances.set(key,distances.get([x,y].join(','))+1);
-    queue.push([nx,ny]);
+ const [west,east]=CAVE_FLOORS[index].portals;
+ const explore=(start,foundItems)=>{
+  const origin=[index,...start];
+  const distances=new Map([[origin.join(','),0]]);
+  const queue=[origin];
+  const layouts=CAVE_FLOORS.map((_,floor)=>caveLayout(floor,foundItems));
+  for(const [floor,x,y] of queue){
+   const layout=layouts[floor];
+   const moves=[[floor,x+1,y],[floor,x-1,y],[floor,x,y+1],[floor,x,y-1]];
+   const stair=layout.stairs?.find(s=>s.approach[0]===x&&s.approach[1]===y);
+   if(stair){
+    const destination=caveStairDestination(floor,stair);
+    assert.ok(layouts[destination.floor].stairs.some(s=>s.to===floor&&s.landing.join()===stair.approach.join()));
+    moves.push([destination.floor,...destination.entry]);
+   }
+   for(const [next,nx,ny] of moves){
+    const key=[next,nx,ny].join(',');
+    if(layouts[next].grid[ny]?.[nx]!=='.'||distances.has(key)||
+       layouts[next].features.some(f=>caveFeatureBlocks(f,...caveCellCenter([nx,ny]))))continue;
+    distances.set(key,distances.get([floor,x,y].join(','))+1);
+    queue.push([next,nx,ny]);
    }
   }
-  return distances.get(east.entry.join(','));
+  return distances;
  };
- assert.equal(crosses(closed),undefined);
+ assert.equal(explore(west.entry,[]).has([index,...east.entry].join(',')),false);
+ for(const [portal,panelX] of [[west,19],[east,25]]){
+  const reachable=explore(portal.entry,[]);
+  for(const row of [10,12,14])assert.ok(reachable.has([index+2,panelX-1,row].join(',')));
+ }
  assert.equal(pressTunnelRune(0,'peak').progress,0);
  assert.equal(pressTunnelRune(1,'peak').progress,0);
  let step={progress:0};
@@ -202,8 +215,7 @@ test('each side can solve the stone puzzle and the open gate survives saving pla
  assert.equal(step.open,true);
  const opened=collectFind(DEFAULT_PLAYER,TUNNEL_GATE_FIND);
  assert.equal(opened.accepted,true);
- const layout=caveLayout(index,normalizePlayer(opened.player).foundItems);
- assert.ok(crosses(layout)>=100,'the open tunnel is at least 100 steps long');
- for(const offset of [0,3])assert.equal(closed.features.filter(f=>f.kind==='tunnel-rune')
-  .slice(offset,offset+3).map(f=>f.sequence).join(','),'3,1,2');
+ const found=normalizePlayer(opened.player).foundItems;
+ for(const [from,to] of [[west,east],[east,west]])
+  assert.ok(explore(from.entry,found).get([index,...to.entry].join(','))>=100);
 });

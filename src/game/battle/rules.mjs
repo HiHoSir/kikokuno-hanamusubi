@@ -7,7 +7,7 @@ import {CAVE_FINDS} from '../../../data/maps/cave/finds.mjs?v=guardian-1-tunnel-
 import {normalizeCoveShells} from '../../../data/maps/sea-cove/shells.mjs';
 import {SHIOMACHI_ARMORY_STOCK} from '../../../data/maps/shiomachi-village/armory.mjs?v=shiomachi-gear-1';
 
-import {CAVE_BOSS_ID} from '../../../data/maps/cave/floors.mjs?v=guardian-1-tunnel-puzzle-1';
+import {CAVE_BOSS_ID} from '../../../data/maps/cave/floors.mjs?v=guardian-1-tunnel-puzzle-1-tunnel-floors-1';
 
 export const PLAYER_KEY='kikokuno-hanamusubi-battle-player';
 const FINDS={...VILLAGE_FINDS,...CAVE_FINDS};

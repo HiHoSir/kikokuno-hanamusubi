@@ -1,4 +1,4 @@
-import {CAVE_TILE as T} from '../../../data/maps/cave/floors.mjs?v=guardian-1-tunnel-puzzle-1';
+import {CAVE_TILE as T} from '../../../data/maps/cave/floors.mjs?v=guardian-1-tunnel-puzzle-1-tunnel-floors-1';
 
 function rect(ctx,color,x,y,width,height){
  ctx.fillStyle=color;

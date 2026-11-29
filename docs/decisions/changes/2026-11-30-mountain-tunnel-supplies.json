@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-11-30-mountain-tunnel-supplies",
+  "kind": "user-approved",
+  "scopes": [
+    "balance"
+  ],
+  "affectedFiles": [
+    "src/game/battle/rules.mjs"
+  ],
+  "readBeforeEditing": [
+    "docs/BATTLE_BALANCE.md と既存の食品回復量・発見物保存処理を確認"
+  ],
+  "previousDesign": "山越えの洞窟には道中で補充できる消耗品がなかった。",
+  "intendedDifference": "地下1階の東西の石碑の部屋におにぎりを、地下2階の東西の曲がり角に団子を一つずつ置く。",
+  "impactAnalysis": "各箱の初回取得時のみ手持ちに食品が加わり、既存の食品と同じ回復量で使える。",
+  "preservedBoundaries": "既存の食品の効力・売価、敵の分布や戦闘報酬を維持する。",
+  "verification": "取得数、所持上限での再試行、保存後の再取得防止を検査する。",
+  "userEvidence": {
+    "status": "explicit-user-instruction",
+    "date": "2026-11-30",
+    "quote": "東に気づかなかった。あと宝箱とか配置して消耗に対するケアもほしい",
+    "source": "本会話の依頼。食品の種類、個数と設置場所は今回の制作判断。"
+  }
+}

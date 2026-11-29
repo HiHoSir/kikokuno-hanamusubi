@@ -219,3 +219,23 @@ test('each side can solve the stone puzzle and the open gate survives saving pla
  for(const [from,to] of [[west,east],[east,west]])
   assert.ok(explore(from.entry,found).get([index,...to.entry].join(','))>=100);
 });
+
+test('mountain tunnel provisions can be collected once from either side',()=>{
+ let hero=normalizePlayer(DEFAULT_PLAYER);
+ for(const [depth,item] of [[1,'onigiri'],[2,'dango']]){
+  const floor=MOUNTAIN_TUNNEL_FLOOR+depth;
+  const caches=CAVE_FLOORS[floor].features.filter(feature=>feature.kind==='cache');
+  assert.equal(caches.length,2);
+  for(const cache of caches){
+   assert.ok(caveCellOpen(floor,...cache.origin));
+   const full=collectFind({...hero,foods:{...hero.foods,[item]:99}},cache.id);
+   assert.equal(full.accepted,false);
+   assert.ok(!full.player.foundItems.includes(cache.id));
+   const pickup=collectFind(hero,cache.id);
+   assert.equal(pickup.accepted,true);
+   assert.equal(pickup.player.foods[item],hero.foods[item]+1);
+   hero=normalizePlayer(JSON.parse(JSON.stringify(pickup.player)));
+   assert.equal(collectFind(hero,cache.id).accepted,false);
+  }
+ }
+});

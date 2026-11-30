@@ -517,3 +517,25 @@ test('armory sells exactly four approved pieces with individual prices and bonus
   assert.equal(purchaseArmory(hero,'starter-gear').accepted,false);
   assert.equal(normalizePlayer(DEFAULT_PLAYER).equipment.weapon,'starter-weapon');
 });
+
+test('落葉隠れ telegraphs its pounce and allows a level 13 hero to guard or interrupt it',()=>{
+  function secondTurn(command){
+    const battle=createBattle('forest-leaf',{lv:13},()=>.5);
+    const hp=battle.state.hero.hp;
+    battle.act('attack');
+    assert.equal(battle.state.hero.hp,hp);
+    assert.equal(battle.state.enemy.hiddenInLeaves,true);
+    const result=battle.act(command);
+    assert.equal(result.events.find(e=>e.kind==='hit').ambusher,0);
+    assert.equal(battle.state.enemy.hiddenInLeaves,false);
+    return hp-battle.state.hero.hp;
+  }
+  const damage=secondTurn('attack');
+  assert.ok(damage>1);
+  assert.equal(secondTurn('guard'),Math.floor(damage/2));
+  const pair=createBattle('forest-leaf',{lv:13},()=>.5,2);
+  pair.act('bloom:0');
+  const result=pair.act('bloom:0');
+  assert.equal(pair.state.enemies[0].hp,0);
+  assert.deepEqual(result.events.filter(e=>e.kind==='hit').map(e=>e.ambusher),[1]);
+});

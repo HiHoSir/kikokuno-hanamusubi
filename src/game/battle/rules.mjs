@@ -322,15 +322,26 @@ export function createBattle(enemyId='field-oni',player=DEFAULT_PLAYER,random=Ma
   }
   function enemyActions(guarding){
     for(const enemy of alive()){
+      const leafAmbush=enemy.id==='forest-leaf';
+      if(leafAmbush&&!enemy.hiddenInLeaves){
+        enemy.hiddenInLeaves=true;
+        event('落葉隠れは落ち葉に潜り、こちらをうかがっている。','warning');
+        continue;
+      }
       const hammer=enemy.id===CAVE_BOSS_ID&&state.turn%3===2;
       if(enemy.id===CAVE_BOSS_ID&&state.turn%3===1){
         event('岩守の鬼は大槌を高く掲げた。次の一撃に備えろ！','warning');
         continue;
       }
       const raw=physicalDamage(enemy.attack+(hammer?12:0),hero.defense,random);
-      const damage=guarding?Math.max(1,Math.floor(raw/2)):raw;
+      const strike=leafAmbush?raw*2:raw;
+      const damage=guarding?Math.max(1,Math.floor(strike/2)):strike;
       hero.hp=Math.max(0,hero.hp-damage);
-      event(enemy.name+(hammer?'の岩砕き！ ':'の攻撃！ ')+'緋月は'+damage+'の傷を負った。','hit');
+      if(leafAmbush){
+        enemy.hiddenInLeaves=false;
+        state.events.push({kind:'hit',ambusher:enemy.instance,
+          text:'落葉隠れが飛びかかった！ '+(guarding?'緋月は受け止めた。':'')+damage+'の傷！'});
+      }else event(enemy.name+(hammer?'の岩砕き！ ':'の攻撃！ ')+'緋月は'+damage+'の傷を負った。','hit');
       if(hero.hp===0){
         // Money is deducted once, at defeat; it is not restored on town return.
         const lost=Math.floor(hero.gold*.25);hero.gold-=lost;

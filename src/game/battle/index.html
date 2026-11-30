@@ -10,7 +10,7 @@
 <title>接敵｜鬼哭の花結び</title>
 <link rel="stylesheet" href="../ui/controls.css?v=dotgothic16">
 <link rel="stylesheet" href="../audio/audio.css">
-<link rel="stylesheet" href="./battle.css?v=onibi-float-1-slash-framing-1-cave-quest-1-large-enemy-1-cave-return-1-battle-scale-1">
+<link rel="stylesheet" href="./battle.css?v=onibi-float-1-slash-framing-1-cave-quest-1-large-enemy-1-cave-return-1-battle-scale-1-leaf-ambush">
 <script type="module" src="../ui/selection-guard.mjs"></script>
 <script type="module" src="../audio/boot.mjs"></script>
 </head>
@@ -21,8 +21,8 @@
  <div class="field-hud"><h1>接敵</h1></div>
  <div id="battle-stage" class="battle-stage" aria-label="戦っているキャラクター">
   <figure id="hero-figure" class="actor hero"><div class="hero-crop"><img id="hero-image" src="../../../assets/characters/hizuki/battle/idle.png" alt="緋月の戦闘姿勢" draggable="false"></div><span class="impact-effect" aria-hidden="true"></span><figcaption>緋月</figcaption></figure>
-  <figure id="enemy-figure" class="actor enemy" role="button" tabindex="-1" aria-label="敵を選ぶ"><img id="enemy-image" alt="敵の姿" draggable="false"><span class="impact-effect" aria-hidden="true"></span><figcaption id="enemy-label"></figcaption></figure>
-  <figure id="enemy-figure-2" class="actor enemy secondary" role="button" tabindex="-1" aria-label="敵を選ぶ" hidden><img id="enemy-image-2" alt="敵の姿" draggable="false"><span class="impact-effect" aria-hidden="true"></span><figcaption id="enemy-label-2"></figcaption></figure>
+  <figure id="enemy-figure" class="actor enemy" role="button" tabindex="-1" aria-label="敵を選ぶ"><span class="leaf-litter" aria-hidden="true"><i></i><i></i><i></i></span><img id="enemy-image" alt="敵の姿" draggable="false"><span class="impact-effect" aria-hidden="true"></span><figcaption id="enemy-label"></figcaption></figure>
+  <figure id="enemy-figure-2" class="actor enemy secondary" role="button" tabindex="-1" aria-label="敵を選ぶ" hidden><span class="leaf-litter" aria-hidden="true"><i></i><i></i><i></i></span><img id="enemy-image-2" alt="敵の姿" draggable="false"><span class="impact-effect" aria-hidden="true"></span><figcaption id="enemy-label-2"></figcaption></figure>
  </div>
  <section class="battle-message" aria-live="polite" aria-atomic="true"><p id="battle-message">敵が現れた！</p></section>
  <div class="battle-panels">
@@ -58,6 +58,6 @@
 </section>
 <button id="sound-toggle" type="button" aria-label="サウンドを再生" aria-pressed="false">♪ 再生</button>
 </main>
-<script type="module" src="./walk.mjs?v=equipment-4slots-2-location-labels-shiomachi-gear-1-slash-framing-1-cave-quest-1-ushiohei-hammer-1-cave-maps-1-stair-links-1-exploration-1-finds-1-guardian-1-stairs-2-rise-1-topdown-1-large-enemy-1-cave-return-1-regional-1-promotion-pace-1-early-curve-1-table-1-regional-balance-1-pools-1-forest-palettes-1-facing-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-ff-area-1"></script>
+<script type="module" src="./walk.mjs?v=equipment-4slots-2-location-labels-shiomachi-gear-1-slash-framing-1-cave-quest-1-ushiohei-hammer-1-cave-maps-1-stair-links-1-exploration-1-finds-1-guardian-1-stairs-2-rise-1-topdown-1-large-enemy-1-cave-return-1-regional-1-promotion-pace-1-early-curve-1-table-1-regional-balance-1-pools-1-forest-palettes-1-facing-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-ff-area-1-leaf-ambush"></script>
 </body>
 </html>

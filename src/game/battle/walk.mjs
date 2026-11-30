@@ -1,5 +1,5 @@
 import {forestFieldPoint} from '../../../data/maps/forest/scene.mjs';
-import {FIELD_RETURN_KEY,BATTLE_REQUEST_KEY,ENEMIES,carriedConsumables,createBattle,readPlayer,savePlayer} from './rules.mjs?v=equipment-4slots-2-cove-shells-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-regional-1-promotion-pace-1-early-curve-1-table-1-regional-balance-1-pools-1-forest-palettes-1-facing-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1';
+import {FIELD_RETURN_KEY,BATTLE_REQUEST_KEY,ENEMIES,carriedConsumables,createBattle,readPlayer,savePlayer} from './rules.mjs?v=equipment-4slots-2-cove-shells-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-regional-1-promotion-pace-1-early-curve-1-table-1-regional-balance-1-pools-1-forest-palettes-1-facing-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-leaf-ambush';
 import {CAVE_BOSS_ID,CAVE_FLOORS,CAVE_TOOL_NAME,caveCellCenter} from '../../../data/maps/cave/floors.mjs?v=cave-maps-1-stair-links-1-exploration-1-guardian-1-stairs-2-rise-1-topdown-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';
 import {readVisits,nearestInn,rescueLocation,innName} from '../story/inn-rescue.mjs';
 import {saveAutoGame,routeForSavedGame,RESTORE_POSITION_KEY} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-cave-quest-1-ushiohei-hammer-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-ff-area-1';
@@ -103,7 +103,8 @@ function updateEnemies(){
       else if(e.id==='onibi')source.searchParams.set('v','4efa9446');
       image.src=source.href;
     }
-    label.textContent=e.name+(two?' '+(i+1):'');
+    figure.classList.toggle('in-leaves',Boolean(e.hiddenInLeaves));
+    label.textContent=e.name+(two?' '+(i+1):'')+(e.hiddenInLeaves?'・潜伏':'');
     figure.classList.toggle('targeted',mode==='targets'&&alive.indexOf(e)===selected);
   }
 }
@@ -183,7 +184,13 @@ function perform(command){
   else sound('notify');
   if(receivedHit){
     setTimeout(()=>{
-      pose('hit');
+      const ambushes=result.events.filter(e=>e.kind==='hit'&&Number.isInteger(e.ambusher));
+      for(const attack of ambushes){
+        const attacker=[enemyFigure,enemyFigure2][attack.ambusher];
+        attacker.classList.remove('in-leaves');
+        flash(attacker,'leaf-pounce');
+      }
+      pose(ambushes.length&&baseCommand==='guard'?'guard':'hit');
       flash(heroFigure,'hit');
       flash(heroFigure,'impact-hit');
       const retaliation=result.events.filter(e=>e.kind==='hit');

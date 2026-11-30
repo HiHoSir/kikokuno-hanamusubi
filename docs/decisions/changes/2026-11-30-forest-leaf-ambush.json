@@ -1,0 +1,11 @@
+{
+  "schemaVersion":1,"id":"2026-11-30-forest-leaf-ambush","kind":"user-approved","scopes":["balance"],
+  "affectedFiles":["src/game/battle/rules.mjs"],
+  "readBeforeEditing":["docs/BATTLE_BALANCE.md と docs/BALANCE_PROGRESSION_CONTRACT.md の物理式・防御","docs/FIELD_ENCOUNTER_BALANCE_DRAFT.md の落葉隠れの予備動作と反撃案"],
+  "previousDesign":"森奥の落葉隠れは毎手番共通の物理攻撃を行っていた。",
+  "intendedDifference":"落ち葉に潜る手番と飛びかかる手番を交互に実行し、次の行動を姿で示す。",
+  "impactAnalysis":"二手分の物理ダメージを飛びかかりにまとめ、防御で半減でき、先に倒せば攻撃を防げる。",
+  "preservedBoundaries":"緋月の成長、敵の基礎能力・報酬・出現率、森奥の単体編成はこれまで通り。",
+  "verification":"13段で潜伏・通常時と防御時の被害・撃破による中断・生存個体の攻撃元を検査。",
+  "userEvidence":{"status":"explicit-user-instruction","date":"2026-11-30","quote":"戦闘が今の所グラフィックも含めてあんまり楽しくないかも。\nうん。やってみようか","source":"森奥の落葉隠れが初手で潜り、次の手番で葉を散らして強打する提案への返答。"}
+}

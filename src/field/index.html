@@ -93,6 +93,14 @@ button.held{background:#e8cc8b;color:#272d22}
   bottom:calc(41px + env(safe-area-inset-bottom));
  }
 }
+#shop-panel{position:absolute;z-index:26;left:22%;right:22%;top:6px;max-height:86%;overflow:auto;padding:10px 14px;border:3px double #d6b881;border-radius:7px;background:#122438f5;color:#fff4df;font-family:"DotGothic16",sans-serif;touch-action:pan-y}
+#shop-panel[hidden]{display:none!important}
+#shop-panel h2{margin:0 0 4px;font-size:17px;color:#eed59b}
+#shop-wallet,#shop-message{font-size:13px;margin:4px 0 7px}
+#shop-options{display:grid;gap:4px}
+#shop-options button{min-height:34px;text-align:left;padding:5px 8px;font-family:inherit;font-size:14px}
+#shop-options button.selected{border-color:#f4d482;background:#675435}
+@media(max-width:550px){#shop-panel{left:15%;right:15%;max-height:85%}}
 </style>
 <script type="module" src="../game/ui/selection-guard.mjs"></script>
 <link rel="stylesheet" href="../game/audio/audio.css">
@@ -111,6 +119,12 @@ button.held{background:#e8cc8b;color:#272d22}
   </div>
  </div>
 </div>
+<section id="shop-panel" aria-labelledby="shop-title" hidden>
+<h2 id="shop-title">品書き</h2>
+<p id="shop-wallet">所持金</p>
+<div id="shop-options"></div>
+<p id="shop-message" aria-live="polite"></p>
+</section>
 <p id="field-notice" class="field-hud" role="status" hidden></p>
 <p id="load">フィールドを読み込んでいます</p>
 </section>
@@ -137,6 +151,6 @@ button.held{background:#e8cc8b;color:#272d22}
 <script src="./camera-position.js?v=26136fe"></script>
 <script src="./movement-rules.js?v=field-balance-1"></script>
 <script src="./area-transitions.js?v=authored-waterfall-1"></script>
-<script type="module" src="./walk.mjs?v=save-slots-1-shared-field-entrances-1-regional-1-pools-1-forest-palettes-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1-forest-gear-kozuene-shop"></script>
+<script type="module" src="./walk.mjs?v=save-slots-1-shared-field-entrances-1-regional-1-pools-1-forest-palettes-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1-forest-gear-kozuene-shop-rest-stops-1"></script>
 </body>
 </html>

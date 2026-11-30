@@ -78,10 +78,10 @@ test('wider-than-world iPhone screen gets equal rails; PSP continues to scroll w
  assert.equal(leftWorld*WORLD_SCENE_ZOOM,101);
  assert.equal(coveCameraStart(worldWidth,mobileWorldW,-150),-202,
    'when the map is smaller, its horizontal offset must ignore the player');
- assert.equal(coveCameraStart(worldWidth,960,-500),0,
-   'PSP view retains the western camera limit');
- assert.equal(coveCameraStart(worldWidth,960,500),384,
-   'PSP view retains its eastern camera limit');
+ assert.equal(coveCameraStart(worldWidth,960,-500),-240,
+   'PSP view has a bounded western margin');
+ assert.equal(coveCameraStart(worldWidth,960,500),500,
+   'PSP view can follow into the eastern margin');
  assert.equal(coveCameraStart(worldWidth,960,100),100,
    'scrolling still follows the player');
  assert.equal(coveCameraStart(worldHeight,804,100),100,

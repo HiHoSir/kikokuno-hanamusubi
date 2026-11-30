@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {WIDTH,HEIGHT} from '../data/maps/village-previews/scenes.mjs';
-import {createWaterfall,waterfallEntry,mirrorPoint,childPoint,canEncounterAt,isMirrorNear} from '../data/maps/waterfall/scene.mjs';
+import {createWaterfall,waterfallEntry,mirrorPoint,childPoint,canEncounterAt,isMirrorNear,cascades,mirrorWaterPoint,terrainAt,isWater,cliffTop,cliffToe,TERRAIN_STEP} from '../data/maps/waterfall/scene.mjs';
 import {makeWalk} from '../src/game/village/movement.mjs';
 import {FIELD_PLACE_ROUTES} from '../src/field/landmarks.mjs';
 import {advanceStoryStage,objectiveForStage,CHAPTER_ONE_KEY} from '../src/game/story/chapter-one.mjs';
@@ -33,4 +33,20 @@ test('waterfall uses existing encounter pool and saves the new story destination
  const save=saveAutoGame({scene:'waterfall',position:{x:960,y:1008,face:1}},storage);
  assert.equal(save.accepted,true);
  assert.equal(routeForSavedGame(save.save,'https://example.test/').pathname,'/src/game/waterfall/');
+});
+
+test('the single wide native waterfall joins its source, cliff and basin, and mirror glow is on water',()=>{
+ const map=createWaterfall(),walk=makeWalk(WIDTH,HEIGHT,map.blocked,8);
+ assert.equal(cascades.length,1);
+ for(const f of cascades){
+  const x=f.x+f.width/2;
+  assert.ok(f.width>=224&&f.bottom-f.top>=320);
+  assert.equal(terrainAt(x,f.top-8),'upper-water');
+  assert.ok(f.top>=cliffTop(x)-40&&f.top<cliffToe(x));
+  assert.ok(isWater(terrainAt(x,f.bottom)),x+' '+f.bottom);
+  assert.equal(walk.canStand(x,f.bottom),false);
+ }
+ assert.ok(isWater(terrainAt(...mirrorWaterPoint)));
+ assert.equal(walk.canStand(...mirrorWaterPoint),false);
+ assert.equal(TERRAIN_STEP,8);
 });

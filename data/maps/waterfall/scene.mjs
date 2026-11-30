@@ -1,7 +1,50 @@
 import {WIDTH,HEIGHT} from '../village-previews/scenes.mjs';
 export const waterfallEntry=[960,1472],mirrorPoint=[960,1008],childPoint=[1088,1040];
 export const waterfallFieldPoint={x:66*32+16,y:18*32+16};
-export const cascades=[{x:768,y:288},{x:896,y:288},{x:1024,y:288}];
+// One wide cataract at actor scale, from a high river to the basin.
+export const cascades=Object.freeze([{x:848,width:224,top:144,bottom:520}]);
+export const TERRAIN_STEP=8;
+export const mirrorWaterPoint=[960,948];
+// Hand-authored stepped bank sections. Top and toe are the same source
+// of truth for collision and every cliff chip, including the river notch.
+const profiles=[
+ [0,184,408],[176,176,416],[320,144,440],[448,104,472],
+ [576,128,448],[704,176,456],[800,160,464],[848,144,456],
+ [1072,144,456],[1120,120,464],[1248,96,480],[1392,136,448],
+ [1536,176,432],[1728,152,416],[1920,176,408]
+];
+function profile(x,index){
+ for(let i=1;i<profiles.length;i++){
+  if(x<=profiles[i][0]){
+   const a=profiles[i-1],b=profiles[i],t=Math.max(0,(x-a[0])/(b[0]-a[0]));
+   return Math.round((a[index]+(b[index]-a[index])*t)/8)*8;
+  }
+ }return profiles.at(-1)[index];
+}
+export function cliffTop(x){return x>=848&&x<1072?144:profile(x,1);}
+export function cliffToe(x){return profile(x,2);}
+// Basin banks are authored in cross-sections rather than an ellipse.
+// y, west edge, east edge. The pool extends under the cliff silhouette.
+export const basinSections=[
+ [400,688,1216],[448,620,1296],[512,552,1352],[584,536,1384],
+ [656,552,1376],[720,568,1352],[784,600,1320],[832,632,1288],
+ [880,696,1232],[920,760,1168],[952,848,1080],[968,928,992]
+];
+export function basinBank(y){
+ if(y<basinSections[0][0]||y>basinSections.at(-1)[0])return null;
+ for(let i=1;i<basinSections.length;i++){
+  const a=basinSections[i-1],b=basinSections[i];
+  if(y<=b[0]){const t=(y-a[0])/(b[0]-a[0]);return [a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
+ }return null;
+}
+export function basinDistance(x,y){
+ const bank=basinBank(y);if(!bank)return Infinity;
+ const [l,r]=bank;return Math.abs(x-(l+r)/2)/((r-l)/2);
+}
+export function isWater(t){return t==='deep'||t==='mid'||t==='shallow';}
+export function sourceChannelAt(x,y){
+ const f=cascades[0];return x>=f.x&&x<f.x+f.width&&y<f.top;
+}
 export const mirrorLines=[
  '滝童「お姉ちゃん、花びらを水にかざして！　水鏡は、忘れられた景色を映すんだ。」',
  '水面に、九本の尾を持つ白い影と、手を取り合う二人の姿が揺れる。',
@@ -19,36 +62,55 @@ function distance(x,y,a,b){
  return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);
 }
 export function terrainAt(x,y){
- const cliff=336+32*Math.sin(x*.013)+16*Math.sin(x*.031);
- const lake=Math.hypot((x-960)/416,(y-650)/310)+.035*Math.sin(x*.035)*Math.sin(y*.026);
- if(y<cliff)return 'cliff';
- if(lake<.78)return 'deep';
- if(lake<1)return 'shallow';
- if(lake<1.13)return 'shore';
+ const bank=basinBank(y);
+ if(y<cliffToe(x)){
+  if(y<cliffTop(x))return sourceChannelAt(x,y)?'upper-water':'plateau';
+  return 'cliff';
+ }
+ if(bank){
+  const edge=Math.min(x-bank[0],bank[1]-x,968-y);
+  if(edge>=76)return 'deep';
+  if(edge>=28)return 'mid';
+  if(edge>=0)return 'shallow';
+  if(edge>=-48)return 'shore';
+ }
+ // Broad, flat shore in front of the basin keeps the water mirror accessible.
+ if(y>=968&&y<1088&&x>=720&&x<1200)return 'shore';
  let d=Infinity;
  for(const line of trails)for(let i=1;i<line.length;i++)d=Math.min(d,distance(x,y,line[i-1],line[i]));
- if(d<62)return 'path';
+ if(d<62+9*Math.sin(x*.025+y*.021))return 'path';
  if(d<116)return 'grass';
  return 'wood';
 }
 export const walkableTerrain=type=>['shore','path','grass'].includes(type);
 export function createWaterfall(){
- const blocked=new Uint8Array(WIDTH*HEIGHT),objects=[],water=[];
+ const blocked=new Uint8Array(WIDTH*HEIGHT),objects=[],water=[],tiles=[];
  let seed=714;
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
- for(let y=0;y<HEIGHT;y+=32)for(let x=0;x<WIDTH;x+=32){
-  const t=terrainAt(x+16,y+16);
-  if(!walkableTerrain(t))for(let j=y;j<y+32;j++)blocked.fill(1,j*WIDTH+x,j*WIDTH+x+32);
-  if(t==='deep'||t==='shallow')water.push({x,y,t});
+ const q=TERRAIN_STEP;
+ for(let y=0;y<HEIGHT;y+=q){
+  const row=[];
+  for(let x=0;x<WIDTH;x+=q){
+   const t=terrainAt(x+q/2,y+q/2);row.push(t);
+   if(!walkableTerrain(t))for(let j=y;j<y+q;j++)blocked.fill(1,j*WIDTH+x,j*WIDTH+x+q);
+   if(isWater(t)&&x%32===0&&y%32===0)water.push({x,y,t});
+  }tiles.push(row);
  }
- for(let y=430;y<HEIGHT+80;y+=128)for(let x=28;x<WIDTH;x+=128){
-  const px=Math.round(x+random()*60),py=Math.round(y+random()*60);
-  if(terrainAt(px,py)==='wood'&&terrainAt(px,py-86)==='wood')objects.push({sprite:'tree',x:px,y:py,canopy:true});
+ // The foot of every scenery sprite lies outside the walkable path. The
+ // existing shared depth sorter handles tree canopies at original dimensions.
+ for(let y=440;y<HEIGHT+80;y+=156)for(let x=40;x<WIDTH;x+=152){
+  const px=Math.round(x+random()*50),py=Math.round(y+random()*60);
+  const t=terrainAt(px,py);
+  if(t==='wood'&&terrainAt(px-32,py-28)===t&&terrainAt(px+32,py-28)===t&&terrainAt(px,py-86)===t)
+   objects.push({sprite:'tree',x:px,y:py,canopy:true});
  }
- for(const [x,y] of [[520,500],[1400,500],[544,932],[1376,932],[776,1120],[1144,1120],[680,1360],[1240,1360]]){
-  if(terrainAt(x,y)==='wood')objects.push({sprite:'rock',x,y});
+ // Native-sized rocks set in the shallows or forest margins.
+ for(const [x,y] of [[568,704],[1352,720],[648,840],[1280,840],[680,1360],[1240,1360],[360,530],[1560,530]]){
+  const t=terrainAt(x,y);
+  if(isWater(t)||t==='wood')objects.push({sprite:'rock',x,y});
  }
- return {objects,blocked,water};
+ 
+ return {objects,blocked,water,tiles};
 }
 export function isMirrorNear(x,y){return Math.hypot(x-mirrorPoint[0],y-mirrorPoint[1])<=76;}
 export function canEncounterAt(x,y){return y<1340&&Math.hypot(x-mirrorPoint[0],y-mirrorPoint[1])>220&&Math.hypot(x-childPoint[0],y-childPoint[1])>160;}

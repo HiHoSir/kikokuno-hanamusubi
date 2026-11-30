@@ -16,8 +16,8 @@ test('map-based progression audit tracks current authored 80x80 route and actual
  assert.equal(audit.map.caveDestinationPresent,false,
    'a mandatory mountain-pass cave is not yet an authored field destination');
  assert.equal(audit.map.restStopLocations.length,4);
- assert.equal(audit.map.hasRestStopShopConnection,false,
-   'rest-stop pin data must not be mistaken for playable merchant services');
+ assert.equal(audit.map.hasRestStopShopConnection,true,
+   'rest stops now connect to shared live tea and inn services');
 });
 
 test('first-route actual encounters and level thresholds expose old tier timing mismatch',()=>{

@@ -3,28 +3,25 @@ import {paintRoom,paintPartition,paintContactShadow} from '../interiors/room-art
 import {drawFurnitureLife} from '../interiors/life-effects.mjs';
 import {drawCharacter,residentInFront} from '../village/residents.mjs';
 import {makeWalk,hizukiWalkDistance} from '../village/movement.mjs?v=shared-walk-1';
-import {normalizePlayer,DEFAULT_PLAYER} from '../battle/rules.mjs?v=equipment-4slots-2-cove-shells-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear';
+import {normalizePlayer,DEFAULT_PLAYER} from '../battle/rules.mjs?v=equipment-4slots-2-cove-shells-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop';
 import {SHIOMACHI_ARMORY_STOCK} from '../../../data/maps/shiomachi-village/armory.mjs?v=shiomachi-gear-1';
 
-import {createVillageShop} from '../interiors/shop.mjs?v=shared-shops-1-cave-quest-1-finds-1-guardian-1-inn-stay-1-inn-morning-1-armory-side-panel-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear';
+import {createVillageShop} from '../interiors/shop.mjs?v=shared-shops-1-cave-quest-1-finds-1-guardian-1-inn-stay-1-inn-morning-1-armory-side-panel-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop';
 
 export function createShiomachiInteriorPreview({
- ctx,images,viewport,clearInput,shopPanel,previewMode=true,liveInn=false,
- trialArmoryStock=SHIOMACHI_ARMORY_STOCK,trialGold=250
+ ctx,images,viewport,clearInput,shopPanel,previewMode,
+ armoryStock=SHIOMACHI_ARMORY_STOCK,trialGold=250
 }){
  const furniture=images.furniture;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  let site=null,room=null,plan=null,walking=null,floor=null,hero=null;
  let lastRoom=null;
- let trial=normalizePlayer({...DEFAULT_PLAYER,gold:trialGold,hp:7,mp:3,shells:{bag:{white:1}}});
- const villageShop=createVillageShop({...shopPanel,clearInput,armoryStock:previewMode?trialArmoryStock:SHIOMACHI_ARMORY_STOCK,
+ let trial=previewMode?normalizePlayer({...DEFAULT_PLAYER,gold:trialGold,hp:7,mp:3,shells:{bag:{white:1}}}):null;
+ const shop=createVillageShop({...shopPanel,clearInput,armoryStock,
    trial:previewMode?{read:()=>trial,save:player=>{trial=player;}}:undefined});
- const innShop=liveInn&&previewMode?createVillageShop({...shopPanel,clearInput}):villageShop;
- let shop=villageShop;
  function setRoom(nextSite,position){
    if(!nextSite||!Object.hasOwn(rooms,nextSite.room))return false;
    shop.close();
-   shop=nextSite.room==='inn'?innShop:villageShop;
    site=nextSite;
    room=rooms[site.room];
    plan=prepareInterior(room);

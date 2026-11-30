@@ -1,0 +1,11 @@
+{
+ "schemaVersion":1,"id":"2026-11-30-kozuene-armory-live","kind":"user-approved","scopes":["balance","equipment","progression"],
+ "affectedFiles":["data/maps/kozuene-village/armory.mjs","src/game/battle/rules.mjs","src/game/shiomachi/interior-preview.mjs","src/field/walk.mjs"],
+ "readBeforeEditing":["docs/BALANCE_PROGRESSION_CONTRACT.md と docs/BATTLE_BALANCE.md の個別装備と合算補正","docs/FOUR_VILLAGES_EQUIPMENT_PLAN.md と価格見直し記録の梢音村の品揃え","docs/MAP_ENEMY_EQUIPMENT_RECONCILIATION.md とフィールド接続時の記録"],
+ "previousDesign":"本編の梢音村では宿だけが実際の保存データを利用し、兵具屋は試用の所持金で取引していた。",
+ "intendedDifference":"本編の兵具屋で現在の所持金を支払い、独立した梢音村の品を装備・保存できるようにする。",
+ "impactAnalysis":"販売品の名前、価格と既存の個別守備補正を維持。潮待村の同部位を買った状態からも取引できる。",
+ "preservedBoundaries":"独立プレビューの取引は試用。梢音村の本編の宿は従来の共通処理を利用する。フィールドは参照更新のみ。",
+ "verification":"本編の購入・装備・重複購入・残高不足・セーブ復元と独立プレビューの非保存を確認する。",
+ "userEvidence":{"status":"explicit-user-instruction","date":"2026-11-30","quote":"兵具屋とかもし試用のままなんだけど。。。","source":"本編の梢音村で宿泊を修正した後、兵具屋も試用のままという指摘。"}
+}

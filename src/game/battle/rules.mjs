@@ -1,3 +1,4 @@
+import {KOZUENE_ARMORY_STOCK} from '../../../data/maps/kozuene-village/armory.mjs';
 import {forestCache,forestGaiters} from '../../../data/maps/forest/finds.mjs';
 import {encounterFormations,fieldRegionAt} from '../../../data/maps/field/encounter-pools.mjs?v=forest-palettes-1';
 import {REGIONAL_ENEMIES} from '../../../data/maps/field/regional-enemies.mjs?v=promotion-pace-1-balance-1-pools-1-forest-palettes-1-facing-1';
@@ -81,7 +82,7 @@ export const EQUIPMENT_ITEMS=Object.freeze({
  'padded-body':Object.freeze({id:'padded-body',name:'厚布の胴当て',slot:'body',attack:0,defense:4,price:32}),
  headband:Object.freeze({id:'headband',name:'鉢巻',slot:'head',attack:0,defense:2,price:20}),
  tabi:Object.freeze({id:'tabi',name:'足袋',slot:'feet',attack:0,defense:1,price:12}),
- ...Object.fromEntries(SHIOMACHI_ARMORY_STOCK.map(item=>[item.id,item]))
+ ...Object.fromEntries([...SHIOMACHI_ARMORY_STOCK,...KOZUENE_ARMORY_STOCK].map(item=>[item.id,item]))
 });
 export const ARMORY_STOCK=Object.freeze(['wakizashi','padded-body','headband','tabi'].map(id=>EQUIPMENT_ITEMS[id]));
 function applyEquipmentStats(stats,equipment){
@@ -127,7 +128,7 @@ export function normalizePlayer(input={}){
   for(const item of ARMORY_STOCK){
    inventory[item.id]=migrateBundle?1:clamp(nonNegative(input?.equipmentInventory?.[item.id],0),0,1);
   }
-  for(const item of [...SHIOMACHI_ARMORY_STOCK,forestGaiters]){
+  for(const item of [...SHIOMACHI_ARMORY_STOCK,...KOZUENE_ARMORY_STOCK,forestGaiters]){
    inventory[item.id]=clamp(nonNegative(input?.equipmentInventory?.[item.id],0),0,1);
   }
   const equippedBundle=migrateBundle&&equipmentTier==='T1';

@@ -181,7 +181,7 @@ try{
  assert.equal(purchased.equipmentInventory['shiomachi-tide-armor'],1);
  assert.equal(purchased.equipment.weapon,'starter-weapon');
  assert.equal(purchased.equipment.body,'starter-body');
- assert.equal(await villageAgain.evaluate(()=>window.__SHIOMACHI_QA.trial().gold),250);
+ assert.equal(await villageAgain.evaluate(()=>window.__SHIOMACHI_QA.trial()),null);
 
  await page.locator('#field-menu-toggle').click();
  await page.locator('[data-menu-command="items"]').click();
@@ -316,6 +316,50 @@ try{
  await kozueneInn.locator('#next.hasLastLine').click();
  assert.doesNotMatch(await kozueneInn.locator('#shop-title').textContent(),/試用/);
  await checkInn(kozueneInn);
+
+ // Visit the actual Kozuene shop with coastal gear already owned.
+ await page.evaluate(async()=>{
+  const r=await import('./battle/rules.mjs');
+  const hero=r.readPlayer();
+  r.savePlayer({...hero,gold:1600,equipmentInventory:{...hero.equipmentInventory,
+   'shiomachi-tide-armor':1,'shiomachi-reef-gaiters':1}});
+  sessionStorage.setItem('kikokuno-hanamusubi-restore-position',JSON.stringify({
+   scene:'kozuene',position:{x:1120,y:1104,face:1}
+  }));
+  window.KIKOKU_GAME.navigate(new URL('./kozuene/?qa=armory',location.href));
+ });
+ await page.waitForFunction(()=>document.querySelector('iframe').contentWindow
+  .KIKOKU_SAVE_SNAPSHOT?.()?.position.y===1104);
+ const kozuene=page.frames().find(f=>f.url().includes('qa=armory'));
+ async function walkToCounter(condition){
+  await kozuene.evaluate(()=>dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowUp'})));
+  try{await kozuene.waitForFunction(condition,null,{timeout:5000});}
+  finally{await kozuene.evaluate(()=>dispatchEvent(new KeyboardEvent('keyup',{key:'ArrowUp'})));}
+ }
+ await walkToCounter(()=>document.querySelector('#scene').dataset.room==='armory');
+ await walkToCounter(()=>Number(document.querySelector('#scene').dataset.y)<=430);
+ await kozuene.locator('#action-a').click();
+ await kozuene.locator('#next.hasLastLine').click();
+ assert.equal(await kozuene.locator('#shop-title').innerText(),'梢音の兵具屋');
+ for(const [id,balance] of [['kozuene-bark-armor',600],['kozuene-brush-gaiters',0]]){
+  const item=kozuene.locator('[data-shop-item="'+id+'"]');
+  await item.click();
+  assert.equal((await player()).gold,balance);
+  assert.equal((await player()).equipmentInventory[id],1);
+  await item.click();
+  assert.match(await kozuene.locator('#shop-message').innerText(),/もう持っています/);
+ }
+ const auto=await page.evaluate(async()=>(await import('./save/save-game.mjs')).readAutoGame());
+ assert.equal(auto.player.gold,0);
+ assert.equal(auto.player.equipmentInventory['kozuene-brush-gaiters'],1);
+ await kozuene.locator('[data-shop-item="exit"]').click();
+ await page.locator('#field-menu-toggle').click();
+ await page.locator('[data-menu-command="equipment"]').click();
+ await page.locator('[data-equipment-slot="body"]').click();
+ await page.locator('[data-equipment-id="kozuene-bark-armor"]').click();
+ assert.equal((await player()).equipment.body,'kozuene-bark-armor');
+ await page.keyboard.press('Escape');
+ await page.keyboard.press('Escape');
 
  // Place the hero on ordinary ground near each fence, then hold an actual
  // movement input far enough to cross the map edge if the fence were absent.

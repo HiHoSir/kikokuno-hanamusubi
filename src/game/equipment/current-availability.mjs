@@ -1,9 +1,10 @@
+import {KOZUENE_ARMORY_STOCK} from '../../../data/maps/kozuene-village/armory.mjs';
 // Current FIRST-GAME equipment availability, sourced from the actual game data.
 // A record of *what works today*, not an approval for new prices or tier shops.
 // Individual shop items and the B-v2 tier benchmarks are tracked independently.
 import {
   ARMORY_STOCK,EQUIPMENT_ITEMS,EQUIPMENT_SLOTS,STARTER_EQUIPMENT,STATUS_V2
-} from '../battle/rules.mjs?v=finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear';
+} from '../battle/rules.mjs?v=finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop';
 import {SHIOMACHI_ARMORY_STOCK} from '../../../data/maps/shiomachi-village/armory.mjs';
 
 const itemRow=(item,{availability,location,action})=>Object.freeze({
@@ -27,6 +28,7 @@ const shiomachiItems=SHIOMACHI_ARMORY_STOCK.map(item=>itemRow(item,{
 
 export const EXISTING_EQUIPMENT_CATALOG=Object.freeze([
   ...startItems,...hozukiItems,...shiomachiItems,
+  ...KOZUENE_ARMORY_STOCK.map(item=>itemRow(item,{availability:'in-game',location:'kozuene',action:'purchase'})),
   itemRow(EQUIPMENT_ITEMS['forest-gaiters'],{availability:'in-game',location:'forest',action:'find'})
 ]);
 
@@ -48,6 +50,8 @@ export const EXISTING_EQUIPMENT_LOCATIONS=Object.freeze([
     availability:'in-game',enteredFrom:'field-and-independent-preview',
     gameplayConnected:true,
     note:'本編の兵具屋で4点を個別購入・装着・保存可能。独立プレビューは試用購入。'}),
+  Object.freeze({id:'kozuene',name:'梢音村',availability:'in-game',enteredFrom:'field',
+    gameplayConnected:true,note:'兵具屋で胴と足の2品を購入・装着・保存可能。'}),
   Object.freeze({id:'forest',name:'忘れの森',availability:'in-game',enteredFrom:'field',
     gameplayConnected:true,note:'北東の花の根元で脚絆を一度だけ拾える。'})
 ]);

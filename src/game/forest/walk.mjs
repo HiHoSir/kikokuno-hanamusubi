@@ -8,8 +8,8 @@ import {pixelViewport} from '../village/render.mjs';
 import {residentInFront} from '../village/residents.mjs';
 import {bindDialogue} from '../village/dialogue.mjs';
 import {readStoryStage,advanceStoryStage} from '../story/chapter-one.mjs?v=forest-1-ff-area-1';
-import {BATTLE_REQUEST_KEY,chooseEncounter,collectFind,readPlayer,savePlayer} from '../battle/rules.mjs?v=forest-gear';
-import {consumeRestorePosition} from '../save/save-game.mjs?v=forest-1-ff-area-1-forest-gear';
+import {BATTLE_REQUEST_KEY,chooseEncounter,collectFind,readPlayer,savePlayer} from '../battle/rules.mjs?v=forest-gear-kozuene-shop';
+import {consumeRestorePosition} from '../save/save-game.mjs?v=forest-1-ff-area-1-forest-gear-kozuene-shop';
 
 const sources={hero:'characters/hizuki/walk-4dir-80x112',healer:'characters/npc/elder-walk-4dir-80x112',
  grass:'village/terrain/ground-grass',soil:'village/scene/path-soil',blossom:'village/scene/sprite-08',flowers:'village/scene/sprite-56',groundDetails:'village/scene/ground-decor',

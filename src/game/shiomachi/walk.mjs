@@ -10,11 +10,11 @@ import {advanceResident,makeResident,RESIDENT_RADIUS,residentInFront} from '../v
 import {bindDialogue} from '../village/dialogue.mjs?v=inn-rescue-1';
 import {pixelViewport,DEFAULT_CAMERA_ZOOM} from '../village/render.mjs';
 import {createShiomachiRenderer} from './render.mjs?v=gate-posts-1-visible-signs-1';
-import {createShiomachiInteriorPreview} from './interior-preview.mjs?v=shop-clerk-1-shared-walk-1-shiomachi-gear-1-shared-shops-1-cave-quest-1-finds-1-guardian-1-inn-stay-1-inn-morning-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-forest-gear';
-import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-ff-area-1-forest-gear';
+import {createShiomachiInteriorPreview} from './interior-preview.mjs?v=shop-clerk-1-shared-walk-1-shiomachi-gear-1-shared-shops-1-cave-quest-1-finds-1-guardian-1-inn-stay-1-inn-morning-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-forest-gear-kozuene-shop';
+import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-ff-area-1-forest-gear-kozuene-shop';
 
 // Preview and real game share the SAME village map, art and interior code.
-// The standalone review and the inn use trial resources.
+// Standalone review transactions are isolated from the playable village.
 const previewMode=location.pathname.includes('/previews/');
 const scene=document.querySelector('#scene');
 const load=document.querySelector('#load');

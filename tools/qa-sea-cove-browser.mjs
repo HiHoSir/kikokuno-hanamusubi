@@ -456,15 +456,17 @@ try{
    const samples=[[c.width-4,c.height-4],[c.width-4,c.height-64],
      [c.width/2,c.height-4],[4,c.height-4]];
    return {css:[c.clientWidth,c.clientHeight],backing:[c.width,c.height],
-     corners:samples.map(([x,y])=>Array.from(ctx.getImageData(x,y,1,1).data))};
+     corners:samples.map(([x,y])=>Array.from(ctx.getImageData(x,y,1,1).data)),
+     center:Array.from(ctx.getImageData(c.width/2,c.height/2,1,1).data)};
  });
  assert.deepEqual(pspScreen.css,[480,272],
    'PSP logical screen must measure 480x272, excluding browser chrome');
  assert.deepEqual(pspScreen.backing,[960,544],
    'Retina DPR2 changes resolution, not the PSP world viewport');
- for(const pixel of pspScreen.corners)
-   assert.notDeepEqual(pixel.slice(0,3),[40,103,142],
-     'at PSP size no corner should expose the renderer fallback outside the map');
+ assert.ok(pspScreen.corners.some(pixel=>pixel.slice(0,3).join(',')==='40,103,142'),
+   'near map edges the requested exterior margin can be visible at PSP size');
+ assert.notDeepEqual(pspScreen.center.slice(0,3),[40,103,142],
+   'the center of the PSP viewport must still show the map');
  await review.locator('.viewport').screenshot({path:'artifacts/sea-cove-psp-screen.png'});
 
  const persisted=await review.evaluate(()=>({

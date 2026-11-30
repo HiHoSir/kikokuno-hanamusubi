@@ -75,7 +75,7 @@ export function buildMapProgressionAudit(){
       legs,
       caveDestinationPresent:guardNames.some(id=>/cave|cavern|tunnel|pass/.test(id)),
       restStopLocations:reference.restStops.map(s=>({id:s.id,name:s.name,cell:s.cell})),
-      hasRestStopShopConnection:walk.includes('restStopAt('),
+      hasRestStopShopConnection:walk.includes('restStopAt(')&&walk.includes('createVillageShop(')&&walk.includes('openRestStop('),
       liveTransitionDestinations:orderedPlaces.filter(id=>Object.hasOwn(FIELD_PLACE_ROUTES,id))
     },
     encounters:{minSteps:minInterval,maxSteps:maxInterval,regionalPools:true,

@@ -1,3 +1,4 @@
+import {paddedCameraStart} from '../ui/padded-camera.mjs';
 // Production Tenyo sanctuary. The approved 28x25 water map, original renderer,
 // sprites, and collision are shared; only game input/story wiring is local.
 import {bindDialogue} from '../village/dialogue.mjs';
@@ -303,10 +304,8 @@ async function start(){
       ?VIEWPORT_EDGE/(Math.max(width,height)*1.4)
       :Math.max(clientWidth,clientHeight,1)/(Math.max(width,height)*zoom);
     const viewWidth=width*worldPixelsPerPixel,viewHeight=height*worldPixelsPerPixel;
-    const cameraX=viewWidth>=world.width?(world.width-viewWidth)/2:
-      clamp((player.x+.5)*32-viewWidth/2,0,world.width-viewWidth);
-    const cameraY=viewHeight>=world.height?(world.height-viewHeight)/2:
-      clamp((player.y+.5)*32-viewHeight/2,0,world.height-viewHeight);
+    const cameraX=paddedCameraStart(world.width,viewWidth,(player.x+.5)*32-viewWidth/2);
+    const cameraY=paddedCameraStart(world.height,viewHeight,(player.y+.5)*32-viewHeight/2);
     ctx.setTransform(1,0,0,1,0,0);
     ctx.imageSmoothingEnabled=false;
     ctx.fillStyle='#13354e';ctx.fillRect(0,0,width,height);

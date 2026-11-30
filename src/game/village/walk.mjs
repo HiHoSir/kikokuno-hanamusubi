@@ -1,3 +1,4 @@
+import {paddedCameraStart} from '../ui/padded-camera.mjs';
 import { hizukiWalkDistance, makeWalk, touchedEntrance, villageArrivalFacing } from './movement.mjs?v=shared-walk-1';
 import { drawVillageFence, makeVillageFence, VILLAGE_FENCE_ART, VILLAGE_GATE_POST_ART } from './boundary.mjs?v=gate-posts-1';
 import { villageRooms } from '../interiors/rooms.mjs';
@@ -236,7 +237,7 @@ async function start() {
   }
 
   function camera(center,viewport,map) {
-    return viewport>=map ? (map-viewport)/2 : Math.max(0,Math.min(map-viewport,center-viewport/2));
+    return paddedCameraStart(map,viewport,center-viewport/2);
   }
 
   function draw(moving) {

@@ -1,3 +1,4 @@
+import {paddedCameraStart} from '../ui/padded-camera.mjs';
 import {greetRescuedGuest} from '../story/inn-rescue.mjs';
 import {hizukiWalkDistance, makeWalk} from '../village/movement.mjs?v=shared-walk-1';
 import {DEFAULT_CAMERA_ZOOM, pixelViewport} from '../village/render.mjs?v=nonfield-world-scale-1';
@@ -127,8 +128,7 @@ async function start() {
   }
 
   function camera(position, visible, size) {
-    if (visible>=size) return (size-visible)/2;
-    return Math.max(0,Math.min(size-visible,position-visible/2));
+    return paddedCameraStart(size,visible,position-visible/2);
   }
 
   function draw(moving) {

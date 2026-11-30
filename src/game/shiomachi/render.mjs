@@ -1,4 +1,4 @@
-import {prepareCoveArt,prepareCoveSurf,coveCameraStart} from '../cove/render.mjs';
+import {prepareCoveArt,prepareCoveSurf,coveCameraStart} from '../cove/render.mjs?v=padded-1';
 import {drawCharacter} from '../village/residents.mjs';
 import {tideFrame} from '../terrain/surf.mjs';
 import {SHIOMACHI_MAP,SHIOMACHI_TILE,shiomachiTileAt} from '../../../data/maps/shiomachi-village/scene.mjs?v=boundary-fence-1';

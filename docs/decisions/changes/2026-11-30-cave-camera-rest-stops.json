@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-11-30-cave-camera-rest-stops",
+  "kind": "user-approved",
+  "scopes": [
+    "equipment",
+    "progression"
+  ],
+  "affectedFiles": [
+    "src/game/shiomachi/interior-preview.mjs",
+    "src/field/walk.mjs",
+    "docs/MAP_ENEMY_EQUIPMENT_RECONCILIATION.md"
+  ],
+  "readBeforeEditing": [
+    "docs/FOUR_VILLAGES_EQUIPMENT_PLAN.md の休憩所候補4地点・装備配分の未決事項",
+    "src/game/battle/rules.mjs の既存食料購入・保存処理",
+    "docs/BALANCE_PROGRESSION_CONTRACT.md の確定装備値と未承認商品を区別",
+    "docs/MAP_ENEMY_EQUIPMENT_RECONCILIATION.md の休憩所実装前の状態",
+    "data/maps/field/terrain.js の休憩所座標と建物マーカー"
+  ],
+  "previousDesign": "休憩所は地図マーカーのみで売買できず、非フィールドのカメラがマップ端で停止し、洞窟の主要な一部の通路は48px幅だった。",
+  "intendedDifference": "ユーザーの指示に基づき休憩所4地点を既存茶店・宿の共通処理に接続。新しい商品性能は設定せず、既存の食料価格と宿代を再利用する。洞窟は主要部に床セルを追加し、外周の描画余白を許す。",
+  "impactAnalysis": "旅程中に回復・食料購入ができる。既存の所持金・所持品・宿泊処理を使用する。洞窟内の移動距離と接敵機会は変化しうる。新たな装備購入先や死亡時帰還先は追加しない。",
+  "preservedBoundaries": "装備補正・価格・敵能力・段数・地形座標・カメラ倍率・既存セーブ位置を維持。岩戸と一方通行の段差、従来のフィールド投影を維持。",
+  "verification": "岩戸閉鎖時の東西非接続と開放時160歩をセル探索で確認。回帰テスト、GitHub Actions、iPhone Safariにて操作・景観・取引・回復・保存を検査する。実機未確認。",
+  "userEvidence": {
+    "status": "explicit-user-instruction",
+    "date": "2026-11-30",
+    "quote": "オッケー。次細かい改善。\n洞窟は通路狭すぎるので改善してほしい。\nカメラ処理もストレス感じるので、画面端=マップの端ではなく余白をちゃんと設けてほしい。\nあとはフィールド各地の休憩所も実装お願い。",
+    "source": "2026-11-30 リブート鬼哭の花結びプロジェクト、本チャットのWork引き継ぎ依頼に再掲されたユーザー原文"
+  }
+}

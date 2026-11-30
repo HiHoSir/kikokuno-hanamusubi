@@ -11,7 +11,7 @@ export function stayAtInn(hero,price=INN_PRICE){
 }
 
 const titles={teahouse:'茶店の品書き',armory:'兵具屋の品書き',inn:'宿'};
-export function createVillageShop({panel,title,wallet,options,message,clearInput,armoryStock=ARMORY_STOCK,trial}){
+export function createVillageShop({panel,title,wallet,options,message,clearInput,armoryStock=ARMORY_STOCK,trial,allowShellSales=true}){
  let room=null,selected=0,staying=false;
  const isTrial=()=>Boolean(trial);
  const player=()=>isTrial()?trial.read():readPlayer();
@@ -21,7 +21,7 @@ export function createVillageShop({panel,title,wallet,options,message,clearInput
      const bag=hero.shells.bag;
      goods=[
        ...Object.values(FOOD_ITEMS).map(item=>({id:item.id,label:item.name+'　'+item.price+'両（体力+'+item.heal+'）'})),
-       {id:'sell-shells',label:'貝殻を売る　'+shellBagCount(bag)+'個（'+shellBagValue(bag)+'両）'}
+       ...(allowShellSales?[{id:'sell-shells',label:'貝殻を売る　'+shellBagCount(bag)+'個（'+shellBagValue(bag)+'両）'}]:[])
      ];
    }else if(room==='armory'){
      goods=armoryStock.map(item=>({id:item.id,label:item.name+'　'+item.price+'両（'+

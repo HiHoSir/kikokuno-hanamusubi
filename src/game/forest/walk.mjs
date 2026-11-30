@@ -2,7 +2,7 @@ import {forestCache,whisperTree,whisperLines} from '../../../data/maps/forest/fi
 import {createForest,forestEntry,forestRegion,herbalistLines,herbalistPoint} from '../../../data/maps/forest/scene.mjs?v=forest-gear';
 import {paintForestFloor} from './ground.mjs';
 import {WIDTH,HEIGHT} from '../../../data/maps/village-previews/scenes.mjs';
-import {createVillageLandscape} from '../village-preview/render.mjs?v=forest-1';
+import {createVillageLandscape} from '../village-preview/render.mjs?v=forest-1-padded-1';
 import {makeWalk,hizukiWalkDistance} from '../village/movement.mjs';
 import {pixelViewport} from '../village/render.mjs';
 import {residentInFront} from '../village/residents.mjs';

@@ -60,7 +60,7 @@ try{
      const expected=(position,mapSize,viewSize,scale)=>{
        const view=viewSize/scale;
        const start=view>=mapSize?(mapSize-view)/2:
-         Math.max(0,Math.min(mapSize-view,position-view/2));
+         Math.max(-view/4,Math.min(mapSize-view+view/4,position-view/2));
        return (position-start)*scale;
      };
      return {

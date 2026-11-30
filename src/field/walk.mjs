@@ -1,3 +1,4 @@
+import {createVillageShop} from '../game/interiors/shop.mjs?v=field-rest-stops-1';
 import {contact, createFieldRenderer, fieldStep, loadFieldArt, villageArrival, fieldExitPosition, world} from './runtime.mjs?v=shared-field-entrances-1-mountain-tunnel-1-ff-area-1';
 import {FIELD_PLACE_ROUTES} from './landmarks.mjs?v=1-mountain-tunnel-1-ff-area-1';
 import {BATTLE_REQUEST_KEY,FIELD_RETURN_KEY,chooseFieldEncounter,readPlayer,savePlayer} from '../game/battle/rules.mjs?v=equipment-4slots-2-cave-quest-1-finds-1-guardian-1-regional-1-pools-1-forest-palettes-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop';
@@ -67,6 +68,14 @@ async function start() {
   const state = {x:gatedResume?nearBank[0]:safeResume?resumed.x:x,
     y:gatedResume?nearBank[1]:safeResume?resumed.y:y,
     row:safeResume?(resumed.row??1):fromLandmark?0:1,column:0};
+  const backAction=document.querySelector('#action-b');
+  const shop=createVillageShop({panel:document.querySelector('#shop-panel'),title:document.querySelector('#shop-title'),wallet:document.querySelector('#shop-wallet'),options:document.querySelector('#shop-options'),message:document.querySelector('#shop-message'),clearInput,allowShellSales:false});
+  const syncShopControls=()=>{if(backAction)backAction.disabled=!shop.active;};
+  const openRestStop=stop=>{if(!stop)return false;const opened=shop.open(stop.type==='inn'?'inn':'teahouse',stop.name);syncShopControls();return opened;};
+  const chooseShop=direction=>{shop.choose(direction);syncShopControls();};
+  const confirmShop=()=>{shop.confirm();syncShopControls();};
+  const closeShop=()=>{shop.close();syncShopControls();};
+  syncShopControls();
   let walkedSteps=0;
   const encounterAfter=9+Math.floor(Math.random()*5);
   function startBattle(){
@@ -127,16 +136,20 @@ async function start() {
         requestAnimationFrame(()=>enterFieldPlace(destination));
         return;
       }
+      const rest=world.restStopAt(state.x,state.y);
+      if(rest&&world.restStopAt(completed.x,completed.y)?.id!==rest.id){
+        clearInput();openRestStop(rest);
+      }
       // Enter battle only after several completed, walkable wilderness steps.
       // Do not trigger on scripted entrances or during a ladder traversal.
       walkedSteps++;
-      if(walkedSteps>=encounterAfter && !destination && !wasLadder && world.tileAt(state.x,state.y)!=='bridge'){
+      if(walkedSteps>=encounterAfter && !destination && !rest && !wasLadder && world.tileAt(state.x,state.y)!=='bridge'){
         startBattle();
         return;
       }
     }
     const direction = pendingInput?.direction ?? [...inputs.values()].at(-1);
-    if (direction && !state.motion) {
+    if (direction && !state.motion && !shop.active && !menuPaused) {
       pendingInput = null;
       const [dx, dy, row] = directions[direction];
       dirty ||= state.row !== row;
@@ -162,7 +175,10 @@ async function start() {
   }
 
   document.querySelector('#action-a')?.addEventListener('click',()=>{
+    if(shop.active){confirmShop();return;}
+    if(menuPaused)return;
     const front=Object.values(directions).find(([, ,row])=>row===state.row);
+    if(!state.motion&&openRestStop(world.restStopAt(state.x,state.y)||world.restStopAt(state.x+front[0]*32,state.y+front[1]*32)))return;
     if(!state.motion&&world.bridgeRockCell&&!world.mapData.bridgeRockCleared&&
        world.bridgeRockCell.every((cell,index)=>cell===Math.floor((index?state.y:state.x)/32)+front[index])){
       const player=readPlayer();
@@ -180,12 +196,13 @@ async function start() {
       return;
     }
   });
-  const backAction=document.querySelector('#action-b');
-  if(backAction)backAction.disabled=true;
+  backAction?.addEventListener('click',()=>{if(shop.active)closeShop();});
   for (const button of buttons) {
     button.addEventListener('pointerdown', event => {
       if (event.button !== 0) return;
       event.preventDefault();
+      if(shop.active){chooseShop(button.dataset.dir);return;}
+      if(menuPaused)return;
       button.setPointerCapture(event.pointerId);
       setInput(event.pointerId, button.dataset.dir);
     });
@@ -200,6 +217,13 @@ async function start() {
   }
   addEventListener('keydown', event => {
     const direction = keys[event.key];
+    if(shop.active){
+      if(direction){event.preventDefault();if(!event.repeat)chooseShop(direction);}
+      else if(['Enter',' ','z','Z'].includes(event.key)){event.preventDefault();if(!event.repeat)confirmShop();}
+      else if(['Escape','Backspace','x','X'].includes(event.key)){event.preventDefault();closeShop();}
+      return;
+    }
+    if(menuPaused)return;
     if (!direction || event.metaKey || event.ctrlKey || event.altKey) return;
     event.preventDefault();
     if (!event.repeat) setInput(event.key, direction);
@@ -208,6 +232,7 @@ async function start() {
   addEventListener('blur', clearInput);
   addEventListener('pagehide', clearInput);
   document.addEventListener('visibilitychange', () => { if (document.hidden) clearInput(); });
+  document.querySelector('#shop-options')?.addEventListener('click',syncShopControls);
   updatePosition();
   render(state, performance.now());
   load.hidden = true;

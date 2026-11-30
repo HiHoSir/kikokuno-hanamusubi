@@ -6,8 +6,8 @@ import {
   useExplorationResource
 } from '../battle/rules.mjs?v=equipment-4slots-2-cove-shells-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-early-curve-1-table-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop';
 import {SHELL_KINDS} from '../items/shells.mjs';
-import {readStoryStage} from '../story/chapter-one.mjs?v=ff-area-1';
-import {readManualGame,readAutoGame,manualSaveLabel} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1-forest-gear-kozuene-shop';
+import {readStoryStage} from '../story/chapter-one.mjs?v=ff-area-1-waterfall-1';
+import {readManualGame,readAutoGame,manualSaveLabel} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1';
 
 const frame=document.querySelector('#game-scene');
 const opener=document.querySelector('#field-menu-toggle');
@@ -210,7 +210,7 @@ function renderDetails(hero,id){
     }
     if(hero.caveQuest?.rockBreaker)rows.push({label:'岩砕きの槌',caption:'行く手をふさぐ岩を砕ける。'});
     if(readStoryStage()!=='chief')rows.push({label:'結び札',caption:'里長から預かった札。'});
-    if(['forest','waterfall'].includes(readStoryStage()))rows.push({
+    if(['forest','waterfall','fox'].includes(readStoryStage()))rows.push({
       label:'潮花の花びら',caption:'潮平が海の入り江で拾った、淡く光る花びら。'
     });
   }else if(id==='equipment'){

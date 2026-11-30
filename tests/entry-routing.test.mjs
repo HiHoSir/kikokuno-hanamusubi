@@ -17,6 +17,7 @@ const scenes=[
   ['src/game/shiomachi/','src/game/shiomachi/index.html'],
   ['src/game/kozuene/','src/game/kozuene/index.html'],
   ['src/game/forest/','src/game/forest/index.html'],
+  ['src/game/waterfall/','src/game/waterfall/index.html'],
   ['src/game/battle/','src/game/battle/index.html'],
 ];
 function enter(relativePath,entry,storage=new Map(),parent=null){
@@ -90,7 +91,7 @@ test('all in-world transitions use the shared routing helper',()=>{
   assert.match(readFileSync('src/title/title.js','utf8'),/KIKOKU_ROUTE\.go\(/);
   for(const file of ['src/opening/opening.js','src/game/village/walk.mjs',
     'src/game/interiors/walk.mjs','src/field/walk.mjs','src/game/tenyo/walk.mjs',
-    'src/game/cove/walk.mjs','src/game/forest/walk.mjs','src/game/shiomachi/walk.mjs','src/game/cave/walk.mjs','src/game/battle/walk.mjs']){
+    'src/game/cove/walk.mjs','src/game/forest/walk.mjs','src/game/waterfall/walk.mjs','src/game/shiomachi/walk.mjs','src/game/cave/walk.mjs','src/game/battle/walk.mjs']){
     const content=readFileSync(file,'utf8');
     assert.match(content,/KIKOKU_ROUTE\.go\(/,file);
     assert.doesNotMatch(content,/(?:window\.)?location\.assign\(/,file);

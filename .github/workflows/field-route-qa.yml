@@ -5,6 +5,8 @@ on:
       - 'src/field/**'
       - 'src/game/shiomachi/**'
       - 'src/game/cave/**'
+      - 'src/game/waterfall/**'
+      - 'data/maps/waterfall/**'
       - 'previews/cave-prototype/index.html'
       - 'data/maps/cave/**'
       - 'src/game/navigation/**'
@@ -21,6 +23,8 @@ on:
       - 'src/field/**'
       - 'src/game/shiomachi/**'
       - 'src/game/cave/**'
+      - 'src/game/waterfall/**'
+      - 'data/maps/waterfall/**'
       - 'previews/cave-prototype/index.html'
       - 'data/maps/cave/**'
       - 'src/game/navigation/**'
@@ -60,4 +64,5 @@ jobs:
             artifacts/shiomachi-field-connected.png
             artifacts/hozuki-south-exit.png
             artifacts/cave-*.png
+            artifacts/waterfall-*.png
           if-no-files-found: warn

@@ -1,3 +1,4 @@
+import {paddedCameraStart} from '../ui/padded-camera.mjs';
 import {rooms,prepareInterior} from '../interiors/rooms.mjs';
 import {paintRoom,paintPartition,paintContactShadow} from '../interiors/room-art.mjs';
 import {drawFurnitureLife} from '../interiors/life-effects.mjs';
@@ -48,8 +49,7 @@ export function createShiomachiInteriorPreview({
    shop.close();
    return last;
  }
- const camera=(position,visible,size)=>visible>=size?(size-visible)/2:
-   Math.max(0,Math.min(size-visible,position-visible/2));
+ const camera=(position,visible,size)=>paddedCameraStart(size,visible,position-visible/2);
  function draw(now,debug=false){
    if(!site)return;
    const {step,bufferWidth,bufferHeight}=viewport;

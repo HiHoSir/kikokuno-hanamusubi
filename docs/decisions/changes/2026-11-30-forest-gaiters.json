@@ -1,0 +1,11 @@
+{
+  "schemaVersion":1,"id":"2026-11-30-forest-gaiters","kind":"user-approved","scopes":["balance","equipment","progression"],
+  "affectedFiles":["src/game/battle/rules.mjs","src/game/shiomachi/interior-preview.mjs","src/field/walk.mjs"],
+  "readBeforeEditing":["docs/BALANCE_PROGRESSION_CONTRACT.md と docs/BATTLE_BALANCE.md の個別装備と段成長","docs/FOUR_VILLAGES_EQUIPMENT_PLAN.md の拾得装備構想と現行の潮待村の足装備","docs/MAP_ENEMY_EQUIPMENT_RECONCILIATION.md の森奥の仮配置と現行の探索ルート"],
+  "previousDesign":"忘れの森の二本の脇道には調査できる手掛かりや拾得品がなかった。",
+  "intendedDifference":"西の古木から東の分岐への手掛かりを聞き、北東の花の根元で木守りの脚絆を拾える。ヒントを聞く順序は自由。",
+  "impactAnalysis":"今回の実装値は足の守備+8。潮待村の同部位からは差し引き+4で、13段で装着・比較できる。",
+  "preservedBoundaries":"既存の装備性能、店舗品揃え、段成長、確定ティア合算値、敵と薬師の進行は維持。既存画面の共通ルール参照を更新する。",
+  "verification":"脇道からの接近、初回取得、装備変更、セーブ復元と再取得防止を検査。",
+  "userEvidence":{"status":"explicit-user-instruction","date":"2026-11-30","quote":"それもだけど忘れの森の装備品も含めて進めてよ","source":"西の脇道の声を手掛かりに北東で装備を拾い、13段で役立つ性能にする案を提示したあとの依頼。品名と個別の補正は今回の実装判断。"}
+}

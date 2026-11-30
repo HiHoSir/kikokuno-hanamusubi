@@ -1,4 +1,5 @@
-import {createForest,forestEntry,forestRegion,herbalistLines,herbalistPoint} from '../../../data/maps/forest/scene.mjs';
+import {forestCache,whisperTree,whisperLines} from '../../../data/maps/forest/finds.mjs';
+import {createForest,forestEntry,forestRegion,herbalistLines,herbalistPoint} from '../../../data/maps/forest/scene.mjs?v=forest-gear';
 import {paintForestFloor} from './ground.mjs';
 import {WIDTH,HEIGHT} from '../../../data/maps/village-previews/scenes.mjs';
 import {createVillageLandscape} from '../village-preview/render.mjs?v=forest-1';
@@ -7,8 +8,8 @@ import {pixelViewport} from '../village/render.mjs';
 import {residentInFront} from '../village/residents.mjs';
 import {bindDialogue} from '../village/dialogue.mjs';
 import {readStoryStage,advanceStoryStage} from '../story/chapter-one.mjs?v=forest-1-ff-area-1';
-import {BATTLE_REQUEST_KEY,chooseEncounter} from '../battle/rules.mjs?v=forest-1';
-import {consumeRestorePosition} from '../save/save-game.mjs?v=forest-1-ff-area-1';
+import {BATTLE_REQUEST_KEY,chooseEncounter,collectFind,readPlayer,savePlayer} from '../battle/rules.mjs?v=forest-gear';
+import {consumeRestorePosition} from '../save/save-game.mjs?v=forest-1-ff-area-1-forest-gear';
 
 const sources={hero:'characters/hizuki/walk-4dir-80x112',healer:'characters/npc/elder-walk-4dir-80x112',
  grass:'village/terrain/ground-grass',soil:'village/scene/path-soil',blossom:'village/scene/sprite-08',flowers:'village/scene/sprite-56',groundDetails:'village/scene/ground-decor',
@@ -40,9 +41,28 @@ async function start(){
    window.parent.KIKOKU_GAME.autosave(window);
   }
  });
+ const notice=document.querySelector('#notice');
+ let cacheFound=readPlayer().foundItems.includes(forestCache.id);
+ function nearbySite(){
+  if(Math.hypot(hero.x-whisperTree.x,hero.y-whisperTree.y)<=64)return whisperTree;
+  if(Math.hypot(hero.x-forestCache.x,hero.y-forestCache.y)<=64)return forestCache;
+  return null;
+ }
  function interact(){
   if(paused||leaving)return;
   if(dialogue.active){dialogue.advance();return;}
+  const site=nearbySite();
+  if(site===whisperTree){dialogue.openLines(whisperLines);return;}
+  if(site===forestCache){
+   const result=collectFind(readPlayer(),forestCache.id);
+   if(result.accepted){
+    savePlayer(result.player);
+    cacheFound=true;
+    window.parent.KIKOKU_GAME.autosave(window);
+   }
+   dialogue.openMessage(result.accepted?'花の根元の包みをほどいた。'+result.message:result.message);
+   return;
+  }
   const stage=readStoryStage();
   herbalist.lines=stage==='forest'?herbalistLines:stage==='waterfall'?
    ['龍神の滝で、その花びらを水面にかざしてごらんなさい。']:
@@ -74,6 +94,12 @@ async function start(){
     sessionStorage.setItem(BATTLE_REQUEST_KEY,JSON.stringify({...encounter,at:Date.now(),forestPosition:snapshot().position}));
     leaving=true;window.KIKOKU_ROUTE.go(new URL('../battle/',import.meta.url));return;
    }
+  }
+  const site=nearbySite();
+  notice.hidden=dialogue.active||!site||(site===forestCache&&cacheFound);
+  if(!notice.hidden){
+   const hint=site===whisperTree?'A　木に耳を寄せる':'A　花の根元を調べる';
+   if(notice.textContent!==hint)notice.textContent=hint;
   }
   renderer.draw(ctx,viewport,hero,[herbalist],now);
   requestAnimationFrame(frame);

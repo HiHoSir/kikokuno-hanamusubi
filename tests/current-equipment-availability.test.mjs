@@ -19,7 +19,7 @@ test('equipment catalog is from the one correct first-game repository and define
  assert.equal(EQUIPMENT_CATALOG_SCOPE.inventedItems,0);
  assert.deepEqual(EQUIPMENT_CATALOG_SCOPE.slots,Object.keys(EQUIPMENT_SLOTS));
  assert.deepEqual(EXISTING_EQUIPMENT_LOCATIONS.map(x=>x.id),
-   ['start','hozuki-village','tenyo-sanctuary','sea-cove','shiomachi-village']);
+   ['start','hozuki-village','tenyo-sanctuary','sea-cove','shiomachi-village','forest']);
  assert.equal(existingEquipmentAt('rest-stop'),null);
  assert.equal(existingEquipmentAt('mountain-cave'),null);
  assert.equal(existingEquipmentAt('unknown-town'),null);
@@ -29,7 +29,7 @@ test('playable equipment includes starter gear and both village shops',()=>{
  const playable=EXISTING_EQUIPMENT_CATALOG.filter(x=>x.battleEquippable);
  assert.deepEqual(playable.map(x=>x.id),[
    'starter-weapon','starter-body','wakizashi','padded-body','headband','tabi',
-   ...SHIOMACHI_ARMORY_STOCK.map(item=>item.id)
+   ...SHIOMACHI_ARMORY_STOCK.map(item=>item.id),'forest-gaiters'
  ]);
  const initial=existingEquipmentAt('start');
  assert.deepEqual(initial.items.map(x=>x.id),Object.values(STARTER_EQUIPMENT).filter(Boolean));
@@ -78,8 +78,8 @@ test('Shiomachi equipment is sold in the story at twice the same-slot Hozuki pri
  }
  assert.deepEqual(area.items.map(x=>[x.price,x.attack,x.defense]),
    [[80,12,0],[64,0,10],[40,0,5],[24,0,4]]);
- assert.equal(EXISTING_EQUIPMENT_CATALOG.length,10);
- assert.equal(new Set(EXISTING_EQUIPMENT_CATALOG.map(x=>x.id)).size,10);
+ assert.equal(EXISTING_EQUIPMENT_CATALOG.length,11);
+ assert.equal(new Set(EXISTING_EQUIPMENT_CATALOG.map(x=>x.id)).size,11);
 });
 
 test('T0-T6 benchmark is a separate design contract, not shop availability',()=>{

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-11-30-kozuene-equipment-upgrade",
+  "kind": "user-approved",
+  "scopes": [
+    "equipment"
+  ],
+  "affectedFiles": [
+    "data/maps/kozuene-village/armory.mjs"
+  ],
+  "readBeforeEditing": [
+    "docs/BALANCE_PROGRESSION_CONTRACT.md と docs/BATTLE_BALANCE.md",
+    "docs/FOUR_VILLAGES_EQUIPMENT_PLAN.md と src/game/battle/rules.mjs",
+    "docs/MAP_ENEMY_EQUIPMENT_RECONCILIATION.md と docs/EQUIPMENT_CURRENT_PLAYABLE.md",
+    "data/characters/hizuki-status.json と data/maps/forest/finds.mjs"
+  ],
+  "previousDesign": "梢音村の胴+10、足+4は潮待村と同値。",
+  "intendedDifference": "提示した胴+18、足+6を実戦検査用に採用する。",
+  "impactAnalysis": "潮待村の同部位から合計守+10、森の脚絆+8は購入品より上位。",
+  "preservedBoundaries": "価格、既存装備ID、敵、確定ティア、武器と頭の販売有無を維持する。",
+  "verification": "購入・装着・セーブ再正規化・戦闘ステータス・同部位比較を検査する。",
+  "userEvidence": {
+    "status": "explicit-user-instruction",
+    "date": "2026-11-30",
+    "quote": "調整してmain反映して。実際に今の検査の中で戦闘して、歯応えをチェックします。",
+    "source": "梢音村の胴+18、足+6、森の脚絆+8維持の修正案に対するユーザーの返信。"
+  }
+}

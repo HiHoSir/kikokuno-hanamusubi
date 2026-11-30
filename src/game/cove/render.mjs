@@ -1,3 +1,4 @@
+import {paddedCameraStart} from '../ui/padded-camera.mjs';
 import {COVE_MAP,COVE_SHORE,tileAt,coveExitTrailCell} from '../../../data/maps/sea-cove/scene.mjs?v=cove-south-gate-1';
 import {drawCharacter} from '../village/residents.mjs';
 import {drawVillageFence} from '../village/boundary.mjs?v=gate-posts-1';
@@ -149,8 +150,7 @@ export function prepareCoveSurf(map,shoreMask){
 // When a device is wider than the authored coast, center the map with
 // equal blue sidebars. Do not scale art, expand terrain, or zoom the camera.
 export function coveCameraStart(worldSpan,viewSpan,desiredStart){
- if(worldSpan<=viewSpan)return (worldSpan-viewSpan)/2;
- return Math.max(0,Math.min(worldSpan-viewSpan,desiredStart));
+ return paddedCameraStart(worldSpan,viewSpan,desiredStart);
 }
 export function createCoveRenderer(ctx,art,fence,map=COVE_MAP){
  const staticArt=prepareCoveArt(map,art);

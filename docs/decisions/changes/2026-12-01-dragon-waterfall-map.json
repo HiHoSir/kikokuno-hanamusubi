@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-01-dragon-waterfall-map",
+  "kind": "user-approved",
+  "scopes": [
+    "progression"
+  ],
+  "affectedFiles": [
+    "src/field/walk.mjs",
+    "docs/MAP_ENEMY_EQUIPMENT_RECONCILIATION.md"
+  ],
+  "readBeforeEditing": [
+    "docs/MAP_ENEMY_EQUIPMENT_RECONCILIATION.md と data/maps/field/terrain.js",
+    "docs/SCENARIO.md と src/field/world.js"
+  ],
+  "previousDesign": "龍神の滝はフィールドに存在し内部未接続。",
+  "intendedDifference": "既存地点から探索できる滝マップと水鏡イベントへ接続する。",
+  "impactAnalysis": "既存の滝地域の遭遇を散策路に適用し、入口と水鏡周辺を安全にする。",
+  "preservedBoundaries": "既存フィールド地形、入口座標、敵性能、報酬、装備数値、共通カメラ倍率を維持。",
+  "verification": "フィールドの入退場、歩行経路、水と崖の衝突、セーブ、既存敵プールと目的更新の回帰検査。",
+  "userEvidence": {
+    "status": "explicit-user-instruction",
+    "date": "2026-11-30",
+    "quote": "滝マップ作って。",
+    "source": "梢音村の装備調整を本編反映した直後の龍神の滝の制作依頼。"
+  }
+}

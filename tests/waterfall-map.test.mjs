@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {WIDTH,HEIGHT} from '../data/maps/village-previews/scenes.mjs';
+import {createWaterfall,waterfallEntry,mirrorPoint,childPoint,canEncounterAt,isMirrorNear} from '../data/maps/waterfall/scene.mjs';
+import {makeWalk} from '../src/game/village/movement.mjs';
+import {FIELD_PLACE_ROUTES} from '../src/field/landmarks.mjs';
+import {advanceStoryStage,objectiveForStage,CHAPTER_ONE_KEY} from '../src/game/story/chapter-one.mjs';
+import {saveAutoGame,routeForSavedGame} from '../src/game/save/save-game.mjs';
+import {chooseEncounter} from '../src/game/battle/rules.mjs';
+test('waterfall paths reach both shores, mirror and exit, while lake and cliff are blocked',()=>{
+ const map=createWaterfall(),walk=makeWalk(WIDTH,HEIGHT,map.blocked,8);
+ for(const p of [waterfallEntry,mirrorPoint,childPoint,[416,688],[1504,688],[960,1520]])assert.ok(walk.canStand(...p),p.join(','));
+ assert.equal(walk.canStand(960,650),false);assert.equal(walk.canStand(960,150),false);
+ const queue=[waterfallEntry],seen=new Set([waterfallEntry.join(',')]);
+ for(let i=0;i<queue.length;i++){
+  const [x,y]=queue[i];for(const [dx,dy] of [[16,0],[-16,0],[0,16],[0,-16]]){
+   const nx=x+dx,ny=y+dy,k=nx+','+ny;if(seen.has(k)||!walk.canStand(nx,ny))continue;
+   const [mx,my]=walk.move(x,y,dx,dy);if(Math.abs(mx-nx)+Math.abs(my-ny)>.001)continue;
+   seen.add(k);queue.push([nx,ny]);
+  }
+ }
+ for(const p of [mirrorPoint,[416,688],[1504,688],[960,1520]])assert.ok(seen.has(p.join(',')),p.join(','));
+ assert.ok(isMirrorNear(...mirrorPoint));assert.equal(canEncounterAt(...mirrorPoint),false);
+ assert.equal(canEncounterAt(...waterfallEntry),false);assert.equal(canEncounterAt(416,688),true);
+});
+test('waterfall uses existing encounter pool and saves the new story destination',()=>{
+ assert.equal(FIELD_PLACE_ROUTES.waterfall,'../game/waterfall/');
+ for(const roll of [.1,.5,.9])assert.match(chooseEncounter('waterfall',()=>roll).enemyId,/^falls-/);
+ const values=new Map([[CHAPTER_ONE_KEY,'waterfall']]);
+ const storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+ assert.equal(advanceStoryStage('fox',storage),'fox');
+ assert.match(objectiveForStage('fox'),/九尾の祠/);
+ const save=saveAutoGame({scene:'waterfall',position:{x:960,y:1008,face:1}},storage);
+ assert.equal(save.accepted,true);
+ assert.equal(routeForSavedGame(save.save,'https://example.test/').pathname,'/src/game/waterfall/');
+});

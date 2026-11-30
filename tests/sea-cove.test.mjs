@@ -377,7 +377,7 @@ test('field landmark and shell/game routes remain part of the real game shell',(
  assert.doesNotMatch(walker,/location\.assign\(/);
 });
 test('Ushiohei dialogue and in-cove save persist without changing story semantics',()=>{
- assert.equal(CHAPTER_ONE_STAGES.at(-1),'waterfall');
+ assert.equal(CHAPTER_ONE_STAGES.at(-1),'fox');
  assert.equal(normalizeStage('forest'),'forest');
  assert.match(objectiveForStage('forest'),/忘れの森/);
  const walker=source('src/game/cove/walk.mjs');

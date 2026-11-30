@@ -19,7 +19,7 @@ test('equipment catalog is from the one correct first-game repository and define
  assert.equal(EQUIPMENT_CATALOG_SCOPE.inventedItems,0);
  assert.deepEqual(EQUIPMENT_CATALOG_SCOPE.slots,Object.keys(EQUIPMENT_SLOTS));
  assert.deepEqual(EXISTING_EQUIPMENT_LOCATIONS.map(x=>x.id),
-   ['start','hozuki-village','tenyo-sanctuary','sea-cove','shiomachi-village','forest']);
+   ['start','hozuki-village','tenyo-sanctuary','sea-cove','shiomachi-village','kozuene','forest']);
  assert.equal(existingEquipmentAt('rest-stop'),null);
  assert.equal(existingEquipmentAt('mountain-cave'),null);
  assert.equal(existingEquipmentAt('unknown-town'),null);
@@ -29,7 +29,7 @@ test('playable equipment includes starter gear and both village shops',()=>{
  const playable=EXISTING_EQUIPMENT_CATALOG.filter(x=>x.battleEquippable);
  assert.deepEqual(playable.map(x=>x.id),[
    'starter-weapon','starter-body','wakizashi','padded-body','headband','tabi',
-   ...SHIOMACHI_ARMORY_STOCK.map(item=>item.id),'forest-gaiters'
+   ...SHIOMACHI_ARMORY_STOCK.map(item=>item.id),'kozuene-bark-armor','kozuene-brush-gaiters','forest-gaiters'
  ]);
  const initial=existingEquipmentAt('start');
  assert.deepEqual(initial.items.map(x=>x.id),Object.values(STARTER_EQUIPMENT).filter(Boolean));
@@ -78,8 +78,8 @@ test('Shiomachi equipment is sold in the story at twice the same-slot Hozuki pri
  }
  assert.deepEqual(area.items.map(x=>[x.price,x.attack,x.defense]),
    [[80,12,0],[64,0,10],[40,0,5],[24,0,4]]);
- assert.equal(EXISTING_EQUIPMENT_CATALOG.length,11);
- assert.equal(new Set(EXISTING_EQUIPMENT_CATALOG.map(x=>x.id)).size,11);
+ assert.equal(EXISTING_EQUIPMENT_CATALOG.length,13);
+ assert.equal(new Set(EXISTING_EQUIPMENT_CATALOG.map(x=>x.id)).size,13);
 });
 
 test('T0-T6 benchmark is a separate design contract, not shop availability',()=>{
@@ -153,4 +153,24 @@ test('purchased coastal gear survives manual saves and updates battle stats per 
 
  const legacy=normalizePlayer({...DEFAULT_PLAYER,equipmentTier:'T1'});
  for(const item of SHIOMACHI_ARMORY_STOCK)assert.equal(legacy.equipmentInventory[item.id],0);
+});
+
+test('Kozuene purchases survive restoration even when the coastal equivalents are already owned',()=>{
+ const stock=existingEquipmentAt('kozuene').items;
+ const player=normalizePlayer({lv:13,gold:1600,equipmentInventory:{
+  'shiomachi-tide-armor':1,'shiomachi-reef-gaiters':1
+ }});
+ let current=player;
+ for(const item of stock){
+  const purchase=purchaseArmory(current,item.id,stock);
+  assert.equal(purchase.accepted,true);
+  current=changeEquipment(purchase.player,item.slot,item.id).player;
+  assert.equal(current.equipment[item.slot],item.id);
+  assert.equal(purchaseArmory(current,item.id,stock).accepted,false);
+ }
+ assert.equal(current.gold,0);
+ const restored=normalizePlayer(JSON.parse(JSON.stringify(current)));
+ assert.deepEqual(restored,current);
+ assert.equal(restored.defense,player.defense+14);
+ assert.equal(purchaseArmory({...player,gold:599},'kozuene-brush-gaiters',stock).accepted,false);
 });

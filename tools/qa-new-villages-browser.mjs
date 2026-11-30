@@ -181,10 +181,10 @@ try{
      assert.match(buttons[0],/^樹皮の胴当て.*1000両/);
      assert.match(buttons[1],/^藪よけの脚絆.*600両/);
      await page.screenshot({path:'artifacts/village-forest-armory.png'});
-     await page.locator('[data-shop-item="shiomachi-tide-armor"]').tap();
+     await page.locator('[data-shop-item="kozuene-bark-armor"]').tap();
      assert.match(await page.locator('#shop-message').textContent(),/樹皮の胴当てを買いました/);
      assert.match(await page.locator('#shop-wallet').textContent(),/680両/);
-     await page.locator('[data-shop-item="shiomachi-reef-gaiters"]').tap();
+     await page.locator('[data-shop-item="kozuene-brush-gaiters"]').tap();
      assert.match(await page.locator('#shop-message').textContent(),/藪よけの脚絆を買いました/);
      assert.match(await page.locator('#shop-wallet').textContent(),/所持金 80両/);
      await page.locator('#action-b').tap();

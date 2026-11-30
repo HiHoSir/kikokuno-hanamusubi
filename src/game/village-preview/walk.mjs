@@ -1,3 +1,4 @@
+import {KOZUENE_ARMORY_STOCK} from '../../../data/maps/kozuene-village/armory.mjs';
 import {greetRescuedGuest} from '../story/inn-rescue.mjs';
 import {WIDTH,HEIGHT,VILLAGES,villageBlockers} from '../../../data/maps/village-previews/scenes.mjs?v=villages-7';
 import {createVillageLandscape} from './render.mjs?v=centered-camera-1';
@@ -5,9 +6,9 @@ import {hizukiWalkDistance,makeWalk} from '../village/movement.mjs';
 import {advanceResident,makeResident,residentInFront,RESIDENT_RADIUS} from '../village/residents.mjs';
 import {pixelViewport} from '../village/render.mjs';
 import {bindDialogue} from '../village/dialogue.mjs?v=inn-rescue-1';
-import {consumeRestorePosition} from '../save/save-game.mjs?v=kozuene-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-ff-area-1-forest-gear';
+import {consumeRestorePosition} from '../save/save-game.mjs?v=kozuene-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-ff-area-1-forest-gear-kozuene-shop';
 import {SHIOMACHI_ARMORY_STOCK} from '../../../data/maps/shiomachi-village/armory.mjs?v=shiomachi-gear-1';
-import {createShiomachiInteriorPreview} from '../shiomachi/interior-preview.mjs?v=inn-morning-1-armory-side-panel-1-trial-gold-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-live-inn-1-forest-gear';
+import {createShiomachiInteriorPreview} from '../shiomachi/interior-preview.mjs?v=inn-morning-1-armory-side-panel-1-trial-gold-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-live-inn-1-forest-gear-kozuene-shop';
 
 const assets={
  hero:'characters/hizuki/walk-4dir-80x112.png',
@@ -40,14 +41,10 @@ const mountainItems={
  weapon:{name:'峠守の太刀'},body:{name:'山革の胴当て'},
  head:{name:'岩守の鉢金'},feet:{name:'山駆けの脚絆'}
 };
-const forestItems={
- body:{name:'樹皮の胴当て',price:1000},
- feet:{name:'藪よけの脚絆',price:600}
-};
 const trialStockFor=items=>SHIOMACHI_ARMORY_STOCK
  .filter(item=>Object.hasOwn(items,item.slot))
  .map(item=>({...item,...items[item.slot]}));
-const trialStockByVillage={forest:trialStockFor(forestItems),mountain:trialStockFor(mountainItems)};
+const stockByVillage={forest:KOZUENE_ARMORY_STOCK,mountain:trialStockFor(mountainItems)};
 
 const directions={up:[0,-1,1],down:[0,1,0],left:[-1,0,3],right:[1,0,2]};
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
@@ -115,8 +112,8 @@ async function start(){
    addEventListener('game-menu-close',()=>{menuPaused=false;});
  }
  const shopPanel=Object.fromEntries(['panel','title','wallet','options','message'].map(key=>[key,document.querySelector('#shop-'+key)]));
- const interior=createShiomachiInteriorPreview({ctx,images,viewport,clearInput,shopPanel,liveInn:Boolean(fieldVillage),
-   trialArmoryStock:trialStockByVillage[id],trialGold:id==='forest'?1700:undefined});
+ const interior=createShiomachiInteriorPreview({ctx,images,viewport,clearInput,shopPanel,previewMode:!fieldVillage,
+   armoryStock:stockByVillage[id],trialGold:id==='forest'?1700:undefined});
  const dialogue=bindDialogue(()=>{
    clearInput();
    hero.moving=false;

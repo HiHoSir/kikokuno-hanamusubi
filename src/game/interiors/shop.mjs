@@ -1,4 +1,4 @@
-import {ARMORY_STOCK,FOOD_ITEMS,purchaseArmory,purchaseFood,readPlayer,savePlayer,normalizePlayer} from '../battle/rules.mjs?v=equipment-4slots-2-cove-shells-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear';
+import {ARMORY_STOCK,FOOD_ITEMS,purchaseArmory,purchaseFood,readPlayer,savePlayer,normalizePlayer} from '../battle/rules.mjs?v=equipment-4slots-2-cove-shells-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop';
 import {shellBagCount,shellBagValue} from '../items/shells.mjs';
 import {sellCoveShells} from '../../../data/maps/sea-cove/shells.mjs';
 
@@ -81,9 +81,9 @@ export function createVillageShop({panel,title,wallet,options,message,clearInput
      if(isTrial())trial.save(result.player);
      else{
        savePlayer(result.player);
+       const game=globalThis.parent?.KIKOKU_GAME;
+       game?.autosave?.(globalThis);
        if(room==='inn'){
-         const game=globalThis.parent?.KIKOKU_GAME;
-         game?.autosave?.(globalThis);
          if(game?.playInnMorning){
            staying=true;
            clearInput();

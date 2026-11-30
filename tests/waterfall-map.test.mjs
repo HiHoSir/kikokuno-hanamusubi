@@ -40,7 +40,18 @@ test('the single wide native waterfall joins its source, cliff and basin, and mi
  assert.equal(cascades.length,1);
  for(const f of cascades){
   const x=f.x+f.width/2;
-  assert.ok(f.width>=224&&f.bottom-f.top>=320);
+  assert.equal(f.width,384);
+  assert.equal(f.x+f.width/2,960);
+  assert.equal(f.bottom-f.top,376);
+  for(let px=f.x+4;px<f.x+f.width;px+=8){
+   assert.equal(terrainAt(px,f.top-8),'upper-water');
+   assert.equal(cliffTop(px),f.top);
+   assert.equal(terrainAt(px,f.top+8),'cliff');
+   assert.ok(isWater(terrainAt(px,f.bottom)),String(px));
+   assert.equal(walk.canStand(px,f.bottom),false);
+  }
+  assert.notEqual(terrainAt(f.x-8,f.top-8),'upper-water');
+  assert.notEqual(terrainAt(f.x+f.width+8,f.top-8),'upper-water');
   assert.equal(terrainAt(x,f.top-8),'upper-water');
   assert.ok(f.top>=cliffTop(x)-40&&f.top<cliffToe(x));
   assert.ok(isWater(terrainAt(x,f.bottom)),x+' '+f.bottom);

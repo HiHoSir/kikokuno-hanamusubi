@@ -1,5 +1,5 @@
-import {terrainAt,cascades,mirrorWaterPoint,cliffTop,cliffToe,isWater,TERRAIN_STEP} from '../../../data/maps/waterfall/scene.mjs?v=great-fall-3';
-import {createTerrainChips} from './terrain-chips.mjs?v=great-fall-3';
+import {terrainAt,cascades,mirrorWaterPoint,cliffTop,cliffToe,isWater,TERRAIN_STEP} from '../../../data/maps/waterfall/scene.mjs?v=great-fall-4';
+import {createTerrainChips} from './terrain-chips.mjs?v=great-fall-4';
 function cropPattern(ctx,img,x,y,w,h){
  const tile=document.createElement('canvas');tile.width=w;tile.height=h;
  const c=tile.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(img,x,y,w,h,0,0,w,h);
@@ -71,7 +71,7 @@ function drawFall(ctx,map,f,time){
   ctx.fillStyle='#f4faf2';ctx.fillRect(x+4,f.top+4,18,2);
  }
  // Dense irregular white breakers at the foot. Pixel-aligned, no blur.
- for(let i=0;i<65;i++){
+ for(let i=0;i<Math.ceil(65*f.width/224);i++){
   const p=(time/720+i*.127)%1;
   const x=Math.floor((f.x-16+(i*47)%(f.width+32)+Math.sin(i*2)*12*p)/2)*2;
   const y=Math.floor((f.bottom-12+p*(16+(i%4)*10))/2)*2;

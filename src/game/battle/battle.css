@@ -305,3 +305,25 @@ main[data-battle-terrain="cave"] .battle-backdrop::before{display:none}
    url("../../../assets/cave/floor-material.png");
  }
 }
+
+/* The foreground leaves come from the same sprite as the crouching animal. */
+.leaf-litter{display:none;pointer-events:none;position:absolute;z-index:1;inset:auto 0 0;margin:auto;height:100%;max-width:100%;aspect-ratio:1;
+ transform:translateY(34%) scaleY(.79);transform-origin:center top}
+.leaf-litter i{position:absolute;inset:0;
+ background:url('../../../assets/enemies/leaf-tanuki-128.png') center bottom/contain no-repeat;
+ image-rendering:pixelated;
+}
+.leaf-litter i:nth-child(1){clip-path:polygon(7% 58%,20% 47%,20% 40%,34% 38%,33% 59%,16% 68%);--drift:-28%;--rise:-16%;--spin:-32deg}
+.leaf-litter i:nth-child(2){clip-path:polygon(32% 38%,42% 28%,52% 32%,57% 28%,64% 34%,59% 53%,48% 63%,32% 59%);--drift:2%;--rise:-38%;--spin:26deg}
+.leaf-litter i:nth-child(3){clip-path:polygon(63% 34%,83% 36%,93% 49%,88% 57%,71% 63%,58% 53%);--drift:38%;--rise:-13%;--spin:40deg}
+.in-leaves .leaf-litter,.leaf-pounce .leaf-litter{display:block}
+.in-leaves img{transform-origin:center 90%;transform:scaleY(.68);transition:transform .18s steps(4,end)}
+.leaf-pounce img{animation:leaf-pounce .40s steps(6,end)}
+.leaf-pounce .leaf-litter i{animation:leaf-scatter .40s steps(5,end) both}
+@keyframes leaf-pounce{0%{transform:scaleY(.68)}40%{transform:translate(-65%,-32%) rotate(-9deg)}65%{transform:translate(-76%,-9%)}100%{transform:none}}
+@keyframes leaf-scatter{from{transform:none}to{transform:translate(var(--drift),var(--rise)) rotate(var(--spin));opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ .in-leaves img{transition:none}
+ .leaf-pounce img,.leaf-pounce .leaf-litter{animation:none}
+ .leaf-pounce .leaf-litter{display:none}
+}

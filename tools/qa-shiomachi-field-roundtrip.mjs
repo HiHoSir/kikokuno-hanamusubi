@@ -217,7 +217,7 @@ try{
  assert.equal((await player()).foods.onigiri,1);
  await villageAgain.evaluate(()=>window.__SHIOMACHI_QA.exitRoom());
 
- // Both inns must charge once, autosave, and play the same overnight sequence.
+ // Each playable inn must charge once, autosave, and play the same overnight sequence.
  await page.evaluate(()=>{
   const audio=window.KIKOKU_GAME.audio;
   const play=audio.se;
@@ -300,6 +300,22 @@ try{
  await checkInn(hozukiInn);
  await injureForInn();
  await checkInn(hozukiInn,{muted:true});
+
+ // Restore at the Kozuene inn counter and use the same guest-facing menu.
+ await page.evaluate(()=>{
+  sessionStorage.setItem('kikokuno-hanamusubi-restore-position',JSON.stringify({
+   scene:'kozuene',position:{x:202,y:578,face:1,inn:true}
+  }));
+  window.KIKOKU_GAME.navigate(new URL('./kozuene/',location.href));
+ });
+ const kozueneInn=page.frameLocator('#game-scene');
+ await page.waitForFunction(()=>document.querySelector('#game-scene').contentWindow
+  .KIKOKU_SAVE_SNAPSHOT?.()?.scene==='kozuene');
+ await injureForInn();
+ await kozueneInn.locator('#action-a').click();
+ await kozueneInn.locator('#next.hasLastLine').click();
+ assert.doesNotMatch(await kozueneInn.locator('#shop-title').textContent(),/試用/);
+ await checkInn(kozueneInn);
 
  // Place the hero on ordinary ground near each fence, then hold an actual
  // movement input far enough to cross the map edge if the fence were absent.

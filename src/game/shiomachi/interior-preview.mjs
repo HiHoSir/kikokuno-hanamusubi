@@ -9,7 +9,7 @@ import {SHIOMACHI_ARMORY_STOCK} from '../../../data/maps/shiomachi-village/armor
 import {createVillageShop} from '../interiors/shop.mjs?v=shared-shops-1-cave-quest-1-finds-1-guardian-1-inn-stay-1-inn-morning-1-armory-side-panel-1-tunnel-puzzle-1-tunnel-floors-1';
 
 export function createShiomachiInteriorPreview({
- ctx,images,viewport,clearInput,shopPanel,previewMode=true,
+ ctx,images,viewport,clearInput,shopPanel,previewMode=true,liveInn=false,
  trialArmoryStock=SHIOMACHI_ARMORY_STOCK,trialGold=250
 }){
  const furniture=images.furniture;
@@ -17,11 +17,14 @@ export function createShiomachiInteriorPreview({
  let site=null,room=null,plan=null,walking=null,floor=null,hero=null;
  let lastRoom=null;
  let trial=normalizePlayer({...DEFAULT_PLAYER,gold:trialGold,hp:7,mp:3,shells:{bag:{white:1}}});
- const shop=createVillageShop({...shopPanel,clearInput,armoryStock:previewMode?trialArmoryStock:SHIOMACHI_ARMORY_STOCK,
+ const villageShop=createVillageShop({...shopPanel,clearInput,armoryStock:previewMode?trialArmoryStock:SHIOMACHI_ARMORY_STOCK,
    trial:previewMode?{read:()=>trial,save:player=>{trial=player;}}:undefined});
+ const innShop=liveInn&&previewMode?createVillageShop({...shopPanel,clearInput}):villageShop;
+ let shop=villageShop;
  function setRoom(nextSite,position){
    if(!nextSite||!Object.hasOwn(rooms,nextSite.room))return false;
    shop.close();
+   shop=nextSite.room==='inn'?innShop:villageShop;
    site=nextSite;
    room=rooms[site.room];
    plan=prepareInterior(room);
@@ -107,7 +110,7 @@ export function createShiomachiInteriorPreview({
  return {
    enter:setRoom,leave,advance,draw,resident,
    openShop:()=>Boolean(site)&&shop.open(site.room,site.name),
-   closeShop:shop.close,confirmShop:shop.confirm,choose:shop.choose,
+   closeShop:()=>shop.close(),confirmShop:()=>shop.confirm(),choose:direction=>shop.choose(direction),
    get active(){return Boolean(site);},get shopActive(){return shop.active;},
    get site(){return site;},get plan(){return plan;},get actor(){return hero;},
    get roomName(){return lastRoom;},get currentRoom(){return site?.room??null;},

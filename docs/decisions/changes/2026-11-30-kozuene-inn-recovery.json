@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-11-30-kozuene-inn-recovery",
+  "kind": "user-approved",
+  "scopes": ["equipment"],
+  "affectedFiles": ["src/game/shiomachi/interior-preview.mjs"],
+  "readBeforeEditing": ["docs/FOUR_VILLAGES_EQUIPMENT_PLAN.md と梢音村の入口採用記録、宿と試遊店の取引処理を確認。"],
+  "previousDesign": "本編梢音村の宿も試遊用の所持金と体力で取引していた。",
+  "intendedDifference": "本編の宿で実際の所持金から20両を支払い、体力・術力を全快して自動保存する。",
+  "impactAnalysis": "本編の宿に鬼灯村・潮待村と共通の宿泊処理と朝の演出を適用する。",
+  "preservedBoundaries": "梢音村の兵具屋と独立プレビューは既存の試遊取引を維持する。",
+  "verification": "本編の宿で所持金不足、全快、宿代の一回徴収、朝の演出、自動保存を確認する。",
+  "userEvidence": {"status":"explicit-user-instruction","date":"2026-11-30","quote":"宿屋に泊まったけど回復しない。また変なことやってる？","source":"本編公開後の不具合報告。続く発言で梢音村の宿と試作版の表示を特定。"}
+}

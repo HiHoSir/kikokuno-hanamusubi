@@ -11,7 +11,7 @@ test('map-based progression audit tracks current authored 80x80 route and actual
    ['village','shrine','cove','forest','waterfall','hotspring','fox']);
  assert.deepEqual(audit.map.legs.map(p=>p.metadataSteps),[42,45,33,20,60,30]);
  assert.deepEqual(audit.map.legs.map(p=>p.liveBothEnds),
-   [true,true,true,false,false,false]);
+   [true,true,true,true,false,false]);
  assert.deepEqual(audit.map.liveTransitionDestinations,['village','shrine','cove','forest','waterfall']);
  assert.equal(audit.map.caveDestinationPresent,false,
    'a mandatory mountain-pass cave is not yet an authored field destination');

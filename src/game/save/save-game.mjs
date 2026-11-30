@@ -5,7 +5,7 @@ import {CAVE_FLOORS,MOUNTAIN_TUNNEL_NAME,TUNNEL_LAYOUT_VERSION,caveCellCenter} f
 import {PLAYER_KEY,DEFAULT_PLAYER,normalizePlayer,readPlayer,FIELD_RETURN_KEY,BATTLE_REQUEST_KEY} from '../battle/rules.mjs?v=shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop';
 import {CHAPTER_ONE_KEY,CHAPTER_ONE_STAGES,normalizeStage,readStoryStage,
   USHIOHEI_HAMMER_KEY,hasUshioheiCelebratedHammer
-} from '../story/chapter-one.mjs?v=waterfall-1';
+} from '../story/chapter-one.mjs?v=ushiohei-hammer-1-ff-area-1-waterfall-1';
 
 import {SHIOMACHI_ARMORY_STOCK} from '../../../data/maps/shiomachi-village/armory.mjs';
 import {VISITS_KEY,readVisits,knownVillages} from '../story/inn-rescue.mjs';

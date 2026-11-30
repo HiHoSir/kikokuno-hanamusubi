@@ -3,7 +3,7 @@ import {forestFieldPoint} from '../../../data/maps/forest/scene.mjs';
 import {FIELD_RETURN_KEY,BATTLE_REQUEST_KEY,ENEMIES,carriedConsumables,createBattle,readPlayer,savePlayer} from './rules.mjs?v=equipment-4slots-2-cove-shells-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-regional-1-promotion-pace-1-early-curve-1-table-1-regional-balance-1-pools-1-forest-palettes-1-facing-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-leaf-ambush-forest-gear-kozuene-shop';
 import {CAVE_BOSS_ID,CAVE_FLOORS,CAVE_TOOL_NAME,caveCellCenter} from '../../../data/maps/cave/floors.mjs?v=cave-maps-1-stair-links-1-exploration-1-guardian-1-stairs-2-rise-1-topdown-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';
 import {readVisits,nearestInn,rescueLocation,innName} from '../story/inn-rescue.mjs';
-import {saveAutoGame,routeForSavedGame,RESTORE_POSITION_KEY} from '../save/save-game.mjs?v=waterfall-1';
+import {saveAutoGame,routeForSavedGame,RESTORE_POSITION_KEY} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-cave-quest-1-ushiohei-hammer-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1';
 
 const root=new URL('../../../',import.meta.url);
 const el=id=>document.getElementById(id);

@@ -75,6 +75,7 @@ export function createVillageLandscape(map,art,paintGround=paintVillageGround){
    ctx.imageSmoothingEnabled=false;
    ctx.drawImage(canvas,0,0);
    if(map.pool)drawPool(ctx,art,map.pool,time);
+   map.drawSurface?.(ctx,map,art,time);
    const actors=[...residents,{...hero,bitmap:art.hero}];
    const ordered=[...structures,...actors].sort((a,b)=>(a.depth??a.y)-(b.depth??b.y));
    for(const obj of ordered){

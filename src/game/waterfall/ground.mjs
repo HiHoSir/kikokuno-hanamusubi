@@ -1,72 +1,90 @@
-import {terrainAt,cascades,mirrorWaterPoint,cliffTop,cliffToe,isWater,TERRAIN_STEP} from '../../../data/maps/waterfall/scene.mjs?v=terrain-2';
+import {terrainAt,cascades,mirrorWaterPoint,cliffTop,cliffToe,isWater,TERRAIN_STEP} from '../../../data/maps/waterfall/scene.mjs?v=great-fall-3';
+import {createTerrainChips} from './terrain-chips.mjs?v=great-fall-3';
 function cropPattern(ctx,img,x,y,w,h){
  const tile=document.createElement('canvas');tile.width=w;tile.height=h;
  const c=tile.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(img,x,y,w,h,0,0,w,h);
  return ctx.createPattern(tile,'repeat');
 }
+const hash=(x,y)=>Math.abs((Math.imul(x+7,73856093)^Math.imul(y+13,19349663))|0);
 export function paintWaterfallGround(ctx,map,art){
  const {width,height}=ctx.canvas,q=TERRAIN_STEP;
- const patterns={
-  grass:cropPattern(ctx,art.grass,0,0,32,32),
-  soil:ctx.createPattern(art.soil,'repeat'),
-  // Gravel is an edge atlas, not a full repeating texture. Use interior chip only.
-  gravel:cropPattern(ctx,art.gravel,128,192,32,32),
-  wall:cropPattern(ctx,art.cliff,32,32,64,64),
-  deep:ctx.createPattern(art.deep,'repeat'),mid:ctx.createPattern(art.mid,'repeat'),
-  shallow:ctx.createPattern(art.shallow,'repeat')
- };
+ const chips=map.chips=createTerrainChips();
+ const patterns={grass:cropPattern(ctx,art.grass,0,0,32,32),soil:ctx.createPattern(art.soil,'repeat'),
+ gravel:cropPattern(ctx,art.gravel,128,192,32,32)};
  const tile=(x,y)=>map.tiles[Math.floor(y/q)]?.[Math.floor(x/q)];
  for(let y=0;y<height;y+=q)for(let x=0;x<width;x+=q){
   const t=tile(x,y);
-  if(t==='cliff'){
-   ctx.fillStyle=patterns.wall;ctx.fillRect(x,y,q,q);
-   const toe=cliffToe(x+q/2),top=cliffTop(x+q/2);
-   // Distinct cliff crown, face, and foot shadow. The rock texture remains native.
-   const depth=y-top;
-   ctx.fillStyle=depth<16?'#657f37aa':depth<32?'#7d9a4d55':
-     toe-y<16?'#182b2fc0':toe-y<40?'#25333366':
-     (Math.floor((x+16*Math.sin(y*.02))/72)%3===0?'#222b2655':'#a58a4920');
-   ctx.fillRect(x,y,q,q);
-   if(depth>=16&&depth<24){ctx.fillStyle='#c1b27355';ctx.fillRect(x,y,q,2);}
+  if(t==='cliff'||t==='plateau'){
+   // Base is rock. Actual connected rock modules are composed in the next pass.
+   ctx.fillStyle=t==='plateau'?'#59674c':'#394148';ctx.fillRect(x,y,q,q);
   }else if(isWater(t)||t==='upper-water'){
-   ctx.fillStyle=t==='deep'?'#193854':t==='mid'?'#32687e':'#518c86';ctx.fillRect(x,y,q,q);
-   ctx.fillStyle=patterns[t==='upper-water'?'mid':t];ctx.fillRect(x,y,q,q);
-   // Paint depth seams using neighboring cells, not a separate square overlay.
-   if(t!=='upper-water'&&[[q,0],[-q,0],[0,q],[0,-q]].some(([dx,dy])=>!isWater(tile(x+dx,y+dy)))){
-    ctx.fillStyle='#c0d6b23b';ctx.fillRect(x,y,q,q);
+   const k=t==='upper-water'?'mid':t,v=hash(x>>6,y>>6)%4;
+   ctx.drawImage(chips.water[k][v],x%64,y%64,q,q,x,y,q,q);
+   // A contiguous light shoreline band is defined by the SAME water mask.
+   if(t!=='upper-water'){
+    const dry=(dx,dy)=>!isWater(tile(x+dx,y+dy))&&tile(x+dx,y+dy)!=='cliff';
+    ctx.fillStyle='#a1bfa2';
+    if(dry(0,-q))ctx.fillRect(x,y,q,2);
+    if(dry(q,0))ctx.fillRect(x+q-2,y,2,q);
+    if(dry(0,q))ctx.fillRect(x,y+q-2,q,2);
+    if(dry(-q,0))ctx.fillRect(x,y,2,q);
    }
   }else{
    ctx.fillStyle=patterns[t==='shore'?'gravel':t==='path'?'soil':'grass'];ctx.fillRect(x,y,q,q);
-   if(t==='wood'||t==='plateau'){ctx.fillStyle='#23452f55';ctx.fillRect(x,y,q,q);}
-   if(t==='shore'&&[[q,0],[-q,0],[0,q],[0,-q]].some(([dx,dy])=>isWater(tile(x+dx,y+dy)))){
-    ctx.fillStyle='#526b53a0';ctx.fillRect(x,y,q,q);
+   if(t==='wood'){ctx.fillStyle='#23452f55';ctx.fillRect(x,y,q,q);}
+   if(t==='shore'){
+    const wet=(dx,dy)=>isWater(tile(x+dx,y+dy));
+    ctx.fillStyle='#657a65';
+    if(wet(0,-q))ctx.fillRect(x,y,q,2);
+    if(wet(q,0))ctx.fillRect(x+q-2,y,2,q);
+    if(wet(0,q))ctx.fillRect(x,y+q-2,q,2);
+    if(wet(-q,0))ctx.fillRect(x,y,2,q);
    }
   }
  }
- // Native rock bank clusters add relief on top of the cliff face. Draw only
- // on the blocked face so silhouettes cannot obscure a traversable route.
- for(let x=40;x<width;x+=112){
-  const y=Math.round(cliffToe(x))-22;
-  ctx.save();ctx.beginPath();ctx.rect(x-48,y-72,96,64);ctx.clip();
-  ctx.drawImage(art.rockAtlas,0,160,96,64,x-48,y-72,96,64);
-  ctx.restore();
+ // Vertical rock columns with matching cap, shaft and toe. Vary the
+ // phase of shaft joints so no horizontal brick-like seams cross the cliff.
+ for(let x=0;x<width;x+=64){
+  const v=hash(x>>6,3)%4,top=cliffTop(x+32),toe=cliffToe(x+32);
+  const [f]=cascades;
+  if(x>=f.x&&x+64<=f.x+f.width)continue;
+  const capY=top-22;
+  ctx.drawImage(chips.rock.cap[v],x,capY);
+  for(let y=capY+64;y<toe-48;){
+   const h=Math.min(64,toe-48-y);
+   ctx.drawImage(chips.rock.face[v],0,0,64,h,x,y,64,h);y+=h;
+  }
+  ctx.drawImage(chips.rock.toe[v],0,16,64,48,x,toe-48,64,48);
  }
 }
-function drawFall(ctx,art,f,time,i){
- const frame=(Math.floor(time/180)+i)%4*128;
- // Preserve original pixel density; use top, repeatable shaft and splash rows.
- ctx.drawImage(art.falls,frame,0,128,28,f.x,f.top,128,28);
- for(let y=f.top+28;y<f.bottom-24;){
-  const h=Math.min(72,f.bottom-24-y);
-  ctx.drawImage(art.falls,frame,28,128,h,f.x,y,128,h);y+=h;
+function drawFall(ctx,map,f,time){
+ const frame=Math.floor(time/120)%4,tiles=map.chips.flow[frame];
+ // River ends at the same x range as the fall. The flow is assembled
+ // out of native 32x64 chips, with a distinct lip and submerged foot.
+ for(let x=f.x;x<f.x+f.width;x+=32){
+  const kind=x===f.x?'left':x===f.x+f.width-32?'right':'core';
+  const v=((x-f.x)/32)%4;
+  for(let y=f.top;y<f.bottom;y+=64){
+   const h=Math.min(64,f.bottom-y);ctx.drawImage(tiles[kind][v],0,0,32,h,x,y,32,h);
+  }
+  ctx.fillStyle='#d4eeea';ctx.fillRect(x,f.top,32,4);
+  ctx.fillStyle='#f4faf2';ctx.fillRect(x+4,f.top+4,18,2);
  }
- ctx.drawImage(art.falls,frame,100,128,28,f.x,f.bottom-24,128,28);
+ // Dense irregular white breakers at the foot. Pixel-aligned, no blur.
+ for(let i=0;i<65;i++){
+  const p=(time/720+i*.127)%1;
+  const x=Math.floor((f.x-16+(i*47)%(f.width+32)+Math.sin(i*2)*12*p)/2)*2;
+  const y=Math.floor((f.bottom-12+p*(16+(i%4)*10))/2)*2;
+  if(!isWater(terrainAt(x,y)))continue;
+  ctx.fillStyle=['#72b2c5','#a6d9dd','#e5f4ed','#f5faf2'][i%4];
+  ctx.fillRect(x,y,6+(i%3)*4,2+(i%3)*2);
+ }
 }
 export function drawWaterfallSurface(ctx,map,art,time){
- for(const [i,f] of cascades.entries())drawFall(ctx,art,f,time,i);
+ for(const f of cascades)drawFall(ctx,map,f,time);
  ctx.save();
  for(const {x,y,t} of map.water){
-  if((x/32*7+y/32*11)%5!==0)continue;
+  if(hash(x>>5,y>>5)%5!==0)continue;
   const phase=(time/960+x*.011+y*.007)%1;
   const px=x+Math.floor(phase*12),py=y+12;
   if(!isWater(terrainAt(px+16,py)))continue;
@@ -74,16 +92,6 @@ export function drawWaterfallSurface(ctx,map,art,time){
   ctx.globalAlpha=(.1+.23*Math.sin(phase*Math.PI))*(t==='deep'?.7:1);
   ctx.fillRect(px,py,10,2);ctx.fillRect(px+13,py,4,2);
  }
- // Pixel-stepped foam spreads from the three toes, clipped to water.
- ctx.fillStyle='#d6f4e6';
- for(const f of cascades)for(let i=0;i<32;i++){
-  const phase=(time/820+i*.127)%1;
-  const x=Math.round(f.x+64+Math.sin(i*2.4)*(28+phase*65));
-  const y=Math.round(f.bottom+phase*(24+(i%4)*9));
-  if(!isWater(terrainAt(x,y)))continue;
-  ctx.globalAlpha=.5*(1-phase);ctx.fillRect(x,y,4+(i%3)*3,2);
- }
- // The event location on land is unchanged; only the glow moves into water.
  const [x,y]=mirrorWaterPoint;
  ctx.globalAlpha=.38+.28*Math.sin(time/360);ctx.fillStyle='#d2f6fa';
  for(const [dx,dy] of [[-20,0],[-12,-4],[0,-6],[12,-4],[20,0],[-12,4],[0,6],[12,4]]){

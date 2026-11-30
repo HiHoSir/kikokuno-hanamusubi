@@ -151,6 +151,16 @@ try{
    return f?.KIKOKU_SAVE_SNAPSHOT?.()?.scene==='waterfall'&&f.document.querySelector('#load')?.hidden;
  });
  await page.locator('#game-scene').screenshot({path:'artifacts/waterfall-north-bank.png'});
+ // Central cataract must be visible in the actual native-scale view.
+ await page.evaluate(()=>{
+   sessionStorage.setItem('kikokuno-hanamusubi-restore-position',JSON.stringify({scene:'waterfall',position:{x:416,y:520,face:2}}));
+   window.KIKOKU_GAME.navigate(new URL('/src/game/waterfall/?review=cataract',location.href));
+ });
+ await page.waitForFunction(()=>{
+   const f=document.querySelector('#game-scene')?.contentWindow;
+   return f?.KIKOKU_SAVE_SNAPSHOT?.()?.position.y===520&&f.document.querySelector('#load')?.hidden;
+ });
+ await page.locator('#game-scene').screenshot({path:'artifacts/waterfall-cataract.png'});
  await page.evaluate(()=>{
    sessionStorage.setItem('kikokuno-hanamusubi-restore-position',JSON.stringify({scene:'waterfall',position:{x:960,y:1008,face:1}}));
    window.KIKOKU_GAME.navigate(new URL('/src/game/waterfall/?review=mirror',location.href));

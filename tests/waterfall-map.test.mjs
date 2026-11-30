@@ -35,11 +35,13 @@ test('waterfall uses existing encounter pool and saves the new story destination
  assert.equal(routeForSavedGame(save.save,'https://example.test/').pathname,'/src/game/waterfall/');
 });
 
-test('all three native waterfall strips join the cliff and basin, and mirror glow is on water',()=>{
+test('the single wide native waterfall joins its source, cliff and basin, and mirror glow is on water',()=>{
  const map=createWaterfall(),walk=makeWalk(WIDTH,HEIGHT,map.blocked,8);
+ assert.equal(cascades.length,1);
  for(const f of cascades){
-  const x=f.x+64;
-  assert.ok(f.bottom-f.top>=240);
+  const x=f.x+f.width/2;
+  assert.ok(f.width>=224&&f.bottom-f.top>=320);
+  assert.equal(terrainAt(x,f.top-8),'upper-water');
   assert.ok(f.top>=cliffTop(x)-40&&f.top<cliffToe(x));
   assert.ok(isWater(terrainAt(x,f.bottom)),x+' '+f.bottom);
   assert.equal(walk.canStand(x,f.bottom),false);

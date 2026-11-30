@@ -1,6 +1,7 @@
 export const FIELD_PLACE_ROUTES=Object.freeze({
  village:'../game/village/?focus=field-exit',
  shrine:'../game/tenyo/',
+ forest:'../game/forest/',
  cove:'../game/cove/',
  shiomachi:'../game/shiomachi/',
  kozuene:'../game/kozuene/',

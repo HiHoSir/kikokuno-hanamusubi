@@ -3,8 +3,8 @@
 import {bindDialogue} from '../village/dialogue.mjs';
 import {residentInFront,walkFrame} from '../village/residents.mjs?v=shared-walk-1';
 import {hizukiWalkDistance} from '../village/movement.mjs?v=shared-walk-1';
-import {readStoryStage,advanceStoryStage,objectiveForStage} from '../story/chapter-one.mjs';
-import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1';
+import {readStoryStage,advanceStoryStage,objectiveForStage} from '../story/chapter-one.mjs?v=ff-area-1';
+import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1';
 import {WORLD_ACTOR_FRAME} from '../ui/world-scale.mjs';
 import {sanctuaryCollisionGeometry,shrineCanStand,shrineAdvance,shrineExitReached} from './movement.mjs';
 
@@ -135,7 +135,7 @@ async function start(){
   if(!SMModel||!SMRender)throw new Error('天妖の社の描画エンジンが読み込めません');
   const mapUrl=new URL('../../../data/maps/tenyo-sanctuary/scene.json',import.meta.url);
   // A fresh scene JSON is essential after the accepted NPC assets change.
-  mapUrl.searchParams.set('v','tenyo-dialogue-20261120-1');
+  mapUrl.searchParams.set('v','tenyo-dialogue-forest-1');
   const response=await fetch(mapUrl);
   if(!response.ok)throw new Error('天妖の社のマップデータを読めません');
   const map=SMModel.parse(await response.text());

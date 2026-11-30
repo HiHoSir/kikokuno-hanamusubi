@@ -268,7 +268,7 @@ export function fieldEncounterZone(point,world){
   if(closest>32*4)return 'village-outskirts';
   return index>=Math.floor(road.length*.6)?'shrine-approach':'village-outskirts';
 }
-function chooseEncounter(zone,random){
+export function chooseEncounter(zone,random){
   const formations=encounterFormations(zone,ENEMIES);
   let selection=roll(random)*formations.reduce((sum,[,,weight])=>sum+weight,0);
   for(const [enemyId,count,weight] of formations){

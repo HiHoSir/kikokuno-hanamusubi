@@ -1,4 +1,4 @@
-import {fieldMarkerPlace} from './landmarks.mjs?v=1';
+import {fieldMarkerPlace} from './landmarks.mjs?v=1-ff-area-1';
 import {composeCoast,drawWaterfallChips} from './terrain-chips.mjs?v=authored-waterfall-1';
 import {clipAtTerrain,composeRaisedTerrain,terrainY} from './height-projection.mjs?v=field-height-1';
 

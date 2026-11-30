@@ -5,10 +5,10 @@ import { pixelViewport, DEFAULT_CAMERA_ZOOM, canopyOpacity, riverRipples, paintR
 import { advanceResident, drawCharacter, makeResident, residentInFront, RESIDENT_RADIUS } from './residents.mjs';
 import { bindDialogue } from './dialogue.mjs?v=field-menu-1';
 import {collectFind,readPlayer,savePlayer} from '../battle/rules.mjs?v=equipment-4slots-2-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1';
-import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1';
+import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1';
 import {VILLAGE_FINDS} from '../../../data/maps/hozuki-village/finds.mjs';
 import {drawFindHint,shouldShowFindHint} from './find-indicator.mjs?v=nearby-1';
-import {readStoryStage,advanceStoryStage,objectiveForStage} from '../story/chapter-one.mjs';
+import {readStoryStage,advanceStoryStage,objectiveForStage} from '../story/chapter-one.mjs?v=ff-area-1';
 
 const scene = document.querySelector('#scene');
 const load = document.querySelector('#load');

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-11-30-forgotten-forest",
+  "kind": "user-approved",
+  "scopes": [
+    "progression",
+    "balance"
+  ],
+  "affectedFiles": [
+    "docs/MAP_ENEMY_EQUIPMENT_RECONCILIATION.md",
+    "src/field/walk.mjs",
+    "src/game/battle/rules.mjs"
+  ],
+  "readBeforeEditing": [
+    "docs/MAP_ENEMY_EQUIPMENT_RECONCILIATION.md の森の接触セル",
+    "docs/BATTLE_BALANCE.md と既存の森の敵分布",
+    "docs/SCENARIO.md の薬師の会話と章進行"
+  ],
+  "previousDesign": "フィールドに森の地点と地域別の敵分布があり、内部と旅の薬師は未接続。",
+  "intendedDifference": "森の内部を歩き、旅の薬師の会話を終えて滝へ目的が進む。",
+  "impactAnalysis": "森内の歩行・戦闘・会話・保存と、フィールドへの帰還が可能になる。",
+  "preservedBoundaries": "既存の敵の編成・能力・報酬、装備と滝の位置を維持する。",
+  "verification": "本編の接触入退場、森での戦闘復帰、薬師の会話前後の保存を検証。",
+  "userEvidence": {
+    "status": "explicit-user-instruction",
+    "date": "2026-11-30",
+    "quote": "あとすっかり漏れてるけど忘れの森実装必要だよね",
+    "source": "本会話の忘れの森実装の指摘。森の道筋は今回の制作判断。"
+  }
+}

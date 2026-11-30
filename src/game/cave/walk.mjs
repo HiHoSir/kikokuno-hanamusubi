@@ -6,7 +6,7 @@ import {bindDialogue} from '../village/dialogue.mjs';
 import {drawCharacter} from '../village/residents.mjs';
 import {WORLD_SCENE_ZOOM} from '../ui/world-scale.mjs';
 import {BATTLE_REQUEST_KEY,readPlayer,savePlayer,collectFind,chooseCaveEncounter} from '../battle/rules.mjs?v=cave-quest-1-finds-1-guardian-1-pools-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-supplies-1';
-import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';
+import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1';
 import {CAVE_DARK} from './terrain-art.mjs?v=cave-visual-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';
 import {createCaveMap} from './map-parts.mjs?v=cave-maps-1-stair-links-1-exploration-1-maze-2-stairs-2-rise-1-topdown-1-stone-1-side-2-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';
 

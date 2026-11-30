@@ -1,8 +1,9 @@
+import {waterfallFieldPoint} from '../../../data/maps/waterfall/scene.mjs';
 import {forestFieldPoint} from '../../../data/maps/forest/scene.mjs';
 import {FIELD_RETURN_KEY,BATTLE_REQUEST_KEY,ENEMIES,carriedConsumables,createBattle,readPlayer,savePlayer} from './rules.mjs?v=equipment-4slots-2-cove-shells-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-regional-1-promotion-pace-1-early-curve-1-table-1-regional-balance-1-pools-1-forest-palettes-1-facing-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-leaf-ambush-forest-gear-kozuene-shop';
 import {CAVE_BOSS_ID,CAVE_FLOORS,CAVE_TOOL_NAME,caveCellCenter} from '../../../data/maps/cave/floors.mjs?v=cave-maps-1-stair-links-1-exploration-1-guardian-1-stairs-2-rise-1-topdown-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';
 import {readVisits,nearestInn,rescueLocation,innName} from '../story/inn-rescue.mjs';
-import {saveAutoGame,routeForSavedGame,RESTORE_POSITION_KEY} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-cave-quest-1-ushiohei-hammer-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-ff-area-1-forest-gear-kozuene-shop';
+import {saveAutoGame,routeForSavedGame,RESTORE_POSITION_KEY} from '../save/save-game.mjs?v=waterfall-1';
 
 const root=new URL('../../../',import.meta.url);
 const el=id=>document.getElementById(id);
@@ -46,7 +47,10 @@ let fieldPoint=null;
 try{fieldPoint=JSON.parse(sessionStorage.getItem(FIELD_RETURN_KEY));}catch{}
 const fp=request?.forestPosition;
 const forestReturn=Number.isFinite(fp?.x)&&Number.isFinite(fp?.y)?{scene:'forest',position:fp}:null;
-const explorationReturn=caveReturn??forestReturn;
+const wp=request?.waterfallPosition;
+const waterfallReturn=Number.isFinite(wp?.x)&&Number.isFinite(wp?.y)?{scene:'waterfall',position:wp}:null;
+const explorationReturn=caveReturn??forestReturn??waterfallReturn;
+if(waterfallReturn)fieldPoint=waterfallFieldPoint;
 if(forestReturn)fieldPoint=forestFieldPoint;
 const rescueVillage=nearestInn(readVisits(localStorage),fieldPoint,caveReturn?.position);
 const rescue=rescueLocation(rescueVillage);
@@ -122,7 +126,7 @@ function changeMode(next){mode=next;selected=0;updateMenu();}
 function updateMenu(){
   title.textContent=mode==='targets'?'標的を選ぶ':mode==='magic'?'術を選ぶ':mode==='items'?'道具を選ぶ':
     mode==='result'?(state.outcome==='victory'?'勝利':state.outcome==='escape'?'退却':'敗北'):'緋月の行動';
-  const rows=mode==='targets'?[...state.enemies.flatMap((enemy,i)=>enemy.hp>0?[[enemy.name+' '+(i+1),'target-'+i]]:[]),['もどる','back']]:mode==='items'?[...carriedConsumables(state.hero).map(item=>[item.name+' ×'+item.count,item.kind==='herb'?'herb':'food:'+item.id]),['もどる','back']]:mode==='result'&&state.outcome==='defeat'?[[innName(rescueVillage)+'の宿へ','return']]:mode==='result'&&explorationReturn?[[caveBattle?'洞窟へ戻る':'森へ戻る','return']]:commands[mode];
+  const rows=mode==='targets'?[...state.enemies.flatMap((enemy,i)=>enemy.hp>0?[[enemy.name+' '+(i+1),'target-'+i]]:[]),['もどる','back']]:mode==='items'?[...carriedConsumables(state.hero).map(item=>[item.name+' ×'+item.count,item.kind==='herb'?'herb':'food:'+item.id]),['もどる','back']]:mode==='result'&&state.outcome==='defeat'?[[innName(rescueVillage)+'の宿へ','return']]:mode==='result'&&explorationReturn?[[caveBattle?'洞窟へ戻る':waterfallReturn?'滝へ戻る':'森へ戻る','return']]:commands[mode];
   list.replaceChildren();
   for(let i=0;i<rows.length;i++){
     const [label,command]=rows[i];
@@ -140,6 +144,9 @@ function navigateBack(){
   if(state.outcome==='defeat'){
     sessionStorage.setItem(RESTORE_POSITION_KEY,JSON.stringify(rescue));
     window.KIKOKU_ROUTE.go(routeForSavedGame({location:rescue},root));
+  }else if(waterfallReturn){
+    sessionStorage.setItem(RESTORE_POSITION_KEY,JSON.stringify(waterfallReturn));
+    window.KIKOKU_ROUTE.go(new URL('../waterfall/?from=encounter',import.meta.url));
   }else if(forestReturn){
     sessionStorage.setItem(RESTORE_POSITION_KEY,JSON.stringify(forestReturn));
     window.KIKOKU_ROUTE.go(new URL('../forest/?from=encounter',import.meta.url));

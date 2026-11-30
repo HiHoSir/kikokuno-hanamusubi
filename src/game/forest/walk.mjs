@@ -7,9 +7,9 @@ import {makeWalk,hizukiWalkDistance} from '../village/movement.mjs';
 import {pixelViewport} from '../village/render.mjs';
 import {residentInFront} from '../village/residents.mjs';
 import {bindDialogue} from '../village/dialogue.mjs';
-import {readStoryStage,advanceStoryStage} from '../story/chapter-one.mjs?v=forest-1-ff-area-1';
+import {readStoryStage,advanceStoryStage} from '../story/chapter-one.mjs?v=waterfall-1';
 import {BATTLE_REQUEST_KEY,chooseEncounter,collectFind,readPlayer,savePlayer} from '../battle/rules.mjs?v=forest-gear-kozuene-shop';
-import {consumeRestorePosition} from '../save/save-game.mjs?v=forest-1-ff-area-1-forest-gear-kozuene-shop';
+import {consumeRestorePosition} from '../save/save-game.mjs?v=waterfall-1';
 
 const sources={hero:'characters/hizuki/walk-4dir-80x112',healer:'characters/npc/elder-walk-4dir-80x112',
  grass:'village/terrain/ground-grass',soil:'village/scene/path-soil',blossom:'village/scene/sprite-08',flowers:'village/scene/sprite-56',groundDetails:'village/scene/ground-decor',
@@ -64,7 +64,7 @@ async function start(){
    return;
   }
   const stage=readStoryStage();
-  herbalist.lines=stage==='forest'?herbalistLines:stage==='waterfall'?
+  herbalist.lines=stage==='fox'?['水鏡に映った記憶を大切に。九尾の祠へ向かってください。']:stage==='forest'?herbalistLines:stage==='waterfall'?
    ['龍神の滝で、その花びらを水面にかざしてごらんなさい。']:
    ['海から遠いのに、今朝は木々の間を潮の匂いが流れたんです。入り江で何かありましたか？'];
   dialogue.update(residentInFront(hero.x,hero.y,hero.face,[herbalist]),hero.x,hero.y);

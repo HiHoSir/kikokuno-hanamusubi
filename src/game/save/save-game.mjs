@@ -5,7 +5,7 @@ import {CAVE_FLOORS,MOUNTAIN_TUNNEL_NAME,TUNNEL_LAYOUT_VERSION,caveCellCenter} f
 import {PLAYER_KEY,DEFAULT_PLAYER,normalizePlayer,readPlayer,FIELD_RETURN_KEY,BATTLE_REQUEST_KEY} from '../battle/rules.mjs?v=shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop';
 import {CHAPTER_ONE_KEY,CHAPTER_ONE_STAGES,normalizeStage,readStoryStage,
   USHIOHEI_HAMMER_KEY,hasUshioheiCelebratedHammer
-} from '../story/chapter-one.mjs?v=ushiohei-hammer-1-ff-area-1';
+} from '../story/chapter-one.mjs?v=waterfall-1';
 
 import {SHIOMACHI_ARMORY_STOCK} from '../../../data/maps/shiomachi-village/armory.mjs';
 import {VISITS_KEY,readVisits,knownVillages} from '../story/inn-rescue.mjs';
@@ -14,11 +14,11 @@ export const MANUAL_SAVE_KEY='kikokuno-hanamusubi-manual-save';
 export const AUTO_SAVE_KEY='kikokuno-hanamusubi-auto-save';
 export const RESTORE_POSITION_KEY='kikokuno-hanamusubi-restore-position';
 const FIELD_PLACE_RETURN_KEY='kikokuno-hanamusubi-field-return';
-const SCENES=Object.freeze({village:'鬼灯村',interiors:'室内',field:'花霞野',forest:'忘れの森',
+const SCENES=Object.freeze({village:'鬼灯村',interiors:'室内',field:'花霞野',forest:'忘れの森',waterfall:'龍神の滝',
   tenyo:'天妖の社',cove:'海の入り江',shiomachi:'潮待村',kozuene:'梢音村',cave:'社西の洞窟'});
 const ROUTES=Object.freeze({
   village:'src/game/village/',interiors:'src/game/interiors/',
-  field:'src/field/',forest:'src/game/forest/',tenyo:'src/game/tenyo/',cove:'src/game/cove/',
+  field:'src/field/',forest:'src/game/forest/',waterfall:'src/game/waterfall/',tenyo:'src/game/tenyo/',cove:'src/game/cove/',
   shiomachi:'src/game/shiomachi/',kozuene:'src/game/kozuene/',cave:'src/game/cave/'
 });
 const own=(object,key)=>Object.prototype.hasOwnProperty.call(object,key);

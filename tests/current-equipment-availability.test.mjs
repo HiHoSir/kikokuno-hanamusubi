@@ -171,6 +171,26 @@ test('Kozuene purchases survive restoration even when the coastal equivalents ar
  assert.equal(current.gold,0);
  const restored=normalizePlayer(JSON.parse(JSON.stringify(current)));
  assert.deepEqual(restored,current);
- assert.equal(restored.defense,player.defense+14);
+ assert.equal(restored.defense,player.defense+24);
  assert.equal(purchaseArmory({...player,gold:599},'kozuene-brush-gaiters',stock).accepted,false);
 });
+
+ test('Kozuene gear upgrades the equipped coastal gear and the forest find remains superior',()=>{
+ const coastal=existingEquipmentAt('shiomachi-village').items;
+ const stock=existingEquipmentAt('kozuene').items;
+ let hero=normalizePlayer({lv:13,gold:1600,equipmentInventory:Object.fromEntries(coastal.map(i=>[i.id,1])),equipment:Object.fromEntries(coastal.map(i=>[i.slot,i.id]))});
+ const oldDefense=hero.defense;
+ for(const item of stock){
+  const previous=coastal.find(i=>i.slot===item.slot);
+  assert.ok(item.defense>previous.defense);
+  const purchase=purchaseArmory(hero,item.id,stock);
+  assert.equal(purchase.accepted,true);
+  hero=changeEquipment(purchase.player,item.slot,item.id).player;
+ }
+ assert.equal(hero.defense,oldDefense+10);
+ assert.equal(createBattle('field-oni',hero,()=>0.5).state.hero.defense,oldDefense+10);
+ assert.equal(EQUIPMENT_ITEMS['forest-gaiters'].defense,8);
+ assert.ok(EQUIPMENT_ITEMS['forest-gaiters'].defense>EQUIPMENT_ITEMS['kozuene-brush-gaiters'].defense);
+ const restored=normalizePlayer({...hero,defense:oldDefense});
+ assert.equal(restored.defense,hero.defense);
+ });

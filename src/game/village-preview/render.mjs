@@ -10,7 +10,7 @@ const pathEdges=new Map([
  [8,[0,3]], [9,[4,2]], [12,[0,2]]
 ]);
 const coreChips=[[4,5],[5,5],[6,5],[7,4]];
-const start=(world,view,desired)=>Math.min(Math.max(0,world-view),Math.max(0,desired));
+import {paddedCameraStart as start} from '../ui/padded-camera.mjs';
 const chip=(ctx,art,sx,sy,x,y)=>ctx.drawImage(art,sx,sy,TILE,TILE,x,y,TILE,TILE);
 function surface(width,height){
  const canvas=document.createElement('canvas');
@@ -70,7 +70,7 @@ export function createVillageLandscape(map,art,paintGround=paintVillageGround){
    ctx.setTransform(1,0,0,1,0,0);
    ctx.fillStyle=map.pool?'#344539':'#243c2d';
    ctx.fillRect(0,0,bufferWidth,bufferHeight);
-   const x=Math.max(0,(viewWidth-WIDTH)/2)-x0,y=Math.max(0,(viewHeight-HEIGHT)/2)-y0;
+   const x=-x0,y=-y0;
    ctx.setTransform(step,0,0,step,Math.round(x*step),Math.round(y*step));
    ctx.imageSmoothingEnabled=false;
    ctx.drawImage(canvas,0,0);

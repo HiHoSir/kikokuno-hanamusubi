@@ -1,13 +1,13 @@
 // Single parent-owned landscape command menu; neither scene iframe nor BGM is replaced.
 // The on-screen D-pad/A/B is menu-local. Scene controls cannot receive input behind it.
 import {
-  EQUIPMENT_ITEMS, EQUIPMENT_SLOTS, carriedConsumables,
+  EQUIPMENT_ITEMS, EQUIPMENT_SLOTS, STARTER_EQUIPMENT, carriedConsumables,
   changeEquipment, equipmentPreview, nextLevelXp, readPlayer, savePlayer,
   useExplorationResource
-} from '../battle/rules.mjs?v=equipment-4slots-2-cove-shells-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-early-curve-1-table-1-tunnel-puzzle-1-tunnel-floors-1';
+} from '../battle/rules.mjs?v=equipment-4slots-2-cove-shells-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-early-curve-1-table-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear';
 import {SHELL_KINDS} from '../items/shells.mjs';
 import {readStoryStage} from '../story/chapter-one.mjs?v=ff-area-1';
-import {readManualGame,readAutoGame,manualSaveLabel} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1';
+import {readManualGame,readAutoGame,manualSaveLabel} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1-forest-gear';
 
 const frame=document.querySelector('#game-scene');
 const opener=document.querySelector('#field-menu-toggle');
@@ -203,7 +203,7 @@ function renderDetails(hero,id){
       });
     }
     for(const item of Object.values(EQUIPMENT_ITEMS)){
-      if(item.price===null||!hero.equipmentInventory[item.id]||hero.equipment[item.slot]===item.id)continue;
+      if(STARTER_EQUIPMENT[item.slot]===item.id||!hero.equipmentInventory[item.id]||hero.equipment[item.slot]===item.id)continue;
       rows.push({
         label:item.name,open:()=>openCommand(entries.findIndex(([key])=>key==='equipment'),item)
       });

@@ -1,3 +1,4 @@
+import {forestCache,whisperTree} from './finds.mjs';
 // Local walking coordinates are world pixels, shared with village-scale scenery.
 export const forestEntry=[944,1472];
 export const herbalistPoint=[1110,285];
@@ -46,8 +47,9 @@ export function createForest(width,height){
   if(d>98&&trailDistance(px,py-110)>60)objects.push({sprite:'tree',x:px,y:py,canopy:true});
   else if(d>55)objects.push({sprite:random()<.8?'shrub':'rock',x:px,y:py});
  }
+ objects.push({sprite:'tree',...whisperTree,canopy:true});
  objects.push({sprite:'blossom',x:1060,y:228,canopy:true});
- for(const [x,y] of [[1020,302],[1082,310],[1152,276],[1078,365],[430,912],[1456,416]]){
+ for(const [x,y] of [[1020,302],[1082,310],[1152,276],[1078,365],[430,912],[forestCache.x,forestCache.y]]){
   objects.push({sprite:'flowers',x,y});
  }
  return {trails,objects,blocked};

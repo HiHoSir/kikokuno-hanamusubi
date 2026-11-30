@@ -82,7 +82,7 @@ function createMenu(player,command='equipment'){
   matchMedia:()=>({matches:false}),getComputedStyle:()=>({gridTemplateColumns:'100px'}),
   readPlayer:()=>rules.readPlayer(adapter),savePlayer:p=>rules.savePlayer(p,adapter),
   carriedConsumables:rules.carriedConsumables,SHELL_KINDS,ARMORY_STOCK:rules.ARMORY_STOCK,
-  EQUIPMENT_ITEMS:rules.EQUIPMENT_ITEMS,EQUIPMENT_SLOTS:rules.EQUIPMENT_SLOTS,
+  STARTER_EQUIPMENT:rules.STARTER_EQUIPMENT,EQUIPMENT_ITEMS:rules.EQUIPMENT_ITEMS,EQUIPMENT_SLOTS:rules.EQUIPMENT_SLOTS,
   equipmentPreview:rules.equipmentPreview,changeEquipment:rules.changeEquipment,
   useExplorationResource:rules.useExplorationResource,nextLevelXp:rules.nextLevelXp,
   readStoryStage:()=> 'chief'};

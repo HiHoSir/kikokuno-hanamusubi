@@ -6,9 +6,9 @@ import {bindDialogue} from '../village/dialogue.mjs';
 import {pixelViewport,DEFAULT_CAMERA_ZOOM} from '../village/render.mjs?v=nonfield-world-scale-1';
 import {readStoryStage,advanceStoryStage,hasUshioheiCelebratedHammer,recordUshioheiHammerCelebration
 } from '../story/chapter-one.mjs?v=ushiohei-hammer-1-ff-area-1';
-import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1';
+import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1-forest-gear';
 import {createCoveRenderer} from './render.mjs?v=cove-south-gate-1';
-import {readPlayer,savePlayer} from '../battle/rules.mjs?v=shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1';
+import {readPlayer,savePlayer} from '../battle/rules.mjs?v=shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear';
 import {SHELL_KINDS} from '../items/shells.mjs';
 import {
  coveVisibleShells,nearestCoveShell,collectCoveShell,validateCoveShellSites

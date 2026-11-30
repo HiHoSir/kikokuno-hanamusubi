@@ -1,3 +1,4 @@
+import {forestCache,forestGaiters} from '../../../data/maps/forest/finds.mjs';
 import {encounterFormations,fieldRegionAt} from '../../../data/maps/field/encounter-pools.mjs?v=forest-palettes-1';
 import {REGIONAL_ENEMIES} from '../../../data/maps/field/regional-enemies.mjs?v=promotion-pace-1-balance-1-pools-1-forest-palettes-1-facing-1';
 // First-game one-hero B-formula v2 rules. Pure game logic: no DOM, timers, or assets.
@@ -10,7 +11,7 @@ import {SHIOMACHI_ARMORY_STOCK} from '../../../data/maps/shiomachi-village/armor
 import {CAVE_BOSS_ID} from '../../../data/maps/cave/floors.mjs?v=guardian-1-tunnel-puzzle-1-tunnel-floors-1';
 
 export const PLAYER_KEY='kikokuno-hanamusubi-battle-player';
-const FINDS={...VILLAGE_FINDS,...CAVE_FINDS};
+const FINDS={...VILLAGE_FINDS,...CAVE_FINDS,[forestCache.id]:forestCache};
 export const BATTLE_REQUEST_KEY='kikokuno-hanamusubi-battle-request';
 export const FIELD_RETURN_KEY='kikokuno-hanamusubi-battle-field-return';
 export const STATUS_V2=Object.freeze({
@@ -73,6 +74,7 @@ export const FOOD_ITEMS=Object.freeze({
 export const EQUIPMENT_SLOTS=Object.freeze({weapon:'武器',body:'胴',head:'頭',feet:'足'});
 export const STARTER_EQUIPMENT=Object.freeze({weapon:'starter-weapon',body:'starter-body',head:null,feet:null});
 export const EQUIPMENT_ITEMS=Object.freeze({
+ [forestGaiters.id]:forestGaiters,
  'starter-weapon':Object.freeze({id:'starter-weapon',name:'手持ちの刀',slot:'weapon',attack:0,defense:0,price:null}),
  'starter-body':Object.freeze({id:'starter-body',name:'緋月の旅装',slot:'body',attack:0,defense:0,price:null}),
  wakizashi:Object.freeze({id:'wakizashi',name:'脇差',slot:'weapon',attack:4,defense:0,price:40}),
@@ -125,7 +127,7 @@ export function normalizePlayer(input={}){
   for(const item of ARMORY_STOCK){
    inventory[item.id]=migrateBundle?1:clamp(nonNegative(input?.equipmentInventory?.[item.id],0),0,1);
   }
-  for(const item of SHIOMACHI_ARMORY_STOCK){
+  for(const item of [...SHIOMACHI_ARMORY_STOCK,forestGaiters]){
    inventory[item.id]=clamp(nonNegative(input?.equipmentInventory?.[item.id],0),0,1);
   }
   const equippedBundle=migrateBundle&&equipmentTier==='T1';
@@ -189,7 +191,10 @@ export function collectFind(player,id){
     return {accepted:true,player:hero,message:site.message};
   }
   let name;
-  if(site.gold){
+  if(site.equipment){
+    hero.equipmentInventory[site.equipment]=1;
+    name=EQUIPMENT_ITEMS[site.equipment].name;
+  }else if(site.gold){
     hero.gold+=site.gold;
     name=site.gold+'両';
   }else if(site.item==='herb'){

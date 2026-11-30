@@ -141,6 +141,26 @@ try{
    },id);
  }
  assert.deepEqual(errors,[],'each return loads and leaves the hero facing the camera on its marker');
+ // Render the actual waterfall within the parent shell, not an illustration.
+ await page.evaluate(()=>{
+   sessionStorage.setItem('kikokuno-hanamusubi-restore-position',JSON.stringify({scene:'waterfall',position:{x:416,y:688,face:1}}));
+   window.KIKOKU_GAME.navigate(new URL('/src/game/waterfall/',location.href));
+ });
+ await page.waitForFunction(()=>{
+   const f=document.querySelector('#game-scene')?.contentWindow;
+   return f?.KIKOKU_SAVE_SNAPSHOT?.()?.scene==='waterfall'&&f.document.querySelector('#load')?.hidden;
+ });
+ await page.locator('#game-scene').screenshot({path:'artifacts/waterfall-north-bank.png'});
+ await page.evaluate(()=>{
+   sessionStorage.setItem('kikokuno-hanamusubi-restore-position',JSON.stringify({scene:'waterfall',position:{x:960,y:1008,face:1}}));
+   window.KIKOKU_GAME.navigate(new URL('/src/game/waterfall/?review=mirror',location.href));
+ });
+ await page.waitForFunction(()=>{
+   const f=document.querySelector('#game-scene')?.contentWindow;
+   return f?.KIKOKU_SAVE_SNAPSHOT?.()?.position.y===1008&&f.document.querySelector('#load')?.hidden;
+ });
+ await page.locator('#game-scene').screenshot({path:'artifacts/waterfall-mirror-bank.png'});
+ assert.deepEqual(errors,[],'waterfall terrain and native sprite assets must load');
  // Live collision checks include the cove's new waterfront entrance.
  const recordedWalkDistances={shrine:42,cove:39};
  for(const item of report.routes){

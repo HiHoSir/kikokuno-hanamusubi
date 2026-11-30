@@ -11,7 +11,10 @@ export const cascades=[
 export const TERRAIN_STEP=8;
 export const mirrorWaterPoint=[960,948];
 export const cliffToe=x=>408+24*Math.sin(x*.012)+16*Math.sin(x*.027);
-export const cliffTop=x=>184+16*Math.sin(x*.009)+8*Math.sin(x*.031);
+export function cliffTop(x){
+ const fall=cascades.find(f=>x>=f.x&&x<f.x+128);
+ return fall?fall.top:184+16*Math.sin(x*.009)+8*Math.sin(x*.031);
+}
 export function basinDistance(x,y){
  return Math.hypot((x-960)/426,(y-650)/320)
    +.036*Math.sin(x*.019+y*.012)+.022*Math.sin(x*.047-y*.037);

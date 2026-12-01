@@ -2,15 +2,15 @@ import {WIDTH,HEIGHT} from '../village-previews/scenes.mjs';
 export const waterfallEntry=[960,1472],mirrorPoint=[960,1008],childPoint=[1088,1040];
 export const waterfallFieldPoint={x:66*32+16,y:18*32+16};
 // One wide cataract at actor scale, from a high river to the basin.
-export const cascades=Object.freeze([{x:768,width:384,top:144,bottom:520}]);
+export const cascades=Object.freeze([{x:704,width:512,top:144,bottom:520}]);
 export const TERRAIN_STEP=8;
 export const mirrorWaterPoint=[960,948];
 // Hand-authored stepped bank sections. Top and toe are the same source
 // of truth for collision and every cliff chip, including the river notch.
 const profiles=[
  [0,184,408],[176,176,416],[320,144,440],[448,104,472],
- [576,128,448],[704,176,456],[768,144,456],
- [1152,144,456],[1248,96,480],[1392,136,448],
+ [576,128,448],[640,176,456],[704,144,456],
+ [1216,144,456],[1248,96,480],[1392,136,448],
  [1536,176,432],[1728,152,416],[1920,176,408]
 ];
 function profile(x,index){
@@ -26,8 +26,8 @@ export function cliffToe(x){return profile(x,2);}
 // Basin banks are authored in cross-sections rather than an ellipse.
 // y, west edge, east edge. The pool extends under the cliff silhouette.
 export const basinSections=[
- [400,688,1216],[448,620,1296],[512,552,1352],[584,536,1384],
- [656,552,1376],[720,568,1352],[784,600,1320],[832,632,1288],
+ [400,640,1280],[448,588,1328],[512,528,1376],[584,512,1408],
+ [656,528,1400],[720,552,1368],[784,584,1336],[832,632,1288],
  [880,696,1232],[920,760,1168],[952,848,1080],[968,928,992]
 ];
 export function basinBank(y){

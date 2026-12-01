@@ -40,7 +40,9 @@ test('the single wide native waterfall joins its source, cliff and basin, and mi
  assert.equal(cascades.length,1);
  for(const f of cascades){
   const x=f.x+f.width/2;
-  assert.equal(f.width,384);
+  assert.equal(f.width,512);
+  assert.equal(f.x%64,0);
+  assert.equal(f.width%64,0);
   assert.equal(f.x+f.width/2,960);
   assert.equal(f.bottom-f.top,376);
   for(let px=f.x+4;px<f.x+f.width;px+=8){

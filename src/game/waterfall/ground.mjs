@@ -1,5 +1,5 @@
-import {terrainAt,cascades,mirrorWaterPoint,cliffTop,cliffToe,isWater,TERRAIN_STEP} from '../../../data/maps/waterfall/scene.mjs?v=great-fall-4';
-import {createTerrainChips} from './terrain-chips.mjs?v=great-fall-4';
+import {terrainAt,cascades,mirrorWaterPoint,cliffTop,cliffToe,isWater,TERRAIN_STEP} from '../../../data/maps/waterfall/scene.mjs?v=great-fall-5';
+import {createTerrainChips} from './terrain-chips.mjs?v=great-fall-5';
 function cropPattern(ctx,img,x,y,w,h){
  const tile=document.createElement('canvas');tile.width=w;tile.height=h;
  const c=tile.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(img,x,y,w,h,0,0,w,h);

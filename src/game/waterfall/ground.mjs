@@ -1,5 +1,5 @@
 import {terrainAt,cascades,mirrorWaterPoint,cliffToe,basinBank,isWater,TERRAIN_STEP,NORTH_CLIFF_Y} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-1';
-import {createLandscape,createFallingWater,drawFallingWater,drawBasinMotion} from './landscape-paint.mjs?v=canvas-landscape-1';
+import {createLandscape,createFallingWater,drawFallingWater,drawBasinMotion,createBasinClip} from './landscape-paint.mjs?v=canvas-landscape-1';
 
 // Static terrain is one continuous world-space Canvas. Collision remains
 // owned by scene.mjs. No repeated rectangular cliff or waterfall chips.
@@ -8,6 +8,7 @@ export function paintWaterfallGround(ctx,map,art){
  const landscape=createLandscape(width,height-NORTH_CLIFF_Y,NORTH_CLIFF_Y,map,art);
  map.landscape=landscape;
  map.flow=cascades.map(createFallingWater);
+ map.basinClip=createBasinClip();
  ctx.drawImage(landscape,0,-NORTH_CLIFF_Y,width,height,0,0,width,height);
 }
 export function drawWaterfallSurface(ctx,map,art,time){
@@ -18,7 +19,7 @@ export function drawWaterfallSurface(ctx,map,art,time){
   ctx.drawImage(map.landscape,0,top-NORTH_CLIFF_Y,map.landscape.width,-top,0,top,map.landscape.width,-top);
  }
  for(let i=0;i<cascades.length;i++)drawFallingWater(ctx,cascades[i],map.flow[i],time,viewTop,viewBottom);
- drawBasinMotion(ctx,cascades[0],time);
+ drawBasinMotion(ctx,cascades[0],time,map.basinClip);
  const [x,y]=mirrorWaterPoint;
  ctx.save();
  ctx.globalAlpha=.45+.22*Math.sin(time/360);ctx.fillStyle='#d2f6fa';

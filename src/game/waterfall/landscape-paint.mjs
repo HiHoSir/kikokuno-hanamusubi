@@ -139,20 +139,25 @@ function pixelBand(ctx,x0,x1,y,width,thick,seed,color){
   ctx.fillRect(Math.round(x/2)*2,yy,2,hh);
  }
 }
-export function drawBasinMotion(ctx,f,time){
- ctx.save();
- const tick=Math.floor(time/85),p=tick*.12;
- // Broad foam lobes and layered, irregular moving wave fronts, all
- // constrained to the existing basin. No random flashing squares.
- ctx.beginPath();
- for(let y=400;y<969;y+=4){
-  const b=basinBank(y);
-  if(!b)continue;
-  for(let x=Math.ceil(b[0]/8)*8;x<b[1];x+=8){
-   if(isWater(terrainAt(x+4,y+2)))ctx.rect(x,y,8,4);
+export function createBasinClip(){
+ const clip=new Path2D();
+ // Build exact occupancy once, combining contiguous cells per row.
+ for(let y=400;y<968;y+=8){
+  const b=basinBank(y+4);if(!b)continue;
+  let run=null;
+  const lo=Math.floor(b[0]/8)*8,hi=Math.ceil(b[1]/8)*8;
+  for(let x=lo;x<=hi;x+=8){
+   const wet=x<hi&&isWater(terrainAt(x+4,y+4));
+   if(wet&&run===null)run=x;
+   if(!wet&&run!==null){clip.rect(run,y,x-run,8);run=null;}
   }
  }
- ctx.clip();
+ return clip;
+}
+export function drawBasinMotion(ctx,f,time,clip){
+ ctx.save();
+ const tick=Math.floor(time/85),p=tick*.12;
+ ctx.clip(clip);
  for(let k=0;k<3;k++){
   const ph=(p*.29+k/3)%1,y=f.bottom+ph*(30+k*12),spread=ph*30;
   pixelBand(ctx,f.x-12-spread,f.x+f.width+12+spread,y,9+k*4,17*(1-ph)+4,k+ph*.2,['#c1e4de','#8dc9d1','#65a9bf'][k]);

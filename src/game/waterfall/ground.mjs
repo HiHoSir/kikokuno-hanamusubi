@@ -1,5 +1,5 @@
-import {terrainAt,cascades,mirrorWaterPoint,cliffTop,cliffToe,isWater,TERRAIN_STEP} from '../../../data/maps/waterfall/scene.mjs?v=great-fall-5';
-import {createTerrainChips} from './terrain-chips.mjs?v=great-fall-5';
+import {terrainAt,cascades,mirrorWaterPoint,cliffTop,cliffToe,isWater,TERRAIN_STEP,NORTH_CLIFF_Y} from '../../../data/maps/waterfall/scene.mjs?v=great-fall-6';
+import {createTerrainChips} from './terrain-chips.mjs?v=great-fall-6';
 function cropPattern(ctx,img,x,y,w,h){
  const tile=document.createElement('canvas');tile.width=w;tile.height=h;
  const c=tile.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(img,x,y,w,h,0,0,w,h);
@@ -42,8 +42,18 @@ export function paintWaterfallGround(ctx,map,art){
    }
   }
  }
- // Vertical rock columns with matching cap, shaft and toe. Vary the
- // phase of shaft joints so no horizontal brick-like seams cross the cliff.
+ // Draw the same rock columns into the playable ground and the visual-only
+ // north extension. No change to walk bounds or shared camera.
+ drawCliffColumns(ctx,chips,width);
+ const north=document.createElement('canvas');
+ north.width=width;north.height=-NORTH_CLIFF_Y;
+ const nc=north.getContext('2d');nc.imageSmoothingEnabled=false;
+ nc.fillStyle='#394148';nc.fillRect(0,0,width,north.height);
+ nc.translate(0,-NORTH_CLIFF_Y);
+ drawCliffColumns(nc,chips,width);
+ map.northCliff=north;
+}
+function drawCliffColumns(ctx,chips,width){
  for(let x=0;x<width;x+=64){
   const v=hash(x>>6,3)%4,top=cliffTop(x+32),toe=cliffToe(x+32);
   const [f]=cascades;
@@ -57,21 +67,23 @@ export function paintWaterfallGround(ctx,map,art){
   ctx.drawImage(chips.rock.toe[v],0,16,64,48,x,toe-48,64,48);
  }
 }
-function drawFall(ctx,map,f,time){
+function drawFall(ctx,map,f,time,viewTop,viewBottom){
  const frame=Math.floor(time/120)%4,tiles=map.chips.flow[frame];
  // River ends at the same x range as the fall. The flow is assembled
  // out of native 32x64 chips, with a distinct lip and submerged foot.
  for(let x=f.x;x<f.x+f.width;x+=32){
   const kind=x===f.x?'left':x===f.x+f.width-32?'right':'core';
   const v=((x-f.x)/32)%4;
-  for(let y=f.top;y<f.bottom;y+=64){
+  // Only submit visible native rows, while preserving the tile phase.
+  const first=Math.max(f.top,f.top+Math.floor((viewTop-f.top)/64)*64);
+  for(let y=first;y<f.bottom&&y<viewBottom;y+=64){
    const h=Math.min(64,f.bottom-y);ctx.drawImage(tiles[kind][v],0,0,32,h,x,y,32,h);
   }
   ctx.fillStyle='#d4eeea';ctx.fillRect(x,f.top,32,4);
   ctx.fillStyle='#f4faf2';ctx.fillRect(x+4,f.top+4,18,2);
  }
  // Dense irregular white breakers at the foot. Pixel-aligned, no blur.
- for(let i=0;i<Math.ceil(65*f.width/224);i++){
+ for(let i=0;i<Math.ceil(85*f.width/224);i++){
   const p=(time/720+i*.127)%1;
   const x=Math.floor((f.x-16+(i*47)%(f.width+32)+Math.sin(i*2)*12*p)/2)*2;
   const y=Math.floor((f.bottom-12+p*(16+(i%4)*10))/2)*2;
@@ -81,7 +93,12 @@ function drawFall(ctx,map,f,time){
  }
 }
 export function drawWaterfallSurface(ctx,map,art,time){
- for(const f of cascades)drawFall(ctx,map,f,time);
+ const transform=ctx.getTransform(),viewTop=-transform.f/transform.d;
+ const viewBottom=viewTop+ctx.canvas.height/transform.d;
+ // Fill the existing camera's negative-y padding with continuous rock,
+ // not the default flat green. The fall continues over this strip.
+ if(viewTop<0)ctx.drawImage(map.northCliff,0,NORTH_CLIFF_Y);
+ for(const f of cascades)drawFall(ctx,map,f,time,viewTop,viewBottom);
  ctx.save();
  for(const {x,y,t} of map.water){
   if(hash(x>>5,y>>5)%5!==0)continue;

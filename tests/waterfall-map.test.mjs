@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {WIDTH,HEIGHT} from '../data/maps/village-previews/scenes.mjs';
-import {createWaterfall,waterfallEntry,mirrorPoint,childPoint,canEncounterAt,isMirrorNear,cascades,mirrorWaterPoint,terrainAt,isWater,cliffTop,cliffToe,TERRAIN_STEP} from '../data/maps/waterfall/scene.mjs';
+import {createWaterfall,waterfallEntry,mirrorPoint,childPoint,canEncounterAt,isMirrorNear,cascades,mirrorWaterPoint,terrainAt,isWater,cliffTop,cliffToe,TERRAIN_STEP,NORTH_CLIFF_Y} from '../data/maps/waterfall/scene.mjs';
 import {makeWalk} from '../src/game/village/movement.mjs';
 import {FIELD_PLACE_ROUTES} from '../src/field/landmarks.mjs';
 import {advanceStoryStage,objectiveForStage,CHAPTER_ONE_KEY} from '../src/game/story/chapter-one.mjs';
@@ -44,16 +44,25 @@ test('the single wide native waterfall joins its source, cliff and basin, and mi
   assert.equal(f.x%64,0);
   assert.equal(f.width%64,0);
   assert.equal(f.x+f.width/2,960);
-  assert.equal(f.bottom-f.top,376);
+  assert.equal(f.top,-768);
+  assert.equal(f.bottom,520);
+  assert.equal(f.bottom-f.top,1288);
+  assert.equal(NORTH_CLIFF_Y,f.top);
   for(let px=f.x+4;px<f.x+f.width;px+=8){
    assert.equal(terrainAt(px,f.top-8),'upper-water');
    assert.equal(cliffTop(px),f.top);
    assert.equal(terrainAt(px,f.top+8),'cliff');
+   assert.equal(terrainAt(px,4),'cliff');
+   assert.equal(walk.canStand(px,16),false);
    assert.ok(isWater(terrainAt(px,f.bottom)),String(px));
    assert.equal(walk.canStand(px,f.bottom),false);
   }
   assert.notEqual(terrainAt(f.x-8,f.top-8),'upper-water');
   assert.notEqual(terrainAt(f.x+f.width+8,f.top-8),'upper-water');
+  for(let px=4;px<WIDTH;px+=64){
+   assert.ok(cliffTop(px)<-600,'rock crown must not appear in normal camera padding');
+   assert.equal(terrainAt(px,4),'cliff');
+  }
   assert.equal(terrainAt(x,f.top-8),'upper-water');
   assert.ok(f.top>=cliffTop(x)-40&&f.top<cliffToe(x));
   assert.ok(isWater(terrainAt(x,f.bottom)),x+' '+f.bottom);

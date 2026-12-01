@@ -160,7 +160,35 @@ try{
    const f=document.querySelector('#game-scene')?.contentWindow;
    return f?.KIKOKU_SAVE_SNAPSHOT?.()?.position.y===520&&f.document.querySelector('#load')?.hidden;
  });
+ // At the northern viewing position, the top screen edge must cut
+ // through falling water rather than display a visible lip or plateau.
+ await page.waitForFunction(()=>{
+   const f=document.querySelector('#game-scene')?.contentWindow;
+   const c=f?.document.querySelector('#scene'),ctx=c?.getContext('2d');
+   if(!ctx)return false;
+   const m=ctx.getTransform(),x=Math.round(m.a*960+m.e);
+   if(x<0||x>=c.width)return false;
+   const [r,g,b]=ctx.getImageData(x,2,1,1).data;
+   return b>r&&g>r;
+ });
  await page.locator('#game-scene').screenshot({path:'artifacts/waterfall-cataract.png'});
+ // A taller landscape viewport exposes the existing north camera padding.
+ // It must contain rock and the continuous fall, not the flat background.
+ await page.setViewportSize({width:1200,height:800});
+ await page.waitForFunction(()=>{
+   const f=document.querySelector('#game-scene')?.contentWindow;
+   const c=f?.document.querySelector('#scene'),ctx=c?.getContext('2d');
+   if(!ctx)return false;
+   const m=ctx.getTransform();
+   if(m.f<=0)return false;
+   const fx=Math.round(m.a*960+m.e),rx=Math.round(m.a*640+m.e);
+   if(fx<0||fx>=c.width||rx<0||rx>=c.width)return false;
+   const [r,g,b]=ctx.getImageData(fx,2,1,1).data;
+   const [rr,rg,rb]=ctx.getImageData(rx,2,1,1).data;
+   return b>r&&g>r&&!(rr===36&&rg===60&&rb===45);
+ });
+ await page.locator('#game-scene').screenshot({path:'artifacts/waterfall-tall-view.png'});
+ await page.setViewportSize({width:874,height:402});
  await page.evaluate(()=>{
    sessionStorage.setItem('kikokuno-hanamusubi-restore-position',JSON.stringify({scene:'waterfall',position:{x:960,y:1008,face:1}}));
    window.KIKOKU_GAME.navigate(new URL('/src/game/waterfall/?review=mirror',location.href));

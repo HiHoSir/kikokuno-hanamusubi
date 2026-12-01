@@ -2,16 +2,18 @@ import {WIDTH,HEIGHT} from '../village-previews/scenes.mjs';
 export const waterfallEntry=[960,1472],mirrorPoint=[960,1008],childPoint=[1088,1040];
 export const waterfallFieldPoint={x:66*32+16,y:18*32+16};
 // One wide cataract at actor scale, from a high river to the basin.
-export const cascades=Object.freeze([{x:704,width:512,top:144,bottom:520}]);
+export const cascades=Object.freeze([{x:704,width:512,top:-768,bottom:520}]);
+// Visual-only north extension; the playable map retains its original bounds.
+export const NORTH_CLIFF_Y=-768;
 export const TERRAIN_STEP=8;
 export const mirrorWaterPoint=[960,948];
 // Hand-authored stepped bank sections. Top and toe are the same source
 // of truth for collision and every cliff chip, including the river notch.
 const profiles=[
- [0,184,408],[176,176,416],[320,144,440],[448,104,472],
- [576,128,448],[640,176,456],[704,144,456],
- [1216,144,456],[1248,96,480],[1392,136,448],
- [1536,176,432],[1728,152,416],[1920,176,408]
+ [0,-704,408],[176,-728,416],[320,-760,440],[448,-800,472],
+ [576,-784,448],[640,-752,456],[704,-768,456],
+ [1216,-768,456],[1248,-800,480],[1392,-792,448],
+ [1536,-744,432],[1728,-760,416],[1920,-720,408]
 ];
 function profile(x,index){
  for(let i=1;i<profiles.length;i++){

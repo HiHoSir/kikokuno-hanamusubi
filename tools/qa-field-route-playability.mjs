@@ -172,6 +172,17 @@ try{
    return b>r&&g>r;
  });
  await page.locator('#game-scene').screenshot({path:'artifacts/waterfall-cataract.png'});
+ // Verify continuous motion without terrain/camera changes.
+ const samples=await page.evaluate(async()=>{
+   const f=document.querySelector('#game-scene').contentWindow;
+   const c=f.document.querySelector('#scene'),ctx=c.getContext('2d');
+   const m=ctx.getTransform(),x=Math.round(m.a*944+m.e),y=8;
+   const read=()=>Array.from(ctx.getImageData(x,y,20,48).data);
+   const first=read();
+   await new Promise(ok=>setTimeout(ok,230));
+   return {moving:read().some((v,i)=>v!==first[i]),position:f.KIKOKU_SAVE_SNAPSHOT().position};
+ });
+ assert.ok(samples.moving,'fall must animate');assert.equal(samples.position.y,520);
  // A taller landscape viewport exposes the existing north camera padding.
  // It must contain rock and the continuous fall, not the flat background.
  await page.setViewportSize({width:1200,height:800});

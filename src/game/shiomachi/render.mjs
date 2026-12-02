@@ -1,4 +1,4 @@
-import {prepareCoveArt,prepareCoveSurf,coveCameraStart} from '../cove/render.mjs?v=padded-1';
+import {prepareCoveArt,prepareCoveSurf,coveCameraStart} from '../cove/render.mjs?v=padded-1-shoals';
 import {drawCharacter} from '../village/residents.mjs';
 import {tideFrame} from '../terrain/surf.mjs';
 import {SHIOMACHI_MAP,SHIOMACHI_TILE,shiomachiTileAt} from '../../../data/maps/shiomachi-village/scene.mjs?v=boundary-fence-1';
@@ -30,9 +30,44 @@ function staticRoads(map,art){
  }
  return canvas;
 }
+// Bake the submerged sand and the deck's cast shadow once, beneath the dry shore.
+function harborShallows(shoreY,dock,pierArt,sandAtlas){
+ const height=Math.max(...shoreY)+1;
+ const {canvas,ctx}=surface(shoreY.length,height);
+ const chip=surface(TILE,TILE);
+ chip.ctx.drawImage(sandAtlas,3*TILE,3*TILE,TILE,TILE,0,0,TILE,TILE);
+ const sand=chip.ctx.getImageData(0,0,TILE,TILE).data;
+ const shelf=ctx.createImageData(canvas.width,height);
+ for(let x=0;x<canvas.width;x++){
+   const edge=shoreY[x];
+   const reach=96+14*Math.sin(x/61)+7*Math.sin(x/23);
+   for(let y=Math.max(0,Math.floor(edge-reach));y<=edge;y++){
+     const shallow=Math.max(0,1-(edge-y)/reach);
+     const i=(y*canvas.width+x)*4;
+     const grain=sand[((y%TILE)*TILE+x%TILE)*4+1]-180;
+     shelf.data[i]=58+82*shallow+grain*.4;
+     shelf.data[i+1]=165+32*shallow+grain*.32;
+     shelf.data[i+2]=175-27*shallow+grain*.23;
+     shelf.data[i+3]=Math.round(184*shallow*shallow);
+   }
+ }
+ ctx.putImageData(shelf,0,0);
+ const shadow=surface(pierArt.naturalWidth,pierArt.naturalHeight);
+ shadow.ctx.drawImage(pierArt,0,0);
+ shadow.ctx.globalCompositeOperation='source-in';
+ shadow.ctx.fillStyle='#122f3b';
+ shadow.ctx.fillRect(0,0,shadow.canvas.width,shadow.canvas.height);
+ const left=Math.round(dock.x-dock.width/2),top=Math.round(dock.footY-dock.height);
+ ctx.globalAlpha=.18;
+ ctx.drawImage(shadow.canvas,left+10,top+6);
+ ctx.globalAlpha=.26;
+ ctx.drawImage(shadow.canvas,left+6,top+4);
+ return canvas;
+}
 export function createShiomachiRenderer(ctx,art,map,fence){
  const landscape=prepareCoveArt(map,art);
  const surf=prepareCoveSurf(map,landscape.shoreMask);
+ const shallows=harborShallows(surf.shoreY,map.pier.image,art.pierNative,art.coastSand0);
  const roads=staticRoads(map,art);
  const sprites=map.objects.map(o=>({...o,image:art[o.sprite]}));
  const fenceSprites=fence.map(segment=>({...segment,type:'fence',y:segment.depth}));
@@ -65,6 +100,7 @@ export function createShiomachiRenderer(ctx,art,map,fence){
      ctx.drawImage(art.water,waveFrame*64+(x&1)*TILE,(y&1)*TILE,TILE,TILE,
        x*TILE,y*TILE,TILE,TILE);
    }
+   ctx.drawImage(shallows,0,0);
    ctx.drawImage(landscape.ground,0,0);
    const tide=tideFrame(time);
    for(const cell of surf.entries){

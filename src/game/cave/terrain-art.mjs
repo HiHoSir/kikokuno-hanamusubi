@@ -18,13 +18,22 @@ function pixels(art){
 
 // The exploration preview's directed cliff faces use the same logical grid
 // as collision. A separate translucent layer carries the foreground rim.
-export function createCaveTerrain({grid,exit,portals},floorArt,wallArt){
+export function createCaveTerrain({grid,exit,portals},floorArt,cliffArt){
  const columns=grid[0].length,rows=grid.length;
  const width=columns*TILE,height=rows*TILE;
  const ground=canvas(width,height),rim=canvas(width,height);
  const groundCtx=ground.getContext('2d'),rimCtx=rim.getContext('2d');
  const surface=groundCtx.createImageData(width,height),contact=rimCtx.createImageData(width,height);
- const floor=pixels(floorArt),wall=pixels(wallArt);
+ const floor=pixels(floorArt),cliff=pixels(cliffArt);
+ // Mirror the rock sample at each boundary so strata join without a cut.
+ function fold(value,span){
+   const offset=Math.floor(Math.abs(value))%(2*span);
+   return offset<span?offset:2*span-1-offset;
+ }
+ function rockLight(x,y){
+   const i=(fold(y,cliffArt.height)*cliffArt.width+fold(x,cliffArt.width))*4;
+   return .30*cliff[i]+.56*cliff[i+1]+.14*cliff[i+2];
+ }
  const southMouths=portals?portals.map(({exit})=>exit[0]):
    exit?[exit[0]-1,exit[0],exit[0]+1]:[];
  const tileOpen=(x,y)=>Number(grid[y]?.[x]==='.'||(y>=rows&&southMouths.includes(x)));
@@ -41,9 +50,13 @@ export function createCaveTerrain({grid,exit,portals},floorArt,wallArt){
    const pixel=(row*width+col)*4;
    surface.data[pixel+3]=255;
    if(score>=0){
-     const shade=score<.055?.64:score<.115?.78:score<.17?.9:1;
+     const edge=Math.min(1,score/.23);
+     const shade=.59+.41*edge;
+     // Compress the vertical grain into low stone shelves on the walking surface.
+     const grain=rockLight(x*1.15+y*.42,y*3.4);
+     const relief=(grain-76)*(.34+.18*(1-edge));
      for(let channel=0;channel<3;channel++)
-       surface.data[pixel+channel]=Math.round(floor[source+channel]*shade);
+       surface.data[pixel+channel]=(floor[source+channel]+relief)*shade;
      continue;
    }
    const gx=((b-a)*(1-fy)+(d-c)*fy)/TILE;
@@ -58,14 +71,13 @@ export function createCaveTerrain({grid,exit,portals},floorArt,wallArt){
      continue;
    }
    const edgeX=x+distance*gx/grade,edgeY=y+distance*gy/grade;
-   const ribs=Math.sin(edgeX*.45+Math.sin(edgeX*.17))*(1-side)
-     +Math.sin(edgeY*.47+Math.sin(edgeY*.21))*side;
-   const band=Math.floor(distance+1.8*Math.sin(x*.11+y*.15));
-   const shade=1-(distance/depth)**2;
-   const detail=ribs*(1-south)*13+(band%9===5?-9:0)+(distance<=3.5?20:0);
+   const along=edgeX*(1-side)+edgeY*side;
+   const mineral=rockLight(along*1.8,240+distance*2.1);
+   const bevel=distance<2?9:0;
+   const shade=(1-(distance/depth)**2)*(.85-.14*gx/grade)*(1-.19*south);
    const foreground=south>=.5||distance<7;
    for(let channel=0;channel<3;channel++){
-     const color=DARK[channel]+shade*(wall[source+channel]*(.91-.16*gx/grade)+detail);
+     const color=DARK[channel]+shade*(mineral*.86+bevel);
      surface.data[pixel+channel]=color;
      if(foreground)contact.data[pixel+channel]=color;
    }

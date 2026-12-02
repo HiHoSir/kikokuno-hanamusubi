@@ -1,10 +1,10 @@
 import {TUNNEL_GATE_FIND} from '../../../data/maps/cave/finds.mjs?v=guardian-1-tunnel-puzzle-1';
 import {CAVE_TILE as TILE} from '../../../data/maps/cave/floors.mjs?v=cave-maps-1-stair-links-1-exploration-1-maze-2-stairs-2-tunnel-puzzle-1-tunnel-floors-1';
 import {drawStairwell,drawAscent} from './stair-art.mjs?v=cave-visual-1-stair-links-1-guardian-1-pair-1-stairs-2-rise-1-topdown-1-stone-1-side-2-tunnel-puzzle-1-tunnel-floors-1';
-import {createCaveTerrain,drawCaveRim} from './terrain-art.mjs?v=cave-visual-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';
+import {createCaveTerrain,drawCaveRim} from './terrain-art.mjs?v=cave-rock-strata-1';
 
-export function createCaveMap(layout,{floorArt,wallArt,ledgeArt,crateArt}){
- const {ground,rim}=createCaveTerrain(layout,floorArt,wallArt);
+export function createCaveMap(layout,{floorArt,wallArt,cliffArt,ledgeArt,crateArt}){
+ const {ground,rim}=createCaveTerrain(layout,floorArt,cliffArt);
  const paint=ground.getContext('2d');
  const objects=[];
  for(const {kind,origin:[col,row],id,rune,sequence} of layout.features){

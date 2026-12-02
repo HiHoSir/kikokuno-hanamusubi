@@ -1,3 +1,4 @@
+import {paintSceneryShadows} from '../terrain/sprite-shadow.mjs';
 import {paddedCameraStart} from '../ui/padded-camera.mjs';
 import { hizukiWalkDistance, makeWalk, touchedEntrance, villageArrivalFacing } from './movement.mjs?v=shared-walk-1';
 import { drawVillageFence, makeVillageFence, VILLAGE_FENCE_ART, VILLAGE_GATE_POST_ART } from './boundary.mjs?v=gate-posts-1';
@@ -158,6 +159,13 @@ async function start() {
   drawGroundDetails(tileContext);
   tileContext.restore();
   drawGroundDetails(riverContext, -riverTop);
+
+  const casters=data.sprites.filter(sprite=>sprite.feet).map(sprite=>({
+    image:art.get(sprite.file),
+    x:sprite.point[0]+sprite.size[0]/2,
+    y:sprite.feet[1]
+  }));
+  paintSceneryShadows(tileContext,casters);
 
   const houses = data.sprites.filter(sprite => sprite.eave);
   const overlay = document.createElement('canvas');

@@ -1,5 +1,6 @@
+import {paintSceneryShadows} from '../terrain/sprite-shadow.mjs';
 import {paddedCameraStart} from '../ui/padded-camera.mjs';
-import {COVE_MAP,COVE_SHORE,tileAt,coveExitTrailCell} from '../../../data/maps/sea-cove/scene.mjs?v=cove-south-gate-1';
+import {COVE_MAP,COVE_SHORE,tileAt} from '../../../data/maps/sea-cove/scene.mjs?v=cove-south-gate-1';
 import {drawCharacter} from '../village/residents.mjs';
 import {drawVillageFence} from '../village/boundary.mjs?v=gate-posts-1';
 import {createShellAtlas,SHELL_ART_SIZE} from '../items/shell-art.mjs';
@@ -82,6 +83,30 @@ export function prepareCoveArt(map=COVE_MAP,art){
    chip(ground.ctx,sandEdges[(x&1)+2*(y&1)],cover,px,py);
  return {ground:ground.surface,shoreMask:mask.surface,coast};
 }
+// Follow the shoreline mask at native pixel resolution so moving waves remain visible above the shelf.
+export function prepareShallows(shoreY,sandAtlas){
+ const height=Math.max(...shoreY)+1;
+ const {surface:sheet,ctx}=canvas(shoreY.length,height);
+ const chip=canvas(TILE,TILE);
+ chip.ctx.drawImage(sandAtlas,3*TILE,3*TILE,TILE,TILE,0,0,TILE,TILE);
+ const sand=chip.ctx.getImageData(0,0,TILE,TILE).data;
+ const shelf=ctx.createImageData(sheet.width,height);
+ for(let x=0;x<sheet.width;x++){
+   const edge=shoreY[x];
+   const reach=96+14*Math.sin(x/61)+7*Math.sin(x/23);
+   for(let y=Math.max(0,Math.floor(edge-reach));y<=edge;y++){
+     const shallow=Math.max(0,1-(edge-y)/reach);
+     const i=(y*sheet.width+x)*4;
+     const grain=sand[((y%TILE)*TILE+x%TILE)*4+1]-180;
+     shelf.data[i]=58+82*shallow+grain*.4;
+     shelf.data[i+1]=165+32*shallow+grain*.32;
+     shelf.data[i+2]=175-27*shallow+grain*.23;
+     shelf.data[i+3]=Math.round(184*shallow*shallow);
+   }
+ }
+ ctx.putImageData(shelf,0,0);
+ return sheet;
+}
 export function prepareCoveSurf(map,shoreMask){
  const pixelWidth=map.width*TILE,pixelHeight=map.height*TILE;
  const alpha=shoreMask.getContext('2d',{willReadFrequently:true})
@@ -152,18 +177,51 @@ export function prepareCoveSurf(map,shoreMask){
 export function coveCameraStart(worldSpan,viewSpan,desiredStart){
  return paddedCameraStart(worldSpan,viewSpan,desiredStart);
 }
+// The gate fixes the width of the path. The authored lead-in bends it
+// toward the fishing grounds, where foot traffic disperses across the sand.
+function paintBeachTrail(ground,exit,soil){
+ const {columns,trailStart,trailLeadIn,row}=exit;
+ const gateCenter=(columns[0]+columns.at(-1)+1)*TILE/2;
+ const tipX=(trailLeadIn[0][1]+.5)*TILE;
+ const halfWidth=columns.length*TILE/2;
+ const top=trailStart*TILE,bottom=(row+1)*TILE;
+ const turnLength=trailLeadIn.length*TILE;
+ const left=Math.floor(Math.min(gateCenter,tipX)-halfWidth-12);
+ const width=Math.ceil(Math.max(gateCenter,tipX)+halfWidth+12-left);
+ const {surface:trail,ctx}=canvas(width,bottom-top);
+ ctx.translate(-left,-top);
+ ctx.fillStyle=ctx.createPattern(soil,'repeat');
+ ctx.fillRect(left,top,width,bottom-top);
+ ctx.resetTransform();
+ const frame=ctx.getImageData(0,0,width,bottom-top);
+ ctx.clearRect(0,0,width,bottom-top);
+ for(let y=0;y<trail.height;y++){
+   const t=Math.max(0,1-y/turnLength);
+   const drift=Math.sin(y/79)*4+Math.sin(y/23)*2;
+   const center=gateCenter+(tipX-gateCenter)*t*t+drift;
+   const radius=halfWidth*(1-.89*t*t);
+   const wear=Math.min(1,y/48);
+   for(let x=0;x<width;x++){
+     const i=(y*width+x)*4;
+     const grain=(frame.data[i+1]-150)*.22;
+     const distance=(radius-Math.abs(x+left-center)+grain)/20;
+     const blend=Math.max(0,Math.min(1,distance));
+     frame.data[i+3]=Math.round(198*wear*blend*blend*(3-2*blend));
+   }
+ }
+ ctx.putImageData(frame,0,0);
+ ground.drawImage(trail,left,top);
+}
+
 export function createCoveRenderer(ctx,art,fence,map=COVE_MAP){
  const staticArt=prepareCoveArt(map,art);
  const ground=staticArt.ground.getContext('2d');
- const soil=art.pathSoil;
- for(let y=map.exit.trailStart;y<=map.exit.row;y++){
-   for(let x=0;x<map.width;x++){
-     if(!coveExitTrailCell(x,y,map))continue;
-     const px=x*TILE,py=y*TILE;
-     ground.drawImage(soil,px%soil.naturalWidth,py%soil.naturalHeight,TILE,TILE,px,py,TILE,TILE);
-   }
- }
+ paintBeachTrail(ground,map.exit,art.pathSoil);
  const surf=prepareCoveSurf(map,staticArt.shoreMask);
+ ground.save();
+ ground.globalCompositeOperation='destination-over';
+ ground.drawImage(prepareShallows(surf.shoreY,art.coastSand0),0,0);
+ ground.restore();
  const shellArt=createShellAtlas();
  const shellTypes=Object.fromEntries(shellArt.ids.map((kind,index)=>[kind,index]));
  const {width,height}=map;
@@ -174,6 +232,7 @@ export function createCoveRenderer(ctx,art,fence,map=COVE_MAP){
    y:object.footPosition?object.y:(object.y+1)*TILE,
    image:art[object.sprite??object.kind]
  })).filter(o=>o.image);
+ paintSceneryShadows(ground,sprites);
  const render=function draw(player,fisher,time,viewport,shells=[]){
    const {step,bufferWidth,bufferHeight}=viewport;
    const viewW=bufferWidth/step,viewH=bufferHeight/step;

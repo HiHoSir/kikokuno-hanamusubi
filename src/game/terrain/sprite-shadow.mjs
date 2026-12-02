@@ -1,3 +1,11 @@
+// Low-resolution screen-space projection for sunlight from the near left.
+// Screen y increases toward the viewer, so cast shadows recede toward negative y.
+const CAST_X=.16, CAST_Y=-.48;
+
+export function drawRaisedShadow(ctx,mask,left,top,height){
+  ctx.drawImage(mask,left+Math.round(CAST_X*height),top+Math.round(CAST_Y*height));
+}
+
 // Keep interior gaps in openwork sprites such as drying nets.
 export function shadowMask(image){
   const mask=document.createElement('canvas');
@@ -23,13 +31,14 @@ export function paintSceneryShadows(ground,sprites){
     const left=Math.round(x-mask.width/2);
     if((sprite??kind)==='crate'){
       // The isometric box already shows its footprint. Follow its sloping base.
-      ground.translate(left+5,Math.round(y)+3);
+      ground.globalAlpha=.30;
+      drawRaisedShadow(ground,mask,left,Math.round(y)-mask.height,12);
     }else{
       ground.translate(left,Math.round(y-3));
-      ground.transform(1,0,-.34,-.16,0,0);
+      ground.transform(1,0,-CAST_X,-CAST_Y,0,0);
+      ground.globalAlpha=.32;
+      ground.drawImage(mask,0,-mask.height);
     }
-    ground.globalAlpha=.32;
-    ground.drawImage(mask,0,-mask.height);
     ground.restore();
   }
 }

@@ -1,4 +1,4 @@
-import {paintSceneryShadows,shadowMask} from '../terrain/sprite-shadow.mjs';
+import {drawRaisedShadow,paintSceneryShadows,shadowMask} from '../terrain/sprite-shadow.mjs';
 import {prepareCoveArt,prepareCoveSurf,prepareShallows,coveCameraStart} from '../cove/render.mjs?v=padded-1-shoals-shared';
 import {drawCharacter} from '../village/residents.mjs';
 import {tideFrame} from '../terrain/surf.mjs';
@@ -38,9 +38,9 @@ function harborShallows(shoreY,dock,pierArt,sandAtlas){
  const shadow=shadowMask(pierArt);
  const left=Math.round(dock.x-dock.width/2),top=Math.round(dock.footY-dock.height);
  ctx.globalAlpha=.18;
- ctx.drawImage(shadow,left+10,top+6);
+ drawRaisedShadow(ctx,shadow,left,top,24);
  ctx.globalAlpha=.26;
- ctx.drawImage(shadow,left+6,top+4);
+ drawRaisedShadow(ctx,shadow,left,top,16);
  return canvas;
 }
 export function createShiomachiRenderer(ctx,art,map,fence){

@@ -82,6 +82,30 @@ export function prepareCoveArt(map=COVE_MAP,art){
    chip(ground.ctx,sandEdges[(x&1)+2*(y&1)],cover,px,py);
  return {ground:ground.surface,shoreMask:mask.surface,coast};
 }
+// Follow the shoreline mask at native pixel resolution so moving waves remain visible above the shelf.
+export function prepareShallows(shoreY,sandAtlas){
+ const height=Math.max(...shoreY)+1;
+ const {surface:sheet,ctx}=canvas(shoreY.length,height);
+ const chip=canvas(TILE,TILE);
+ chip.ctx.drawImage(sandAtlas,3*TILE,3*TILE,TILE,TILE,0,0,TILE,TILE);
+ const sand=chip.ctx.getImageData(0,0,TILE,TILE).data;
+ const shelf=ctx.createImageData(sheet.width,height);
+ for(let x=0;x<sheet.width;x++){
+   const edge=shoreY[x];
+   const reach=96+14*Math.sin(x/61)+7*Math.sin(x/23);
+   for(let y=Math.max(0,Math.floor(edge-reach));y<=edge;y++){
+     const shallow=Math.max(0,1-(edge-y)/reach);
+     const i=(y*sheet.width+x)*4;
+     const grain=sand[((y%TILE)*TILE+x%TILE)*4+1]-180;
+     shelf.data[i]=58+82*shallow+grain*.4;
+     shelf.data[i+1]=165+32*shallow+grain*.32;
+     shelf.data[i+2]=175-27*shallow+grain*.23;
+     shelf.data[i+3]=Math.round(184*shallow*shallow);
+   }
+ }
+ ctx.putImageData(shelf,0,0);
+ return sheet;
+}
 export function prepareCoveSurf(map,shoreMask){
  const pixelWidth=map.width*TILE,pixelHeight=map.height*TILE;
  const alpha=shoreMask.getContext('2d',{willReadFrequently:true})
@@ -164,6 +188,10 @@ export function createCoveRenderer(ctx,art,fence,map=COVE_MAP){
    }
  }
  const surf=prepareCoveSurf(map,staticArt.shoreMask);
+ ground.save();
+ ground.globalCompositeOperation='destination-over';
+ ground.drawImage(prepareShallows(surf.shoreY,art.coastSand0),0,0);
+ ground.restore();
  const shellArt=createShellAtlas();
  const shellTypes=Object.fromEntries(shellArt.ids.map((kind,index)=>[kind,index]));
  const {width,height}=map;

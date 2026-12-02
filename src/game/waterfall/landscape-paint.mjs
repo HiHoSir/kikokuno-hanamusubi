@@ -1,7 +1,8 @@
 // Original continuous pixel landscape painter. Coordinates are WORLD pixels.
 // Static artwork is rasterized once; 2x2 world pixels are deliberate pixel
 // clusters, not a scaled asset. No image generation, grids or repeated chips.
-import {terrainAt,cascades,cliffToe,basinBank,basinSections,isWater,TERRAIN_STEP} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-4';
+import {quiltTexture} from './texture-quilt.mjs?v=canvas-landscape-5';
+import {terrainAt,cascades,cliffToe,basinBank,basinSections,isWater,TERRAIN_STEP} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-5';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t*t*(3-2*t);
@@ -33,36 +34,30 @@ function fillPixels(canvas,fn){
  }
  ctx.putImageData(im,0,0);return canvas;
 }
-// Actual authored rock texture; sample at its native world-pixel scale.
- // Reflection is only used beyond the image's extent (no square tile grid).
- // Left and right cliffs use different offsets, with no runtime resizing.
-function reflected(n,size){
- const k=((Math.floor(n)%(size*2))+size*2)%(size*2);
- return k<size?k:size*2-1-k;
-}
-function cliffMaterial(image){
+// Generate native-size continuous material once from overlapping unflipped
+// image crops. Terrain masks still own all visible edges. No rectangular
+// seams, reflection or periodic texture coordinates at runtime.
+function material(image,x0,y0,width,height,options){
  const c=surface(image.width,image.height),ctx=c.getContext('2d');
  ctx.drawImage(image,0,0);
- const {data,width,height}=ctx.getImageData(0,0,c.width,c.height);
- return (x,y,toe)=>{
-  const sx=reflected(x<960?x+34:x-1216+179,width);
-  const sy=reflected(y+61+(x<960?0:47),height);
-  const i=(sy*width+sx)*4;
-  // Thin contact shadow at the actual toe, rather than a fake stone strip.
-  const wet=1-.18*clamp((y-toe+36)/36);
-  return [Math.round(data[i]*wet),Math.round(data[i+1]*wet),Math.round(data[i+2]*wet)];
+ const source=ctx.getImageData(0,0,c.width,c.height).data;
+ const q=quiltTexture(source,c.width,c.height,width,height,options);
+ return (x,y)=>{
+  const sx=clamp(Math.floor(x-x0),0,width-1),sy=clamp(Math.floor(y-y0),0,height-1);
+  const i=(sy*q.width+sx)*4;
+  return [q.data[i],q.data[i+1],q.data[i+2]];
  };
 }
-// The same native world-space ground material covers all open land.
- // The image is a material, not a map: no object positions or collision
- // are imported from it. Only the authored water boundary controls dampness.
-function groundMaterial(image,offsetX=0,offsetY=0){
- const c=surface(image.width,image.height),ctx=c.getContext('2d');
- ctx.drawImage(image,0,0);
- const {data,width,height}=ctx.getImageData(0,0,c.width,c.height);
- return (x,y)=>{
-  const i=(reflected(y+offsetY,height)*width+reflected(x+offsetX,width))*4;
-  return [data[i],data[i+1],data[i+2]];
+function cliffMaterial(image,width,originY){
+ // Whole left and right faces, including the hidden part behind the fall.
+ // Separate seeds avoid symmetric duplication across the cataract.
+ const half=width/2,h=520-originY;
+ const left=material(image,0,originY,half,h,{size:256,overlap:72,seed:421,candidates:24});
+ const right=material(image,half,originY,half,h,{size:256,overlap:72,seed:812,candidates:24});
+ return (x,y,toe)=>{
+  const color=(x<half?left:right)(x,y);
+  const wet=1-.18*clamp((y-toe+36)/36);
+  return color.map(v=>Math.round(v*wet));
  };
 }
 const shorelineSegments=[];
@@ -113,8 +108,11 @@ function basinColor(x,y,t){
  return pick(water,v);
 }
 export function createLandscape(width,height,originY,map,art){
- const q=TERRAIN_STEP,canvas=surface(width,height),sampleCliff=cliffMaterial(art.cliffTexture);
- const materials={meadow:groundMaterial(art.meadowTexture,119,83),bank:groundMaterial(art.bankTexture,73,291)};
+ const q=TERRAIN_STEP,canvas=surface(width,height),sampleCliff=cliffMaterial(art.cliffTexture,width,originY);
+ const materials={
+  meadow:material(art.meadowTexture,0,400,width,height+originY-400,{size:144,overlap:48,seed:721,candidates:24}),
+  bank:material(art.bankTexture,360,350,1200,720,{size:192,overlap:64,seed:982,candidates:24})
+ };
  // Sample the same 8px occupancy cells as collision, and shade inside
  // each region with continuous world coordinates rather than square tiles.
  const toe=new Float32Array(width);for(let x=0;x<width;x++)toe[x]=cliffToe(x);

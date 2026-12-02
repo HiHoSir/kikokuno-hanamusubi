@@ -1,3 +1,4 @@
+import {ARTS,findArt} from './arts.mjs';
 import {KOZUENE_ARMORY_STOCK} from '../../../data/maps/kozuene-village/armory.mjs';
 import {forestCache,forestGaiters} from '../../../data/maps/forest/finds.mjs';
 import {encounterFormations,fieldRegionAt} from '../../../data/maps/field/encounter-pools.mjs?v=forest-palettes-1';
@@ -17,7 +18,7 @@ export const BATTLE_REQUEST_KEY='kikokuno-hanamusubi-battle-request';
 export const FIELD_RETURN_KEY='kikokuno-hanamusubi-battle-field-return';
 export const STATUS_V2=Object.freeze({
   base:Object.freeze({hp:26,mp:12,attack:9,defense:6,speed:9}),
-  growth:Object.freeze({hp:8,mp:1.3,attack:2.6,defense:1.6,speed:2}),
+  growth:Object.freeze({hp:8,mp:3,attack:2.6,defense:1.6,speed:2}),
   equipment:Object.freeze([
     Object.freeze({id:'T0',attack:0,defense:0}),
     Object.freeze({id:'T1',attack:20,defense:14}),
@@ -109,7 +110,7 @@ export const ENEMIES=Object.freeze({
   'tanuki':Object.freeze({id:'tanuki',name:'化け狸',asset:'assets/enemies/tanuki.png',hp:6,attack:6,defense:2,xp:12,gold:4}),
   'onibi':Object.freeze({id:'onibi',name:'鬼火',asset:'assets/enemies/onibi.png',hp:16,attack:8,defense:2,xp:27,gold:8})
 });
-export const ACTIONS=Object.freeze(['attack','bloom','heal','herb','food','guard','flee']);
+export const ACTIONS=Object.freeze(['attack',...ARTS.map(art=>art.id),'herb','food','guard','flee']);
 export const DEFAULT_PLAYER=Object.freeze({
   lv:1,hp:26,maxhp:26,mp:12,maxmp:12,attack:9,defense:6,speed:9,
   equipmentTier:'T0',awakening:0,balanceVersion:2,
@@ -221,9 +222,11 @@ export function useExplorationResource(player,kind,id=''){
   }else if(kind==='food'&&Object.hasOwn(FOOD_ITEMS,id)){
     if(hero.foods[id]===0)return {accepted:false,player:hero,message:'持っていない。'};
     hero.foods[id]--;heal=FOOD_ITEMS[id].heal;source=FOOD_ITEMS[id].name;
-  }else if(kind==='heal'){
-    if(hero.mp<5)return {accepted:false,player:hero,message:'技が足りません。'};
-    hero.mp-=5;heal=Math.ceil(hero.maxhp*.3);source='つむぎ';
+  }else if(findArt(kind)?.target==='self'){
+    const art=findArt(kind);
+    if(hero.lv<art.level)return {accepted:false,player:hero,message:'まだ習得していない。'};
+    if(hero.mp<art.cost)return {accepted:false,player:hero,message:'技が足りません。'};
+    hero.mp-=art.cost;heal=Math.ceil(hero.maxhp*art.power);source=art.name;
   }else return {accepted:false,player:hero,message:'使用できません。'};
   const amount=Math.min(heal,hero.maxhp-hero.hp);
   hero.hp+=amount;
@@ -363,25 +366,27 @@ export function createBattle(enemyId='field-oni',player=DEFAULT_PLAYER,random=Ma
     if(!ACTIONS.includes(kind))return {accepted:false,events:[],outcome:null};
     const hasTarget=indexText!==undefined,targetIndex=hasTarget?Number(indexText):enemies.findIndex(e=>e.hp>0);
     const target=enemies[targetIndex];
-    if((kind==='attack'||kind==='bloom')&&(!target||target.hp<=0||!Number.isInteger(targetIndex)))
+    const art=findArt(kind);
+    if((kind==='attack'||art?.target==='one')&&(!target||target.hp<=0||!Number.isInteger(targetIndex)))
       return {accepted:false,events:[{text:'標的を選んでください。',kind:'warning'}],outcome:null};
     state.events=[];let guarding=false;
     if(kind==='attack'){
       const damage=physicalDamage(hero.attack,target.defense,random);
       target.hp=Math.max(0,target.hp-damage);
       event('緋月の攻撃！ '+target.name+'に'+damage+'の傷を与えた。','attack');
-    }else if(kind==='bloom'){
-      if(hero.lv<3)return {accepted:false,events:[{text:'糸遊は3段で習得する。',kind:'warning'}],outcome:null};
-      if(hero.mp<3)return {accepted:false,events:[{text:'技が足りない。',kind:'warning'}],outcome:null};
-      hero.mp-=3;
-      target.hp=Math.max(0,target.hp-30);
-      event('緋月の術・糸遊！ '+target.name+'に30の傷を与えた。','skill');
-    }else if(kind==='heal'){
-      if(hero.mp<5)return {accepted:false,events:[{text:'技が足りない。',kind:'warning'}],outcome:null};
-      if(hero.hp>=hero.maxhp)return {accepted:false,events:[{text:'体力は満ちている。',kind:'warning'}],outcome:null};
-      hero.mp-=5;
-      const amount=Math.min(hero.maxhp-hero.hp,Math.ceil(hero.maxhp*.3));
-      hero.hp+=amount;event('緋月はつむぎで体力を'+amount+'回復した。','heal');
+    }else if(art){
+      if(hero.lv<art.level)return {accepted:false,events:[{text:art.name+'は'+art.level+'段で習得する。',kind:'warning'}],outcome:null};
+      if(hero.mp<art.cost)return {accepted:false,events:[{text:'技が足りない。',kind:'warning'}],outcome:null};
+      if(art.target==='self'&&hero.hp>=hero.maxhp)return {accepted:false,events:[{text:'体力は満ちている。',kind:'warning'}],outcome:null};
+      hero.mp-=art.cost;
+      if(art.target==='self'){
+        const amount=Math.min(hero.maxhp-hero.hp,Math.ceil(hero.maxhp*art.power));
+        hero.hp+=amount;event('緋月は'+art.name+'で体力を'+amount+'回復した。','heal');
+      }else{
+        const targets=art.target==='all'?alive():[target];
+        for(const enemy of targets)enemy.hp=Math.max(0,enemy.hp-art.power);
+        event(art.name+'！ '+(targets.length>1?'敵全体':targets[0].name)+'に'+art.power+'の傷を与えた。','skill');
+      }
     }else if(kind==='herb'){
       if(hero.potions===0)return {accepted:false,events:[{text:'薬草がない。',kind:'warning'}],outcome:null};
       if(hero.hp>=hero.maxhp)return {accepted:false,events:[{text:'体力は満ちている。',kind:'warning'}],outcome:null};

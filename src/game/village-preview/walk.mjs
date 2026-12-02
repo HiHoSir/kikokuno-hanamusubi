@@ -1,7 +1,7 @@
 import {KOZUENE_ARMORY_STOCK} from '../../../data/maps/kozuene-village/armory.mjs';
 import {greetRescuedGuest} from '../story/inn-rescue.mjs';
 import {WIDTH,HEIGHT,VILLAGES,villageBlockers} from '../../../data/maps/village-previews/scenes.mjs?v=villages-7';
-import {createVillageLandscape} from './render.mjs?v=centered-camera-1-padded-1';
+import {createVillageLandscape} from './render.mjs?v=centered-camera-1-padded-1-woodland';
 import {hizukiWalkDistance,makeWalk} from '../village/movement.mjs';
 import {advanceResident,makeResident,residentInFront,RESIDENT_RADIUS} from '../village/residents.mjs';
 import {pixelViewport} from '../village/render.mjs';
@@ -72,8 +72,9 @@ function resize(){
  Object.assign(viewport,{bufferWidth:width,bufferHeight:height,step});
  canvas.width=width;canvas.height=height;
 }
-async function readImages(){
- return Object.fromEntries(await Promise.all(Object.entries(assets).map(async([name,path])=>{
+async function readImages(id){
+ const sources=id==='forest'?{...assets,meadow:'waterfall/meadow-400x270.png'}:assets;
+ return Object.fromEntries(await Promise.all(Object.entries(sources).map(async([name,path])=>{
    const image=new Image();
    image.src=new URL('../../../assets/'+path,import.meta.url).href;
    await image.decode();
@@ -92,7 +93,7 @@ async function start(){
  title.textContent=villageName;
  document.title=villageName+'｜鬼哭の花結び';
  document.querySelector('[data-village="'+id+'"]')?.setAttribute('aria-current','page');
- const images=await readImages();
+ const images=await readImages(id);
  const world=createVillageLandscape(map,images);
  const blocked=villageBlockers(map);
  const walk=makeWalk(WIDTH,HEIGHT,blocked,heroRadius);

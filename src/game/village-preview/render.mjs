@@ -1,5 +1,6 @@
 import {WIDTH,HEIGHT,TILE} from '../../../data/maps/village-previews/scenes.mjs?v=villages-7';
 import {canopyOpacity} from '../village/render.mjs';
+import {hotSpringFrames} from './hot-spring.mjs';
 import {drawCharacter} from '../village/residents.mjs';
 
 const contains=([left,top,w,h],x,y)=>x>=left&&x<left+w&&y>=top&&y<top+h;
@@ -46,6 +47,7 @@ function paintVillageGround(ctx,map,art){
 export function createVillageLandscape(map,art,paintGround=paintVillageGround){
  const {canvas,ctx}=surface(WIDTH,HEIGHT);
  paintGround(ctx,map,art);
+ const bath=map.pool?hotSpringFrames(map.pool[2],map.pool[3],art):null;
  const covers=new Set(map.objects.filter(object=>object.canopy||object.site).map(object=>object.sprite));
  const masks=new Map([...covers].map(sprite=>{
    const bitmap=art[sprite];
@@ -74,7 +76,7 @@ export function createVillageLandscape(map,art,paintGround=paintVillageGround){
    ctx.setTransform(step,0,0,step,Math.round(x*step),Math.round(y*step));
    ctx.imageSmoothingEnabled=false;
    ctx.drawImage(canvas,0,0);
-   if(map.pool)drawPool(ctx,art,map.pool,time);
+   if(bath)ctx.drawImage(bath[Math.floor(time/120)%bath.length],map.pool[0],map.pool[1]);
    map.drawSurface?.(ctx,map,art,time);
    const actors=[...residents,{...hero,bitmap:art.hero}];
    const ordered=[...structures,...actors].sort((a,b)=>(a.depth??a.y)-(b.depth??b.y));
@@ -93,17 +95,4 @@ export function createVillageLandscape(map,art,paintGround=paintVillageGround){
    }
  }
  return {draw};
-}
-
-function drawPool(ctx,art,[x,y,w,h],time){
- const frame=Math.floor(time/240)%4;
- for(let dy=0;dy<h;dy+=TILE)for(let dx=0;dx<w;dx+=TILE){
-   const rim=dy===0||dy===h-TILE||dx===0||dx===w-TILE;
-   if(rim){
-     chip(ctx,art.cobble,224,128,x+dx,y+dy);
-     chip(ctx,art.stone,0,0,x+dx,y+dy);
-   }else{
-     chip(ctx,art.water,0,(frame+((dx+dy)/TILE)%2)%4*TILE,x+dx,y+dy);
-   }
- }
 }

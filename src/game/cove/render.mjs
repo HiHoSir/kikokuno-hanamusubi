@@ -145,7 +145,7 @@ export function prepareCoveSurf(map,shoreMask){
    }
    coverage.push({wetPixels,washedPixels,foamPixels});
  }
- return {sheet,entries,columns,rows,frames:TIDE_FRAMES.length,coverage};
+ return {sheet,entries,columns,rows,shoreY,frames:TIDE_FRAMES.length,coverage};
 }
 // When a device is wider than the authored coast, center the map with
 // equal blue sidebars. Do not scale art, expand terrain, or zoom the camera.

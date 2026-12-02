@@ -1,3 +1,4 @@
+import {paintSceneryShadows} from '../terrain/sprite-shadow.mjs';
 import {WIDTH,HEIGHT,TILE} from '../../../data/maps/village-previews/scenes.mjs?v=villages-7';
 import {canopyOpacity} from '../village/render.mjs';
 import {drawCharacter} from '../village/residents.mjs';
@@ -41,6 +42,7 @@ function paintVillageGround(ctx,map,art){
      chip(ctx,art.crop,0,0,px,py);
    }
  }
+ paintSceneryShadows(ctx,map.objects.map(object=>({...object,image:art[object.sprite]})));
 }
 
 export function createVillageLandscape(map,art,paintGround=paintVillageGround){

@@ -15,13 +15,19 @@ export function shadowMask(image){
 // the temporary masks after setup; repeated sprites share one during the bake.
 export function paintSceneryShadows(ground,sprites){
   const masks=new Map();
-  for(const {image,x,y} of sprites){
+  for(const {image,x,y,sprite,kind} of sprites){
     if(!image)continue;
     if(!masks.has(image))masks.set(image,shadowMask(image));
     const mask=masks.get(image);
     ground.save();
-    ground.translate(Math.round(x-mask.width/2),Math.round(y-3));
-    ground.transform(1,0,-.34,-.16,0,0);
+    const left=Math.round(x-mask.width/2);
+    if((sprite??kind)==='crate'){
+      // The isometric box already shows its footprint. Follow its sloping base.
+      ground.translate(left+5,Math.round(y)+3);
+    }else{
+      ground.translate(left,Math.round(y-3));
+      ground.transform(1,0,-.34,-.16,0,0);
+    }
     ground.globalAlpha=.32;
     ground.drawImage(mask,0,-mask.height);
     ground.restore();

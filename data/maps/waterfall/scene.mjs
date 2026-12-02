@@ -82,6 +82,11 @@ export function terrainAt(x,y){
  for(const line of trails)for(let i=1;i<line.length;i++)d=Math.min(d,distance(x,y,line[i-1],line[i]));
  if(d<62+9*Math.sin(x*.025+y*.021))return 'path';
  if(d<116)return 'grass';
+ // Remove invisible corridor walls in the open clearing. Keep the dense
+ // forest perimeter and the single southern exit, with natural irregular edges.
+ const half=y<1264?744:Math.max(114,744-(y-1264)*2.4);
+ const edge=20*Math.sin(y/66)+12*Math.sin(y/27);
+ if(x>960-half+edge&&x<960+half+edge)return 'grass';
  return 'wood';
 }
 export const walkableTerrain=type=>['shore','path','grass'].includes(type);
@@ -100,8 +105,8 @@ export function createWaterfall(){
  }
  // The foot of every scenery sprite lies outside the walkable path. The
  // existing shared depth sorter handles tree canopies at original dimensions.
- for(let y=440;y<HEIGHT+80;y+=156)for(let x=40;x<WIDTH;x+=152){
-  const px=Math.round(x+random()*50),py=Math.round(y+random()*60);
+ for(let y=440;y<HEIGHT+100;y+=104)for(let x=16;x<WIDTH;x+=108){
+  const px=Math.round(x+random()*32),py=Math.round(y+random()*40);
   const t=terrainAt(px,py);
   if(t==='wood'&&terrainAt(px-32,py-28)===t&&terrainAt(px+32,py-28)===t&&terrainAt(px,py-86)===t)
    objects.push({sprite:'tree',x:px,y:py,canopy:true});

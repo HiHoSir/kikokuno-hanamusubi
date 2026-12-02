@@ -1,5 +1,5 @@
-import {terrainAt,cascades,mirrorWaterPoint,cliffToe,basinBank,isWater,TERRAIN_STEP,NORTH_CLIFF_Y} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-4';
-import {createLandscape,createFallingWater,drawFallingWater,drawBasinMotion,createBasinClip} from './landscape-paint.mjs?v=canvas-landscape-4';
+import {terrainAt,cascades,mirrorWaterPoint,cliffToe,basinBank,isWater,TERRAIN_STEP,NORTH_CLIFF_Y} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-5';
+import {createLandscape,createFallingWater,drawFallingWater,drawBasinMotion,createBasinClip} from './landscape-paint.mjs?v=canvas-landscape-5';
 
 // Static terrain is one continuous world-space Canvas. Collision remains
 // owned by scene.mjs. No repeated rectangular cliff or waterfall chips.

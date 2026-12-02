@@ -1,5 +1,5 @@
-import {createWaterfall,waterfallEntry,childPoint,mirrorLines,isMirrorNear,canEncounterAt} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-4';
-import {paintWaterfallGround,drawWaterfallSurface} from './ground.mjs?v=canvas-landscape-4';
+import {createWaterfall,waterfallEntry,childPoint,mirrorLines,isMirrorNear,canEncounterAt} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-5';
+import {paintWaterfallGround,drawWaterfallSurface} from './ground.mjs?v=canvas-landscape-5';
 import {WIDTH,HEIGHT} from '../../../data/maps/village-previews/scenes.mjs';
 import {createVillageLandscape} from '../village-preview/render.mjs?v=waterfall-1';
 import {makeWalk,hizukiWalkDistance} from '../village/movement.mjs';

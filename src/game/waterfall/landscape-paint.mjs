@@ -152,15 +152,34 @@ export function createFallingWater(f){
  const h=f.bottom-f.top,w=f.width,canvas=surface(w,h);
  return fillPixels(canvas,(x,y)=>fallColor(x,y,w,h));
 }
+// Contact is farther forward under the central torrents and recedes at
+// the shoulders. All three water layers use the same world-space profile.
+export function landingOffset(x,width){
+ const u=clamp(x/width),bow=4*u*(1-u);
+ return pixel(-30+46*bow+20*(noise(x/41,0,94)-.5)+12*(noise(x/13,0,95)-.5));
+}
+const fallMasks=new WeakMap();
+function fallMask(f){
+ if(fallMasks.has(f))return fallMasks.get(f);
+ const path=new Path2D();
+ path.moveTo(f.x,f.top);path.lineTo(f.x+f.width,f.top);
+ for(let x=f.width-2;x>=0;x-=2){
+  const y=f.bottom+landingOffset(x+1,f.width);
+  path.lineTo(f.x+x+2,y);path.lineTo(f.x+x,y);
+ }
+ path.closePath();fallMasks.set(f,path);return path;
+}
 export function drawFallingWater(ctx,f,img,time,viewTop,viewBottom){
- const h=img.height,lo=Math.max(f.top,Math.floor(viewTop)),hi=Math.min(f.bottom,Math.ceil(viewBottom));
+ const h=img.height,lo=Math.max(f.top,Math.floor(viewTop)),hi=Math.min(f.bottom+36,Math.ceil(viewBottom));
  if(hi<=lo)return;
  const offset=Math.floor(time*.16/2)*2;
+ ctx.save();ctx.clip(fallMask(f));
  let y=lo;
  while(y<hi){
   const sy=((y-f.top-offset)%h+h)%h,len=Math.min(hi-y,h-sy);
   ctx.drawImage(img,0,sy,f.width,len,f.x,y,f.width,len);y+=len;
  }
+ ctx.restore();
 }
 const pixel=n=>Math.round(n/2)*2;
 // Discontinuous curved wave crests; the gaps move with the wave, not as
@@ -181,31 +200,27 @@ function waveArc(ctx,x,y,rx,ry,start,end,seed,color){
 const foamPalette=[[75,145,165],[112,183,195],[165,214,216],[210,234,231],[240,248,244]];
 const clear=[0,0,0,0];
 export function impactPixel(x,y,w,phase){
- const t=((phase%1)+1)%1, u=x/w;
+ const t=((phase%1)+1)%1;
  if(y< -24||y>=92||x< -32||x>=w+32)return clear;
- const inside=x>=0&&x<w;
- if(y<0&&!inside)return clear;
- const power=.68+.32*Math.sin(Math.PI*clamp(u));
- const spread=Math.max(0,y)*.30;
- const lateral=x<w/2?x+spread:w-x+spread;
- if(lateral<0)return clear;
- const edge=ease(clamp((lateral+1)/12));
- // The turbulent upper boundary is rooted at the same landing line
- // in every frame, not lifted and translated as an object.
- const lip=5+power*(4+10*noise(x/15,t*4,76,4));
- const reach=10+power*(7+13*noise(x/23,t*4,77,4));
+ const side=Math.min(x,w-x);
+ const shoulder=ease(clamp((side+20)/65));
+ const lateral=side+16+Math.max(0,y)*.28+6*(noise(x/11,t*4,90,4)-.5);
+ if(lateral<=0)return clear;
+ const edge=ease(clamp(lateral/32));
+ const lip=5+shoulder*(4+10*noise(x/15,t*4,76,4));
+ const reach=4+shoulder*(4+29*noise(x/27,t*4,77,4));
  const sx=(x-w/2)/(1+Math.max(0,y)*.0019)+w/2;
  const advection=y-t*96;
  const wide=noise(sx/19,advection/12,78,8);
  const fine=noise(sx/5,advection/6,79,16);
  const streak=noise((sx+5*Math.sin(y/13))/33,advection/4,80,24);
  if(y< -lip)return clear;
- if(y<=reach&&inside){
-  // Full coverage at y=0. Thin jagged highlights are part of this sheet.
-  const fade=y<0?ease(clamp((y+lip)/5)):1;
-  const white=.54+wide*.23+fine*.18+(y<5?.08:0);
+ if(y<=reach){
+  // Continuous contact at y=0. Thin jagged highlights are part of this sheet.
+  const fade=edge*(y<0?ease(clamp((y+lip)/5)):1);
+  const white=.28+wide*.38+fine*.23+shoulder*.10+(y<5?.08:0);
   const color=pick(foamPalette,white);
-  return [...color,Math.round(255*fade)];
+  return [...color,Math.round(255*fade*(.32+.68*ease(clamp((reach-y)/Math.max(4,reach)))))];
  }
  if(y<0)return clear;
  // The sheet spreads and thins into open, elongated foam streaks.
@@ -224,7 +239,7 @@ export function impactPixel(x,y,w,phase){
 }
 // Each burst emits a short fan. Successive parcels follow the same arc,
 // so the base grows from the impact and the leading edge breaks into spray.
-const sprayHeight=88;
+const sprayHeight=132;
 function paintSpray(ctx,width,phase){
  for(let burst=0;burst<Math.ceil(width/23);burst++){
   const center=32+(burst+.15+.7*hash(burst,1,81))*23;
@@ -240,7 +255,7 @@ function paintSpray(ctx,width,phase){
     const flight=(age-parcel*.015-jet*.008)/.62;
     if(flight<0||flight>=1)continue;
     const x=pixel(start+drift*flight);
-    const y=pixel(sprayHeight+4-4*lift*flight*(1-flight));
+    const y=pixel(sprayHeight+landingOffset(start-32,width)+4-4*lift*flight*(1-flight));
     const size=parcel<3?2:4;
     ctx.fillStyle=parcel<3?'#ecf7f4':jet%3===0?'#92cbd2':'#cae7e6';
     ctx.fillRect(x,y,size,size+(flight<.22?4:0));
@@ -250,12 +265,15 @@ function paintSpray(ctx,width,phase){
 }
 // Pre-render native 2px clusters into a compact animation cache once.
 export function createImpactFrames(f){
- const width=f.width+64,height=sprayHeight+92,frames=[];
+ const width=f.width+64,height=sprayHeight+128,frames=[];
  for(let k=0;k<16;k++){
   const c=surface(width,height),ctx=c.getContext('2d'),im=ctx.createImageData(width,height),d=im.data;
-  for(let y=sprayHeight-24;y<height;y+=2)for(let x=0;x<width;x+=2){
-   const rgba=impactPixel(x+1-32,y+1-sprayHeight,f.width,k/16);
-   for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++)d.set(rgba,((y+dy)*width+x+dx)*4);
+  for(let x=0;x<width;x+=2){
+   const landing=sprayHeight+landingOffset(x+1-32,f.width);
+   for(let y=landing-24;y<landing+92;y+=2){
+    const rgba=impactPixel(x+1-32,y+1-landing,f.width,k/16);
+    for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++)d.set(rgba,((y+dy)*width+x+dx)*4);
+   }
   }
   ctx.putImageData(im,0,0);paintSpray(ctx,f.width,k/16);frames.push(c);
  }
@@ -263,10 +281,12 @@ export function createImpactFrames(f){
 }
 function drawImpact(ctx,f,time,clip,frames){
  const image=frames[Math.floor(time/54)%frames.length],x=f.x-32,y=f.bottom-sprayHeight;
- // Water surface and falling-water regions have independent exact masks.
- ctx.save();ctx.clip(clip);ctx.drawImage(image,0,sprayHeight,image.width,image.height-sprayHeight,x,f.bottom,image.width,image.height-sprayHeight);ctx.restore();
- ctx.save();ctx.beginPath();ctx.rect(f.x,y,f.width,sprayHeight);ctx.clip();
- ctx.drawImage(image,0,0,image.width,sprayHeight,x,y,image.width,sprayHeight);ctx.restore();
+ // Airborne spray can cross the sides of the curtain. The lower
+ // wash stays within the basin.
+ const split=sprayHeight-48;
+ ctx.drawImage(image,0,0,image.width,split,x,y,image.width,split);
+ ctx.save();ctx.clip(clip);
+ ctx.drawImage(image,0,split,image.width,image.height-split,x,y+split,image.width,image.height-split);ctx.restore();
 }
 export function createBasinClip(){
  const clip=new Path2D();

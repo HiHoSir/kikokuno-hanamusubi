@@ -19,7 +19,7 @@ const colors=a=>a.map(h=>[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),pa
 const moss=colors(['344132','414e38','52603d','667446','7b8952','919a5d']);
 const grass=colors(['293f30','344b31','415b37','4e693d','607b45','75894f','8e9a5c']);
 const water=colors(['102d45','153c56','1c5069','28677c','357e8b','479a9c','67b1a5','89c3ae','b9d5bd']);
-const flow=colors(['245470','306d8b','408ba5','58a5b9','80c0ce','a8d7dc','d2e8e4','f1f6ee']);
+const flow=colors(['245470','306d8b','408ba5','58a5b9','80c0ce','a8d7dc','d2e8e4','f1f6f8']);
 const pick=(palette,v)=>palette[Math.floor(clamp(v,0,.999999)*palette.length)];
 function surface(w,h){
  const c=document.createElement('canvas');c.width=w;c.height=h;return c;
@@ -134,6 +134,7 @@ export function createLandscape(width,height,originY,map,art){
 // Full-height source, seamless in time. Long, branching ribbons are
 // advected downward at the original speed, with no short repeating tile.
 export function fallColor(x,y,w,h){
+ y=((y%h)+h)%h;
  const phaseNoise=(xx,yy,seed,n)=>noise(xx,yy/h*n,seed,n);
  const edge=Math.min(x,w-x),bend=(phaseNoise(x/58,y,40,8)-.5)*17;
  const xx=x+bend;

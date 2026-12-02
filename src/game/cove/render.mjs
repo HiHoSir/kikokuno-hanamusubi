@@ -1,5 +1,5 @@
 import {paddedCameraStart} from '../ui/padded-camera.mjs';
-import {COVE_MAP,COVE_SHORE,tileAt,coveExitTrailCell} from '../../../data/maps/sea-cove/scene.mjs?v=cove-south-gate-1';
+import {COVE_MAP,COVE_SHORE,tileAt} from '../../../data/maps/sea-cove/scene.mjs?v=cove-south-gate-1';
 import {drawCharacter} from '../village/residents.mjs';
 import {drawVillageFence} from '../village/boundary.mjs?v=gate-posts-1';
 import {createShellAtlas,SHELL_ART_SIZE} from '../items/shell-art.mjs';
@@ -176,17 +176,46 @@ export function prepareCoveSurf(map,shoreMask){
 export function coveCameraStart(worldSpan,viewSpan,desiredStart){
  return paddedCameraStart(worldSpan,viewSpan,desiredStart);
 }
+// The gate fixes the width of the path. The authored lead-in bends it
+// toward the fishing grounds, where foot traffic disperses across the sand.
+function paintBeachTrail(ground,exit,soil){
+ const {columns,trailStart,trailLeadIn,row}=exit;
+ const gateCenter=(columns[0]+columns.at(-1)+1)*TILE/2;
+ const tipX=(trailLeadIn[0][1]+.5)*TILE;
+ const halfWidth=columns.length*TILE/2;
+ const top=trailStart*TILE,bottom=(row+1)*TILE;
+ const turnLength=trailLeadIn.length*TILE;
+ const left=Math.floor(Math.min(gateCenter,tipX)-halfWidth-12);
+ const width=Math.ceil(Math.max(gateCenter,tipX)+halfWidth+12-left);
+ const {surface:trail,ctx}=canvas(width,bottom-top);
+ ctx.translate(-left,-top);
+ ctx.fillStyle=ctx.createPattern(soil,'repeat');
+ ctx.fillRect(left,top,width,bottom-top);
+ ctx.resetTransform();
+ const frame=ctx.getImageData(0,0,width,bottom-top);
+ ctx.clearRect(0,0,width,bottom-top);
+ for(let y=0;y<trail.height;y++){
+   const t=Math.max(0,1-y/turnLength);
+   const drift=Math.sin(y/79)*4+Math.sin(y/23)*2;
+   const center=gateCenter+(tipX-gateCenter)*t*t+drift;
+   const radius=halfWidth*(1-.89*t*t);
+   const wear=Math.min(1,y/48);
+   for(let x=0;x<width;x++){
+     const i=(y*width+x)*4;
+     const grain=(frame.data[i+1]-150)*.22;
+     const distance=(radius-Math.abs(x+left-center)+grain)/20;
+     const blend=Math.max(0,Math.min(1,distance));
+     frame.data[i+3]=Math.round(198*wear*blend*blend*(3-2*blend));
+   }
+ }
+ ctx.putImageData(frame,0,0);
+ ground.drawImage(trail,left,top);
+}
+
 export function createCoveRenderer(ctx,art,fence,map=COVE_MAP){
  const staticArt=prepareCoveArt(map,art);
  const ground=staticArt.ground.getContext('2d');
- const soil=art.pathSoil;
- for(let y=map.exit.trailStart;y<=map.exit.row;y++){
-   for(let x=0;x<map.width;x++){
-     if(!coveExitTrailCell(x,y,map))continue;
-     const px=x*TILE,py=y*TILE;
-     ground.drawImage(soil,px%soil.naturalWidth,py%soil.naturalHeight,TILE,TILE,px,py,TILE,TILE);
-   }
- }
+ paintBeachTrail(ground,map.exit,art.pathSoil);
  const surf=prepareCoveSurf(map,staticArt.shoreMask);
  ground.save();
  ground.globalCompositeOperation='destination-over';

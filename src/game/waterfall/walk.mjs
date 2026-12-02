@@ -1,4 +1,4 @@
-import {createWaterfall,waterfallEntry,childPoint,mirrorLines,isMirrorNear,canEncounterAt} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-7';
+import {createWaterfall,waterfallEntry,childPoint,mirrorLines,isMirrorNear,canEncounterAt} from '../../../data/maps/waterfall/scene.mjs?v=waterfall-boy-1';
 import {paintWaterfallGround,drawWaterfallSurface} from './ground.mjs?v=forest-floor-1';
 import {WIDTH,HEIGHT} from '../../../data/maps/village-previews/scenes.mjs';
 import {createVillageLandscape} from '../village-preview/render.mjs?v=waterfall-1';
@@ -27,7 +27,7 @@ async function start(){
  const renderer=createVillageLandscape(map,art,paintWaterfallGround);
  const walk=makeWalk(WIDTH,HEIGHT,map.blocked,8);
  const [hx,hy]=childPoint;
- const child={name:'滝童',x:hx,y:hy,face:0,distance:0,moving:false,bitmap:art.child};
+ const child={name:'不思議な少年',x:hx,y:hy,face:0,distance:0,moving:false,bitmap:art.child};
  const point=consumeRestorePosition('waterfall');
  const hero={x:waterfallEntry[0],y:waterfallEntry[1],face:1,distance:0,moving:false};
  if(point&&walk.canStand(point.x,point.y))Object.assign(hero,point);
@@ -49,7 +49,7 @@ async function start(){
    if(stage==='waterfall'){mirrorEvent=dialogue.openLines(mirrorLines);return;}
    dialogue.openMessage(stage==='fox'?'水鏡は静かな水面に戻っている。':'澄んだ水面に滝の光が揺れている。');return;
   }
-  child.lines=stage==='fox'?['滝童「九尾の祠は西だよ。山を越えていってね。」']:stage==='waterfall'?['滝童「そこの水鏡に花びらをかざしてみて！」']:['滝童「水鏡には、忘れられた景色が映ることがあるんだよ。」'];
+  child.lines=stage==='fox'?['不思議な少年「九尾の祠は西だよ。山を越えていってね。」']:stage==='waterfall'?['不思議な少年「そこの水鏡に花びらをかざしてみて！」']:['不思議な少年「水鏡には、忘れられた景色が映ることがあるんだよ。」'];
   dialogue.update(residentInFront(hero.x,hero.y,hero.face,[child]),hero.x,hero.y);dialogue.open();
  }
  function resize(){

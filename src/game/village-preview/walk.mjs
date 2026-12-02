@@ -1,7 +1,7 @@
 import {KOZUENE_ARMORY_STOCK} from '../../../data/maps/kozuene-village/armory.mjs';
 import {greetRescuedGuest} from '../story/inn-rescue.mjs';
-import {WIDTH,HEIGHT,VILLAGES,villageBlockers} from '../../../data/maps/village-previews/scenes.mjs?v=villages-7';
-import {createVillageLandscape} from './render.mjs?v=centered-camera-1-padded-1';
+import {WIDTH,HEIGHT,VILLAGES,villageBlockers} from '../../../data/maps/village-previews/scenes.mjs?v=villages-7-hand-bath';
+import {createVillageLandscape} from './render.mjs?v=centered-camera-1-padded-1-hand-bath';
 import {hizukiWalkDistance,makeWalk} from '../village/movement.mjs';
 import {advanceResident,makeResident,residentInFront,RESIDENT_RADIUS} from '../village/residents.mjs';
 import {pixelViewport} from '../village/render.mjs';
@@ -86,6 +86,7 @@ async function start(){
  if(fieldVillage&&!window.KIKOKU_ROUTE?.admitted)return;
  const requested=new URL(location.href).searchParams.get('village');
  const id=!fieldVillage&&Object.hasOwn(VILLAGES,requested)?requested:'forest';
+ if(id==='mountain')assets.handBath='tsukimine/hand-bath.png';
  const map=VILLAGES[id];
  const title=document.querySelector('#village-name');
  const villageName=fieldVillage?'梢音村':map.name;

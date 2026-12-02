@@ -1,6 +1,6 @@
 import {WIDTH,HEIGHT,TILE} from '../../../data/maps/village-previews/scenes.mjs?v=villages-7';
 import {canopyOpacity} from '../village/render.mjs';
-import {hotSpringFrames} from './hot-spring.mjs';
+import {drawHandBathSteam} from './hand-bath.mjs';
 import {drawCharacter} from '../village/residents.mjs';
 
 const contains=([left,top,w,h],x,y)=>x>=left&&x<left+w&&y>=top&&y<top+h;
@@ -23,7 +23,7 @@ function surface(width,height){
 
 function paintVillageGround(ctx,map,art){
  const paved=(x,y)=>map.paths.some(rect=>contains(rect,x+16,y+16));
- const pathArt=map.pool?art.cobble:art.road;
+ const pathArt=map.paving==='cobble'?art.cobble:art.road;
  for(let y=0;y<HEIGHT;y+=TILE)for(let x=0;x<WIDTH;x+=TILE){
    chip(ctx,art.grass,0,0,x,y);
    if(paved(x,y)){
@@ -47,7 +47,6 @@ function paintVillageGround(ctx,map,art){
 export function createVillageLandscape(map,art,paintGround=paintVillageGround){
  const {canvas,ctx}=surface(WIDTH,HEIGHT);
  paintGround(ctx,map,art);
- const bath=map.pool?hotSpringFrames(map.pool[2],map.pool[3],art):null;
  const covers=new Set(map.objects.filter(object=>object.canopy||object.site).map(object=>object.sprite));
  const masks=new Map([...covers].map(sprite=>{
    const bitmap=art[sprite];
@@ -70,13 +69,12 @@ export function createVillageLandscape(map,art,paintGround=paintVillageGround){
    const x0=Math.floor(start(WIDTH,viewWidth,hero.x-viewWidth/2));
    const y0=Math.floor(start(HEIGHT,viewHeight,hero.y-viewHeight/2));
    ctx.setTransform(1,0,0,1,0,0);
-   ctx.fillStyle=map.pool?'#344539':'#243c2d';
+   ctx.fillStyle=map.paving==='cobble'?'#344539':'#243c2d';
    ctx.fillRect(0,0,bufferWidth,bufferHeight);
    const x=-x0,y=-y0;
    ctx.setTransform(step,0,0,step,Math.round(x*step),Math.round(y*step));
    ctx.imageSmoothingEnabled=false;
    ctx.drawImage(canvas,0,0);
-   if(bath)ctx.drawImage(bath[Math.floor(time/120)%bath.length],map.pool[0],map.pool[1]);
    map.drawSurface?.(ctx,map,art,time);
    const actors=[...residents,{...hero,bitmap:art.hero}];
    const ordered=[...structures,...actors].sort((a,b)=>(a.depth??a.y)-(b.depth??b.y));
@@ -84,6 +82,7 @@ export function createVillageLandscape(map,art,paintGround=paintVillageGround){
      if(obj.point){
        ctx.globalAlpha=canopyOpacity(obj,hero.x,hero.y,masks.get(obj.sprite));
        ctx.drawImage(obj.bitmap,...obj.point);
+       if(obj.sprite==='handBath')drawHandBathSteam(ctx,...obj.point,time);
        ctx.globalAlpha=1;
      }else{
        ctx.fillStyle='#16251b70';

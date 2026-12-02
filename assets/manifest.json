@@ -2885,6 +2885,21 @@
         "source": "竜神滝つぼの湿地岸辺_恒一.png; uniform 50% preparation, 64-color palette"
       },
       "approvalNote": "Technical registration for user-requested in-game texture trial; final visual approval pending."
+    },
+    {
+      "id": "tsukimine-hand-bath",
+      "type": "map",
+      "path": "assets/tsukimine/hand-bath.png",
+      "status": "approved",
+      "origin": {
+        "kind": "original-generated-pixel-art",
+        "source": "Original cedar pavilion, bamboo spout and stone washbasin designed for Tsukimine."
+      },
+      "usage": "village-map-object",
+      "dimensions": {
+        "width": 227,
+        "height": 212
+      }
     }
   ],
   "designReferences": [

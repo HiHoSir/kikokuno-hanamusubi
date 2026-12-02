@@ -222,25 +222,51 @@ export function impactPixel(x,y,w,phase){
  const color=pick(foamPalette,.20+decay*.43+fine*.12);
  return [...color,alpha];
 }
+// Each burst emits a short fan. Successive parcels follow the same arc,
+// so the base grows from the impact and the leading edge breaks into spray.
+const sprayHeight=88;
+function paintSpray(ctx,width,phase){
+ for(let burst=0;burst<Math.ceil(width/23);burst++){
+  const center=32+(burst+.15+.7*hash(burst,1,81))*23;
+  const height=34+44*hash(burst,2,81);
+  const direction=hash(burst,3,81)<.5?-1:1;
+  const span=18+36*hash(burst,4,81);
+  const age=(phase+hash(burst,5,81))%1;
+  for(let jet=0;jet<7;jet++){
+   const lift=height*(.50+.50*hash(burst,jet,82));
+   const drift=direction*span*(.35+hash(burst,jet,83));
+   const start=center+(jet-3)*2;
+   for(let parcel=0;parcel<12;parcel++){
+    const flight=(age-parcel*.015-jet*.008)/.62;
+    if(flight<0||flight>=1)continue;
+    const x=pixel(start+drift*flight);
+    const y=pixel(sprayHeight+4-4*lift*flight*(1-flight));
+    const size=parcel<3?2:4;
+    ctx.fillStyle=parcel<3?'#ecf7f4':jet%3===0?'#92cbd2':'#cae7e6';
+    ctx.fillRect(x,y,size,size+(flight<.22?4:0));
+   }
+  }
+ }
+}
 // Pre-render native 2px clusters into a compact animation cache once.
 export function createImpactFrames(f){
- const width=f.width+64,height=116,frames=[];
+ const width=f.width+64,height=sprayHeight+92,frames=[];
  for(let k=0;k<16;k++){
   const c=surface(width,height),ctx=c.getContext('2d'),im=ctx.createImageData(width,height),d=im.data;
-  for(let y=0;y<height;y+=2)for(let x=0;x<width;x+=2){
-   const rgba=impactPixel(x+1-32,y+1-24,f.width,k/16);
+  for(let y=sprayHeight-24;y<height;y+=2)for(let x=0;x<width;x+=2){
+   const rgba=impactPixel(x+1-32,y+1-sprayHeight,f.width,k/16);
    for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++)d.set(rgba,((y+dy)*width+x+dx)*4);
   }
-  ctx.putImageData(im,0,0);frames.push(c);
+  ctx.putImageData(im,0,0);paintSpray(ctx,f.width,k/16);frames.push(c);
  }
  return frames;
 }
 function drawImpact(ctx,f,time,clip,frames){
- const image=frames[Math.floor(time/72)%frames.length],x=f.x-32,y=f.bottom-24;
+ const image=frames[Math.floor(time/54)%frames.length],x=f.x-32,y=f.bottom-sprayHeight;
  // Water surface and falling-water regions have independent exact masks.
- ctx.save();ctx.clip(clip);ctx.drawImage(image,0,24,image.width,image.height-24,x,f.bottom,image.width,image.height-24);ctx.restore();
- ctx.save();ctx.beginPath();ctx.rect(f.x,y,f.width,24);ctx.clip();
- ctx.drawImage(image,0,0,image.width,24,x,y,image.width,24);ctx.restore();
+ ctx.save();ctx.clip(clip);ctx.drawImage(image,0,sprayHeight,image.width,image.height-sprayHeight,x,f.bottom,image.width,image.height-sprayHeight);ctx.restore();
+ ctx.save();ctx.beginPath();ctx.rect(f.x,y,f.width,sprayHeight);ctx.clip();
+ ctx.drawImage(image,0,0,image.width,sprayHeight,x,y,image.width,sprayHeight);ctx.restore();
 }
 export function createBasinClip(){
  const clip=new Path2D();

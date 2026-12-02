@@ -11,6 +11,25 @@ const clearCache=new WeakMap(),horizonFadeCache=new WeakMap(),reflectionCache=ne
 function characterBounds(im){let b=characterBoundsCache.get(im);if(!b){b=actorBounds(im,(w,h)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;return cv;});characterBoundsCache.set(im,b);}return b;}
 const waterKinds=['shallow','mid','deep'];
 const waterOrder={shallow:0,mid:1,deep:2};
+// Keep the mossy crown above the animated surface and the lower rock face beneath it.
+const stoneCrownCache=new WeakMap();
+function stoneCrown(image){
+ let crown=stoneCrownCache.get(image);
+ if(crown)return crown;
+ crown=document.createElement('canvas');
+ crown.width=image.width;
+ crown.height=image.height;
+ const ctx=crown.getContext('2d');
+ ctx.drawImage(image,0,0);
+ ctx.globalCompositeOperation='destination-in';
+ const fade=ctx.createLinearGradient(0,19,0,29);
+ fade.addColorStop(0,'#fff');
+ fade.addColorStop(1,'transparent');
+ ctx.fillStyle=fade;
+ ctx.fillRect(0,0,crown.width,crown.height);
+ stoneCrownCache.set(image,crown);
+ return crown;
+}
 function waterTile(images,cell,neighbours,frame){
  const atlas=waterKinds.map(kind=>images['clear_water_'+kind]);
  if(atlas.some(image=>!image))return null;
@@ -92,13 +111,31 @@ const elevated=r.y+r.height<(v.y+1)*tile-.01,depth=t.layer==='object'&&!t.bridge
 // Animate only the interior water; cliff lip and splash retain their original position.
 if(t.flowRegion&&!o.forExport){const step=phase(o,t);if(step){const [sx,sy,sw,sh]=t.flowRegion,scaleX=r.width/source[2],scaleY=r.height/source[3],x=r.x+sx*scaleX,y=r.y+sy*scaleY,w=sw*scaleX,h=sh*scaleY,dy=step*3*scaleY;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.drawImage(im,sx,sy,sw,sh,x,y+dy,w,h);c.drawImage(im,sx,sy,sw,sh,x,y+dy-h,w,h);c.restore();}}};
 const groundOrder=v=>{const t=C.byId[v.templateId];return t.bridgePassages?3:t.paintGroup==='base'?0:t.shallow?1:t.autotile?1:2;};
-for(const v of objects.filter(v=>C.byId[v.templateId].layer==='ground').sort((a,b)=>groundOrder(a)-groundOrder(b)))object(v);
+const steppingStones=[];
+function drawStone(image,stone){
+ const {x,y,flip}=stone;
+ c.save();
+ c.translate(x+(flip?tile:0),y);
+ if(flip)c.scale(-1,1);
+ c.drawImage(image,0,0,tile,tile);
+ c.restore();
+}
+for(const v of objects.filter(v=>C.byId[v.templateId].layer==='ground').sort((a,b)=>groundOrder(a)-groundOrder(b))){
+ const image=images.stepping_stone;
+ if(v.templateId==='stepping_stone'&&image&&waterCells.get(v.x+','+v.y)?.depth==='shallow'){
+   const r=M.visualRect(m,v),seed=((v.x*73856093)^(v.y*19349663))>>>0;
+   const stone={x:r.x+(seed%7-3)*tile/32,y:r.y+((seed>>>8)%5-2)*tile/32,flip:!!(seed&4)};
+   drawStone(image,stone);
+   steppingStones.push(stone);
+ }else object(v);
+}
 layerTiles(m.waterBottom,'bottom');
 // The surface image carries interpolated depth and opacity for both the lake and submerged sprites.
 for(const v of m.waterSurface||[]){
  const im=surfaceTile(v);
  if(im)c.drawImage(im,0,0,32,32,v.x*tile,v.y*tile,tile,tile);
 }
+for(const stone of steppingStones)drawStone(stoneCrown(images.stepping_stone),stone);
 if(sun&&o.lighting!==false&&waterCells.size){const r=M.visualRect(m,sun),cx=r.x+r.width/2,cy=r.y+r.height*.38,s=tile/32,frame=o.forExport?0:waterFrame;c.save();c.beginPath();for(const v of m.waterSurface||[])if((v.opacity??.65)>0)c.rect(v.x*tile,v.y*tile,tile,tile);c.clip();
 // Sparse sunset glints supplement, rather than replace, object reflections.
 for(let i=0;i<90;i++){const h=n=>{const z=Math.sin(n*127.1+41.7)*43758.5453;return z-Math.floor(z);},p=h(i*3+1),q=h(i*3+2),y=cy+10*s+p*(m.height*tile*.7-cy),distance=(y-cy)/(m.height*tile-cy),spread=(10+48*distance)*s,x=cx+(q-.5)*2*spread+(frame%2?1:-1)*s,alpha=(.075*(1-distance)+.01)*(.4+.6*h(i*3+3));c.fillStyle='rgba(255,204,124,'+alpha+')';c.fillRect(Math.round(x),Math.round(y),Math.max(1,(2+4*h(i*5+3))*s),Math.max(1,s));}c.restore();}

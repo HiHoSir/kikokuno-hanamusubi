@@ -306,13 +306,27 @@ export function createBasinClip(){
 export function drawBasinMotion(ctx,f,time,clip,impact){
  ctx.save();ctx.clip(clip);
  const tick=Math.floor(time/42)*42;
- // Broken elliptical crests spread away from the impact. Clip to the
- // true basin, including shallows, so no wave touches solid ground.
- for(let i=0;i<6;i++){
-  const phase=(tick/2800+i/6)%1;
-  const rx=96+phase*365,ry=11+phase*117;
-  ctx.globalAlpha=(1-phase)*.40*Math.sin(Math.PI*phase)**.45;
-  waveArc(ctx,f.x+f.width/2,f.bottom+5,rx,ry,.10,Math.PI-.10,i,'#b2dcd8');
+ // Launch short crests along the actual contact line. Each keeps its
+ // gaps as it travels, spreads out and loses its white leading edge.
+ for(let i=0;i<24;i++){
+  const u=(i+hash(i,1,107))/24;
+  const duration=2000+hash(i,2,107)*1400;
+  const age=(tick/duration+hash(i,3,107))%1;
+  const travel=age*(1.6-.6*age);
+  const launch=u*f.width;
+  const x=f.x+launch+(u-.5)*155*travel;
+  const y=f.bottom+landingOffset(launch,f.width)+8+(84+hash(i,4,107)*104)*travel;
+  const radius=12+(18+hash(i,5,107)*35)*travel;
+  const bend=(u-.5)*10;
+  ctx.globalAlpha=.64*ease(clamp(age/.12))*(1-age)**1.3;
+  ctx.fillStyle=age<.4?'#c4e4e1':'#a0d0d0';
+  for(let dx=-radius;dx<=radius;dx+=4){
+   const part=dx/radius;
+   if(noise(part*3,i,108)<.31+age*.17)continue;
+   const depth=(1-part*part)*(3+7*travel)-bend*part;
+   const chop=(noise(part*4,i,109)-.5)*5;
+   ctx.fillRect(pixel(x+dx),pixel(y+depth+chop),4,2);
+  }
  }
  // Small local ripples across the pool, with gentler motion near the shore.
  for(let i=0;i<30;i++){

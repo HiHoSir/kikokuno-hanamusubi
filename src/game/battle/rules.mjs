@@ -18,7 +18,7 @@ export const BATTLE_REQUEST_KEY='kikokuno-hanamusubi-battle-request';
 export const FIELD_RETURN_KEY='kikokuno-hanamusubi-battle-field-return';
 export const STATUS_V2=Object.freeze({
   base:Object.freeze({hp:26,mp:12,attack:9,defense:6,speed:9}),
-  growth:Object.freeze({hp:8,mp:1.3,attack:2.6,defense:1.6,speed:2}),
+  growth:Object.freeze({hp:8,mp:3,attack:2.6,defense:1.6,speed:2}),
   equipment:Object.freeze([
     Object.freeze({id:'T0',attack:0,defense:0}),
     Object.freeze({id:'T1',attack:20,defense:14}),

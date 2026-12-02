@@ -27,7 +27,7 @@
     },
     "perLevel": {
       "hp": 8,
-      "mp": 1.3,
+      "mp": 3,
       "attack": 2.6,
       "defense": 1.6,
       "speed": 2

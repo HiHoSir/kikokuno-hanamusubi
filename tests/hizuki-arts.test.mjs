@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ARTS,learnedArts} from '../src/game/battle/arts.mjs';
-import {createBattle,useExplorationResource} from '../src/game/battle/rules.mjs';
+import {createBattle,normalizePlayer,useExplorationResource} from '../src/game/battle/rules.mjs';
 
 test('each art unlocks at its listed rank and is usable by the target boss rank',()=>{
  for(const art of ARTS){
@@ -26,4 +26,13 @@ test('花かがり unlocks on old saves by rank and heals 60% during exploration
  assert.ok(accepted);
  assert.equal(player.hp,1+Math.ceil(player.maxhp*.6));
  assert.equal(player.mp,9);
+});
+
+test('larger MP pool preserves current MP when loading an existing save',()=>{
+ for(const [lv,previousMax,maxmp] of [[1,12,12],[13,28,48],[30,50,99]]){
+  const hero=normalizePlayer({balanceVersion:2,lv,maxmp:previousMax,mp:previousMax-3});
+  assert.equal(hero.maxmp,maxmp);
+  assert.equal(hero.mp,previousMax-3);
+  assert.deepEqual(normalizePlayer(hero),hero);
+ }
 });

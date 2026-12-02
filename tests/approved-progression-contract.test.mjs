@@ -21,7 +21,7 @@ test('approved B-formula v2 T0-T6 values cannot silently be retuned',()=>{
  assert.deepEqual(jsonTiers,ACCEPTED_TIERS);
  assert.deepEqual(runtimeTiers,ACCEPTED_TIERS);
  assert.deepEqual(status.level.base,{hp:26,mp:12,attack:9,defense:6,speed:9});
- assert.deepEqual(status.level.perLevel,{hp:8,mp:1.3,attack:2.6,defense:1.6,speed:2});
+ assert.deepEqual(status.level.perLevel,{hp:8,mp:3,attack:2.6,defense:1.6,speed:2});
  assert.equal(status.formula,'floor(攻/2 - 守/4)');
  assert.equal(status.level.maximum,99);
  assert.equal(status.targetLastBossLevel,30);

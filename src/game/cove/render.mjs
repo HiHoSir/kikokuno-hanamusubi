@@ -1,3 +1,4 @@
+import {paintSceneryShadows} from '../terrain/sprite-shadow.mjs';
 import {paddedCameraStart} from '../ui/padded-camera.mjs';
 import {COVE_MAP,COVE_SHORE,tileAt} from '../../../data/maps/sea-cove/scene.mjs?v=cove-south-gate-1';
 import {drawCharacter} from '../village/residents.mjs';
@@ -231,6 +232,7 @@ export function createCoveRenderer(ctx,art,fence,map=COVE_MAP){
    y:object.footPosition?object.y:(object.y+1)*TILE,
    image:art[object.sprite??object.kind]
  })).filter(o=>o.image);
+ paintSceneryShadows(ground,sprites);
  const render=function draw(player,fisher,time,viewport,shells=[]){
    const {step,bufferWidth,bufferHeight}=viewport;
    const viewW=bufferWidth/step,viewH=bufferHeight/step;

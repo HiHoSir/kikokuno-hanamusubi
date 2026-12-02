@@ -1,3 +1,4 @@
+import {paintSceneryShadows,shadowMask} from '../terrain/sprite-shadow.mjs';
 import {prepareCoveArt,prepareCoveSurf,prepareShallows,coveCameraStart} from '../cove/render.mjs?v=padded-1-shoals-shared';
 import {drawCharacter} from '../village/residents.mjs';
 import {tideFrame} from '../terrain/surf.mjs';
@@ -34,16 +35,12 @@ function staticRoads(map,art){
 function harborShallows(shoreY,dock,pierArt,sandAtlas){
  const canvas=prepareShallows(shoreY,sandAtlas);
  const ctx=canvas.getContext('2d');
- const shadow=surface(pierArt.naturalWidth,pierArt.naturalHeight);
- shadow.ctx.drawImage(pierArt,0,0);
- shadow.ctx.globalCompositeOperation='source-in';
- shadow.ctx.fillStyle='#122f3b';
- shadow.ctx.fillRect(0,0,shadow.canvas.width,shadow.canvas.height);
+ const shadow=shadowMask(pierArt);
  const left=Math.round(dock.x-dock.width/2),top=Math.round(dock.footY-dock.height);
  ctx.globalAlpha=.18;
- ctx.drawImage(shadow.canvas,left+10,top+6);
+ ctx.drawImage(shadow,left+10,top+6);
  ctx.globalAlpha=.26;
- ctx.drawImage(shadow.canvas,left+6,top+4);
+ ctx.drawImage(shadow,left+6,top+4);
  return canvas;
 }
 export function createShiomachiRenderer(ctx,art,map,fence){
@@ -52,6 +49,7 @@ export function createShiomachiRenderer(ctx,art,map,fence){
  const shallows=harborShallows(surf.shoreY,map.pier.image,art.pierNative,art.coastSand0);
  const roads=staticRoads(map,art);
  const sprites=map.objects.map(o=>({...o,image:art[o.sprite]}));
+ paintSceneryShadows(roads.getContext('2d'),sprites);
  const fenceSprites=fence.map(segment=>({...segment,type:'fence',y:segment.depth}));
  // Canonical village sign PNGs, retained at their original 96x120 size.
  // Place them over their corresponding façades and depth-sort with buildings.

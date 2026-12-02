@@ -209,6 +209,18 @@ try{
    return f?.KIKOKU_SAVE_SNAPSHOT?.()?.position.y===1008&&f.document.querySelector('#load')?.hidden;
  });
  await page.locator('#game-scene').screenshot({path:'artifacts/waterfall-mirror-bank.png'});
+ // At the mirror bank, compare two actual frames of water and fixed land.
+ const waterMotion=await page.evaluate(async()=>{
+   const f=document.querySelector('#game-scene').contentWindow;
+   const c=f.document.querySelector('#scene'),ctx=c.getContext('2d'),m=ctx.getTransform();
+   function sample(x,y,w,h){return Array.from(ctx.getImageData(Math.round(x*m.a+m.e),Math.round(y*m.d+m.f),Math.round(w*m.a),Math.round(h*m.d)).data);}
+   const water=()=>sample(760,730,400,180),ground=()=>sample(840,1190,140,90);
+   const before=water(),land=ground();
+   await new Promise(ok=>setTimeout(ok,420));
+   return {water:water().some((v,i)=>v!==before[i]),ground:ground().every((v,i)=>v===land[i])};
+ });
+ assert.ok(waterMotion.water,'basin waves must animate');
+ assert.ok(waterMotion.ground,'static meadow must not flicker with water');
  assert.deepEqual(errors,[],'waterfall terrain and native sprite assets must load');
  // Live collision checks include the cove's new waterfront entrance.
  const recordedWalkDistances={shrine:42,cove:39};

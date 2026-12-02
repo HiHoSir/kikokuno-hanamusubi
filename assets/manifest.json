@@ -2837,6 +2837,22 @@
       },
       "description": "One-piece open-sided pier sprite on the animated sea, with walkable deck and separate fixture colliders, not repeated bridge tiles",
       "approvalNote": "Registered for technical preview; actual iPhone visual approval remains pending."
+    },
+    {
+      "id": "waterfall-cliff-face-724x543",
+      "type": "map",
+      "path": "assets/waterfall/cliff-face-724x543.png",
+      "status": "approved",
+      "usage": "waterfall-cliff-mask-material",
+      "dimensions": {
+        "width": 724,
+        "height": 543
+      },
+      "origin": {
+        "kind": "original-generated-pixel-art",
+        "source": "苔むす断崖の岩壁背景.png; uniform 50% native-size preparation, 64-color palette"
+      },
+      "approvalNote": "Technical registration for user-requested in-game texture trial; final visual approval pending."
     }
   ],
   "designReferences": [

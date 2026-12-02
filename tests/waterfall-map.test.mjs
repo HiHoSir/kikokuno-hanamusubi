@@ -72,3 +72,9 @@ test('the single wide native waterfall joins its source, cliff and basin, and mi
  assert.equal(walk.canStand(...mirrorWaterPoint),false);
  assert.equal(TERRAIN_STEP,8);
 });
+
+test('open natural meadow is walkable away from old paths; water, cliff and forest remain blocked',()=>{
+ const map=createWaterfall(),walk=makeWalk(WIDTH,HEIGHT,map.blocked,8);
+ for(const p of [[300,800],[1620,800],[650,1190],[1240,1190],[800,1350],[1120,1350]])assert.ok(walk.canStand(...p),p.join(','));
+ for(const p of [[64,800],[1856,800],[400,1500],[1520,1500],[960,650],[960,160]])assert.equal(walk.canStand(...p),false,p.join(','));
+});

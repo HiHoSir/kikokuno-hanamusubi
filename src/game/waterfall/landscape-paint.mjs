@@ -1,7 +1,7 @@
 // Original continuous pixel landscape painter. Coordinates are WORLD pixels.
 // Static artwork is rasterized once; 2x2 world pixels are deliberate pixel
 // clusters, not a scaled asset. No image generation, grids or repeated chips.
-import {terrainAt,cascades,cliffToe,basinBank,isWater,TERRAIN_STEP} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-2';
+import {terrainAt,cascades,cliffToe,basinBank,isWater,TERRAIN_STEP} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-3';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t*t*(3-2*t);
@@ -15,7 +15,6 @@ function noise(x,y,s=0,periodY=0){
  return lerp(lerp(hash(i,yy(j),s),hash(i+1,yy(j),s),u),lerp(hash(i,yy(j+1),s),hash(i+1,yy(j+1),s),u),v);
 }
 const colors=a=>a.map(h=>[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]);
-const rock=colors(['232b32','303941','42494a','50594f','62695c','747b6a','8e917b','a5a68c','c0bda1']);
 const moss=colors(['344132','414e38','52603d','667446','7b8952','919a5d']);
 const grass=colors(['293f30','344b31','415b37','4e693d','607b45','75894f','8e9a5c']);
 const shore=colors(['595b50','706f5c','87816a','9c9077','b3a386','c8b99b','d5c7a9']);
@@ -35,30 +34,25 @@ function fillPixels(canvas,fn){
  }
  ctx.putImageData(im,0,0);return canvas;
 }
-// Broad irregular rock masses with fracture lines, lit sloping faces,
-// shadowed sides and fine clusters. Warped Voronoi field spans the WHOLE cliff.
-function rockColor(x,y,toe){
- const wx=x+44*(noise(x/105,y/143,3)-.5)+20*(noise(x/37,y/71,4)-.5);
- const wy=y+50*(noise(x/101,y/119,5)-.5);
- const gx=wx/91,gy=wy/142,i=Math.floor(gx),j=Math.floor(gy);
- let d1=Infinity,d2=Infinity,bx=0,by=0,shade=0;
- for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++){
-  const px=a+.15+.7*hash(a,b,6),py=b+.15+.7*hash(a,b,7);
-  const dx=gx-px,dy=gy-py,d=dx*dx+dy*dy;
-  if(d<d1){d2=d1;d1=d;bx=dx;by=dy;shade=hash(a,b,8);}
-  else if(d<d2)d2=d;
- }
- const seam=Math.sqrt(d2)-Math.sqrt(d1),detail=noise(x/10,y/15,9),grain=noise(x/3,y/4,10);
- const ridge=noise(x/31,y/58,11),strata=noise((x+y*.28)/73,y/29,12);
- const wet=clamp((y-toe+122)/122);
- let v=.43+shade*.23-bx*.29-by*.23+(ridge-.5)*.25+(strata-.5)*.16+(detail-.5)*.16+(grain-.5)*.075-wet*.20;
- if(seam<.048)v-=.30;
- else if(seam<.10&&bx<.18)v+=.16;
- const fracture=noise((x+y*.19)/16,y/90,13);
- if(fracture>.79&&seam>.07)v-=.18;
- const mossField=noise(x/42,y/66,14)*.65+noise(x/12,y/19,15)*.35;
- if(mossField>.66&&v>.32&&seam>.09)return pick(moss,.26+v*.57+(grain-.5)*.16);
- return pick(rock,v);
+// Actual authored rock texture; sample at its native world-pixel scale.
+ // Reflection is only used beyond the image's extent (no square tile grid).
+ // Left and right cliffs use different offsets, with no runtime resizing.
+function reflected(n,size){
+ const k=((Math.floor(n)%(size*2))+size*2)%(size*2);
+ return k<size?k:size*2-1-k;
+}
+function cliffMaterial(image){
+ const c=surface(image.width,image.height),ctx=c.getContext('2d');
+ ctx.drawImage(image,0,0);
+ const {data,width,height}=ctx.getImageData(0,0,c.width,c.height);
+ return (x,y,toe)=>{
+  const sx=reflected(x<960?x+34:x-1216+179,width);
+  const sy=reflected(y+61+(x<960?0:47),height);
+  const i=(sy*width+sx)*4;
+  // Thin contact shadow at the actual toe, rather than a fake stone strip.
+  const wet=1-.18*clamp((y-toe+36)/36);
+  return [Math.round(data[i]*wet),Math.round(data[i+1]*wet),Math.round(data[i+2]*wet)];
+ };
 }
 // Navigation routes do not prescribe painted roads. Meadow and path share
 // the same material; damp gravel appears only near the existing waterline.
@@ -77,7 +71,15 @@ export function groundColor(x,y,t){
   if(peb>.69&&peb<.73&&b>.58)return pick(shore,.24);
   return pick(shore,v);
  }
- const v=(t==='wood'?.22:.42)+(detail-.38)*.65;
+ if(t==='wood'){
+  // Dense dark undergrowth, with overlapping clumps and leaf highlights.
+  // This region is blocked, unlike any flat meadow.
+  const tuft=noise(x/9,y/8,72),leaf=noise(x/3,y/3,73);
+  const mass=noise(x/22,y/17,74);
+  if(tuft>.57&&leaf>.43)return pick(moss,.30+mass*.40+leaf*.19);
+  return pick(grass,.025+mass*.20+tuft*.13);
+ }
+ const v=.42+(detail-.38)*.65;
  if(b>.73&&c>.54)return pick(moss,.46+detail*.32);
  return pick(grass,v);
 }
@@ -93,14 +95,14 @@ function basinColor(x,y,t){
  return pick(water,v);
 }
 export function createLandscape(width,height,originY,map,art){
- const q=TERRAIN_STEP,canvas=surface(width,height);
+ const q=TERRAIN_STEP,canvas=surface(width,height),sampleCliff=cliffMaterial(art.cliffTexture);
  // Sample the same 8px occupancy cells as collision, and shade inside
  // each region with continuous world coordinates rather than square tiles.
  const toe=new Float32Array(width);for(let x=0;x<width;x++)toe[x]=cliffToe(x);
  return fillPixels(canvas,(x,py)=>{
   const y=py+originY;
   const t=y<0?'cliff':map.tiles[Math.floor(y/q)]?.[Math.floor(x/q)]??terrainAt(x,y);
-  if(t==='cliff'||t==='plateau')return rockColor(x,y,toe[x]);
+  if(t==='cliff'||t==='plateau')return sampleCliff(x,y,toe[x]);
   if(isWater(t)||t==='upper-water')return basinColor(x,y,t);
   return groundColor(x,y,t);
  });

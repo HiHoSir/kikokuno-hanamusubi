@@ -1,5 +1,5 @@
-import {createWaterfall,waterfallEntry,childPoint,mirrorLines,isMirrorNear,canEncounterAt} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-2';
-import {paintWaterfallGround,drawWaterfallSurface} from './ground.mjs?v=canvas-landscape-2';
+import {createWaterfall,waterfallEntry,childPoint,mirrorLines,isMirrorNear,canEncounterAt} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-3';
+import {paintWaterfallGround,drawWaterfallSurface} from './ground.mjs?v=canvas-landscape-3';
 import {WIDTH,HEIGHT} from '../../../data/maps/village-previews/scenes.mjs';
 import {createVillageLandscape} from '../village-preview/render.mjs?v=waterfall-1';
 import {makeWalk,hizukiWalkDistance} from '../village/movement.mjs';
@@ -10,7 +10,7 @@ import {readStoryStage,advanceStoryStage} from '../story/chapter-one.mjs?v=water
 import {BATTLE_REQUEST_KEY,chooseEncounter} from '../battle/rules.mjs?v=forest-gear-kozuene-shop';
 import {consumeRestorePosition} from '../save/save-game.mjs?v=waterfall-1';
 
-const sources={hero:'characters/hizuki/walk-4dir-80x112',child:'characters/npc/satoko-walk-4dir-80x112',tree:'village/scene/sprite-46',rock:'sea-cove/objects/shore-rock-headland-108x72'};
+const sources={hero:'characters/hizuki/walk-4dir-80x112',child:'characters/npc/satoko-walk-4dir-80x112',tree:'village/scene/sprite-46',rock:'sea-cove/objects/shore-rock-headland-108x72',cliffTexture:'waterfall/cliff-face-724x543'};
 const directions={up:[0,-1,1],down:[0,1,0],left:[-1,0,3],right:[1,0,2]};
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
 async function start(){

@@ -39,11 +39,14 @@ async function start(){
   mirrorEvent=false;
  });
  const notice=document.querySelector('#notice');
+ let inspectedHere=false;
  function interact(){
   if(paused||leaving)return;
   if(dialogue.active){dialogue.advance();return;}
   const stage=readStoryStage();
   if(isMirrorNear(hero.x,hero.y)){
+   inspectedHere=true;
+   notice.hidden=true;
    if(stage==='waterfall'){mirrorEvent=dialogue.openLines(mirrorLines);return;}
    dialogue.openMessage(stage==='fox'?'水鏡は静かな水面に戻っている。':'澄んだ水面に滝の光が揺れている。');return;
   }
@@ -75,8 +78,9 @@ async function start(){
     leaving=true;window.KIKOKU_ROUTE.go(new URL('../battle/',import.meta.url));return;
    }
   }
-  notice.hidden=dialogue.active||!isMirrorNear(hero.x,hero.y);
-  if(!notice.hidden)notice.textContent='A　水鏡を調べる';
+  const nearMirror=isMirrorNear(hero.x,hero.y);
+  if(!nearMirror)inspectedHere=false;
+  notice.hidden=paused||dialogue.active||!nearMirror||inspectedHere;
   renderer.draw(ctx,viewport,hero,[child],now);
   requestAnimationFrame(frame);
  }

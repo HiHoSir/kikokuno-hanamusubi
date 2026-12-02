@@ -1,8 +1,8 @@
 // Original continuous pixel landscape painter. Coordinates are WORLD pixels.
 // Static artwork is rasterized once; 2x2 world pixels are deliberate pixel
 // clusters, not a scaled asset. No image generation, grids or repeated chips.
-import {quiltTexture} from './texture-quilt.mjs?v=canvas-landscape-6';
-import {terrainAt,cascades,cliffToe,basinBank,basinSections,isWater,TERRAIN_STEP} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-6';
+import {quiltTexture} from './texture-quilt.mjs?v=canvas-landscape-7';
+import {terrainAt,cascades,cliffToe,basinBank,basinSections,isWater,TERRAIN_STEP} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-7';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t*t*(3-2*t);
@@ -163,16 +163,6 @@ export function drawFallingWater(ctx,f,img,time,viewTop,viewBottom){
  }
 }
 const pixel=n=>Math.round(n/2)*2;
-// Pixelated ellipse silhouette, no anti-aliased blur or rectangular blocks.
-function foamLobe(ctx,x,y,rx,ry,seed,color){
- ctx.fillStyle=color;
- for(let dy=-ry;dy<=ry;dy+=2){
-  const span=rx*Math.sqrt(Math.max(0,1-(dy/ry)**2));
-  const offset=(hash(seed,dy,67)-.5)*5;
-  const half=Math.max(1,pixel(span+offset));
-  ctx.fillRect(pixel(x-half),pixel(y+dy),half*2,2);
- }
-}
 // Discontinuous curved wave crests; the gaps move with the wave, not as
 // random flashing pixels. Each visible segment is rasterized at 2px.
 function waveArc(ctx,x,y,rx,ry,start,end,seed,color){
@@ -185,15 +175,72 @@ function waveArc(ctx,x,y,rx,ry,start,end,seed,color){
   ctx.fillRect(xx,yy,4,2);
  }
 }
-export function impactFoam(f,time){
- // Fixed particle identities give continuous motion through each lifetime.
- return Array.from({length:38},(_,i)=>{
-  const phase=(time/(540+hash(i,0,60)*440)+hash(i,1,60))%1;
-  const u=hash(i,2,60),power=.52+.48*Math.sin(Math.PI*u);
-  const x=f.x+u*f.width+(u-.5)*phase*66;
-  const y=f.bottom+phase*(35+45*power)-4;
-  return {x,y,rx:9+hash(i,3,60)*15+phase*12,ry:3+power*4*(1-phase),alpha:Math.sin(Math.PI*phase)*.88};
- });
+// A continuous turbulent sheet at the foot of the waterfall. All motion
+// belongs to a field of water, never to separate filled circles or sprites.
+// x is relative to the left side of the falling water, y to its foot.
+const foamPalette=[[75,145,165],[112,183,195],[165,214,216],[210,234,231],[240,248,244]];
+const clear=[0,0,0,0];
+export function impactPixel(x,y,w,phase){
+ const t=((phase%1)+1)%1, u=x/w;
+ if(y< -24||y>=92||x< -32||x>=w+32)return clear;
+ const inside=x>=0&&x<w;
+ if(y<0&&!inside)return clear;
+ const power=.68+.32*Math.sin(Math.PI*clamp(u));
+ const spread=Math.max(0,y)*.30;
+ const lateral=x<w/2?x+spread:w-x+spread;
+ if(lateral<0)return clear;
+ const edge=ease(clamp((lateral+1)/12));
+ // The turbulent upper boundary is rooted at the same landing line
+ // in every frame, not lifted and translated as an object.
+ const lip=5+power*(4+10*noise(x/15,t*4,76,4));
+ const reach=10+power*(7+13*noise(x/23,t*4,77,4));
+ const sx=(x-w/2)/(1+Math.max(0,y)*.0019)+w/2;
+ const advection=y-t*96;
+ const wide=noise(sx/19,advection/12,78,8);
+ const fine=noise(sx/5,advection/6,79,16);
+ const streak=noise((sx+5*Math.sin(y/13))/33,advection/4,80,24);
+ if(y< -lip)return clear;
+ if(y<=reach&&inside){
+  // Full coverage at y=0. Thin jagged highlights are part of this sheet.
+  const fade=y<0?ease(clamp((y+lip)/5)):1;
+  const white=.54+wide*.23+fine*.18+(y<5?.08:0);
+  const color=pick(foamPalette,white);
+  return [...color,Math.round(255*fade)];
+ }
+ if(y<0)return clear;
+ // The sheet spreads and thins into open, elongated foam streaks.
+ // White quickly becomes translucent pale blue; no closed solid blobs.
+ const distance=Math.max(0,y-reach);
+ const decay=clamp(1-distance/60);
+ const margin=ease(clamp((lateral+1)/16));
+ const coverage=streak*.70+wide*.19+fine*.11;
+ const threshold=.34+(1-decay)*.45;
+ if(coverage<threshold||decay<=0)return clear;
+ const intensity=ease(clamp((coverage-threshold)/.19));
+ const alpha=Math.round(180*decay*decay*intensity*edge*margin);
+ if(alpha<12)return clear;
+ const color=pick(foamPalette,.20+decay*.43+fine*.12);
+ return [...color,alpha];
+}
+// Pre-render native 2px clusters into a compact animation cache once.
+export function createImpactFrames(f){
+ const width=f.width+64,height=116,frames=[];
+ for(let k=0;k<16;k++){
+  const c=surface(width,height),ctx=c.getContext('2d'),im=ctx.createImageData(width,height),d=im.data;
+  for(let y=0;y<height;y+=2)for(let x=0;x<width;x+=2){
+   const rgba=impactPixel(x+1-32,y+1-24,f.width,k/16);
+   for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++)d.set(rgba,((y+dy)*width+x+dx)*4);
+  }
+  ctx.putImageData(im,0,0);frames.push(c);
+ }
+ return frames;
+}
+function drawImpact(ctx,f,time,clip,frames){
+ const image=frames[Math.floor(time/72)%frames.length],x=f.x-32,y=f.bottom-24;
+ // Water surface and falling-water regions have independent exact masks.
+ ctx.save();ctx.clip(clip);ctx.drawImage(image,0,24,image.width,image.height-24,x,f.bottom,image.width,image.height-24);ctx.restore();
+ ctx.save();ctx.beginPath();ctx.rect(f.x,y,f.width,24);ctx.clip();
+ ctx.drawImage(image,0,0,image.width,24,x,y,image.width,24);ctx.restore();
 }
 export function createBasinClip(){
  const clip=new Path2D();
@@ -210,7 +257,7 @@ export function createBasinClip(){
  }
  return clip;
 }
-export function drawBasinMotion(ctx,f,time,clip){
+export function drawBasinMotion(ctx,f,time,clip,impact){
  ctx.save();ctx.clip(clip);
  const tick=Math.floor(time/42)*42;
  // Broken elliptical crests spread away from the impact. Clip to the
@@ -231,36 +278,8 @@ export function drawBasinMotion(ctx,f,time,clip){
   ctx.globalAlpha=strength*Math.sin(phase*Math.PI);
   waveArc(ctx,x,y,rx,2+phase*4,.15,Math.PI-.15,i+17,'#c0e1dc');
  }
- // Stable irregular overlapping foam at the foot, with bright crowns
- // and shadowed blue-green undersides. No full-width straight foam strip.
- ctx.globalAlpha=1;
- for(let i=0;i<29;i++){
-  const u=(i+.5)/29,power=.56+.44*Math.sin(Math.PI*u);
-  const x=f.x+u*f.width;
-  const phase=tick/145+hash(i,0,64)*6.283;
-  const y=f.bottom+5+hash(i,1,64)*13+Math.sin(phase)*3;
-  const rx=10+hash(i,2,64)*12,ry=5+power*7;
-  foamLobe(ctx,x,y+5,rx+5,ry+3,i,'#62a8bc');
-  foamLobe(ctx,x,y,rx,ry,i+60,'#a0d2d7');
-  foamLobe(ctx,x-2,y-2,rx*.67,Math.max(3,ry*.58),i+120,'#e8f4ec');
- }
- for(const [i,p] of impactFoam(f,tick).entries()){
-  ctx.globalAlpha=p.alpha;
-  foamLobe(ctx,p.x,p.y,p.rx,p.ry,i+200,'#96cbd0');
-  foamLobe(ctx,p.x-1,p.y-1,p.rx*.70,Math.max(2,p.ry*.65),i+250,'#e7f3eb');
- }
  ctx.restore();
- // Small upward spray droplets; constrained to the fall footprint above
- // the landing line. The pool clipping is not applied to this layer.
- ctx.save();ctx.beginPath();ctx.rect(f.x,f.bottom-52,f.width,52);ctx.clip();
- for(let i=0;i<52;i++){
-  const phase=(tick/(460+hash(i,1,68)*440)+hash(i,2,68))%1;
-  const u=hash(i,3,68),power=.5+.5*Math.sin(Math.PI*u);
-  const x=f.x+u*f.width+(u-.5)*phase*32;
-  const y=f.bottom-4-Math.sin(phase*Math.PI)*(10+35*hash(i,4,68))*power;
-  ctx.globalAlpha=Math.sin(phase*Math.PI)*.64;
-  ctx.fillStyle=i%3===0?'#f1f7ed':'#b8dfe1';
-  ctx.fillRect(pixel(x),pixel(y),i%5===0?4:2,i%4===0?6:2);
- }
- ctx.restore();
+ // Foam is drawn last, continuous with the waterfall and pool.
+ drawImpact(ctx,f,time,clip,impact);
+
 }

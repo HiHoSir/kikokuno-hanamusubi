@@ -146,21 +146,16 @@ test('production sanctuary paints its entrance within landscape and portrait vie
       querySelector:id=>({'#scene':scene,'#load':load}[id]??{...element}),
       querySelectorAll:()=>[],
       createElement:()=>({getContext:()=>({
-        save(){},restore(){},beginPath(){},rect(){},clip(){},drawImage(){},
+        save(){},restore(){},beginPath(){},rect(){},clip(){},drawImage(){},fillRect(){},setTransform(){},
       })}),
       addEventListener(){},
     };
-    globalThis.SMModel={parse:JSON.parse,collision:()=>new Set()};
-    // The production scene now adopts the same original atlas that the
-    // browser loads through catalog.js. A headless geometry test must
-    // supply the six corresponding catalog templates.
-    globalThis.SMCatalog={byId:Object.fromEntries([
-      'sanctuary_fall_v2','tenyo_water_gate','torii_gate_v2',
-      'rock_island_lantern_base','rock_island_lantern_base_mirror',
-      'tenyo_stone_lantern'
-    ].map(id=>[id,{sourceRect:[]}]))};
+    for(const name of ['catalog','autotile','model'])
+      await import('./src/game/tenyo/rendering/'+name+'.js');
     globalThis.SMRender={actorBounds(){},draw(_context,_map,options){
       actor=options.actor;chosenDepth=options.tenyoSceneDepth;
+      assert.equal(options.sceneryShadows.lake.length,2);
+      assert.equal(options.sceneryShadows.lanterns.size,6);
     }};
     globalThis.Image=class{naturalWidth=240;async decode(){}};
     globalThis.Audio=class{};

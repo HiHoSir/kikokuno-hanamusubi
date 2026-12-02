@@ -7,12 +7,12 @@ export function drawRaisedShadow(ctx,mask,left,top,height){
 }
 
 // Keep interior gaps in openwork sprites such as drying nets.
-export function shadowMask(image){
+export function shadowMask(image,source=[0,0,image.naturalWidth,image.naturalHeight]){
   const mask=document.createElement('canvas');
-  mask.width=image.naturalWidth;
-  mask.height=image.naturalHeight;
+  mask.width=source[2];
+  mask.height=source[3];
   const ctx=mask.getContext('2d');
-  ctx.drawImage(image,0,0);
+  ctx.drawImage(image,...source,0,0,mask.width,mask.height);
   ctx.globalCompositeOperation='source-in';
   ctx.fillStyle='#122f3b';
   ctx.fillRect(0,0,mask.width,mask.height);

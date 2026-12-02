@@ -1,7 +1,7 @@
 // Original continuous pixel landscape painter. Coordinates are WORLD pixels.
 // Static artwork is rasterized once; 2x2 world pixels are deliberate pixel
 // clusters, not a scaled asset. No image generation, grids or repeated chips.
-import {terrainAt,cascades,cliffToe,basinBank,isWater,TERRAIN_STEP} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-1';
+import {terrainAt,cascades,cliffToe,basinBank,isWater,TERRAIN_STEP} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-2';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t*t*(3-2*t);
@@ -18,7 +18,6 @@ const colors=a=>a.map(h=>[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),pa
 const rock=colors(['232b32','303941','42494a','50594f','62695c','747b6a','8e917b','a5a68c','c0bda1']);
 const moss=colors(['344132','414e38','52603d','667446','7b8952','919a5d']);
 const grass=colors(['293f30','344b31','415b37','4e693d','607b45','75894f','8e9a5c']);
-const soil=colors(['675d49','807052','99835c','ad956a','bea67b','cfb98e']);
 const shore=colors(['595b50','706f5c','87816a','9c9077','b3a386','c8b99b','d5c7a9']);
 const water=colors(['173d52','204d64','2a6074','377d86','48938f','68aa9c','8fc2ae','bed6b6']);
 const flow=colors(['26647f','317f9b','4497ad','65adbf','8dc8d2','b2dfe1','d4eee9','f2f7ec']);
@@ -61,22 +60,26 @@ function rockColor(x,y,toe){
  if(mossField>.66&&v>.32&&seam>.09)return pick(moss,.26+v*.57+(grain-.5)*.16);
  return pick(rock,v);
 }
-function groundColor(x,y,t){
+// Navigation routes do not prescribe painted roads. Meadow and path share
+// the same material; damp gravel appears only near the existing waterline.
+export function groundColor(x,y,t){
  const a=noise(x/70,y/62,20),b=noise(x/14,y/11,21),c=noise(x/4,y/3,22);
  const detail=.54*a+.31*b+.15*c;
- if(t==='wood'||t==='grass'){
-  const v=(t==='wood'?.22:.42)+(detail-.38)*.65;
-  if(b>.73&&c>.54)return pick(moss,.46+detail*.32);
-  return pick(grass,v);
+ const bank=basinBank(y);
+ const edge=bank?Math.min(Math.abs(x-bank[0]),Math.abs(x-bank[1])):Infinity;
+ const near=Math.min(edge,Math.hypot(x-960,y-968));
+ const damp=clamp(1-near/(38+24*a));
+ const patch=noise(x/53,y/43,26)*.7+noise(x/17,y/19,27)*.3;
+ if(t==='shore'&&damp>.06&&patch+damp*.64>.65){
+  const v=.48+(a-.5)*.33+(b-.5)*.32+(c-.5)*.20-damp*.16;
+  const peb=noise(x/9,y/5,23);
+  if(peb>.76&&b>.51)return pick(shore,.40+(c-.5)*.4);
+  if(peb>.69&&peb<.73&&b>.58)return pick(shore,.24);
+  return pick(shore,v);
  }
- const damp=t==='shore',bank=basinBank(y);
- const edge=bank?Math.min(Math.abs(x-bank[0]),Math.abs(x-bank[1]),Math.abs(968-y)):80;
- const v=.42+(a-.5)*.33+(b-.5)*.32+(c-.5)*.20-(damp?clamp((42-edge)/42)*.19:0);
- // Small embedded irregular pebbles: clustered facets, not outlines or dots.
- const peb=noise(x/9,y/5,23);
- if(peb>.76&&b>.51)return pick(shore,.40+(c-.5)*.4);
- if(peb>.69&&peb<.73&&b>.58)return pick(shore,.24);
- return pick(damp?shore:soil,v);
+ const v=(t==='wood'?.22:.42)+(detail-.38)*.65;
+ if(b>.73&&c>.54)return pick(moss,.46+detail*.32);
+ return pick(grass,v);
 }
 function basinColor(x,y,t){
  const bank=basinBank(y);

@@ -2853,6 +2853,38 @@
         "source": "苔むす断崖の岩壁背景.png; uniform 50% native-size preparation, 64-color palette"
       },
       "approvalNote": "Technical registration for user-requested in-game texture trial; final visual approval pending."
+    },
+    {
+      "id": "waterfall-meadow-400x270",
+      "type": "map",
+      "path": "assets/waterfall/meadow-400x270.png",
+      "status": "approved",
+      "usage": "waterfall-natural-ground-mask-material",
+      "dimensions": {
+        "width": 400,
+        "height": 270
+      },
+      "origin": {
+        "kind": "original-generated-pixel-art",
+        "source": "a_seamless_16_bit_snes_style_pixel_art_ground_tile.png; flat central crop 380,220–1180,760, uniform 50% preparation, 64-color palette"
+      },
+      "approvalNote": "Technical registration for user-requested in-game texture trial; final visual approval pending."
+    },
+    {
+      "id": "waterfall-damp-bank-627x627",
+      "type": "map",
+      "path": "assets/waterfall/damp-bank-627x627.png",
+      "status": "approved",
+      "usage": "waterfall-natural-ground-mask-material",
+      "dimensions": {
+        "width": 627,
+        "height": 627
+      },
+      "origin": {
+        "kind": "original-generated-pixel-art",
+        "source": "竜神滝つぼの湿地岸辺_恒一.png; uniform 50% preparation, 64-color palette"
+      },
+      "approvalNote": "Technical registration for user-requested in-game texture trial; final visual approval pending."
     }
   ],
   "designReferences": [

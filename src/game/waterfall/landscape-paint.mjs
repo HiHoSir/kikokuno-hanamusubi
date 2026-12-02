@@ -1,7 +1,7 @@
 // Original continuous pixel landscape painter. Coordinates are WORLD pixels.
 // Static artwork is rasterized once; 2x2 world pixels are deliberate pixel
 // clusters, not a scaled asset. No image generation, grids or repeated chips.
-import {terrainAt,cascades,cliffToe,basinBank,isWater,TERRAIN_STEP} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-3';
+import {terrainAt,cascades,cliffToe,basinBank,basinSections,isWater,TERRAIN_STEP} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-4';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t*t*(3-2*t);
@@ -17,7 +17,6 @@ function noise(x,y,s=0,periodY=0){
 const colors=a=>a.map(h=>[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]);
 const moss=colors(['344132','414e38','52603d','667446','7b8952','919a5d']);
 const grass=colors(['293f30','344b31','415b37','4e693d','607b45','75894f','8e9a5c']);
-const shore=colors(['595b50','706f5c','87816a','9c9077','b3a386','c8b99b','d5c7a9']);
 const water=colors(['173d52','204d64','2a6074','377d86','48938f','68aa9c','8fc2ae','bed6b6']);
 const flow=colors(['26647f','317f9b','4497ad','65adbf','8dc8d2','b2dfe1','d4eee9','f2f7ec']);
 const pick=(palette,v)=>palette[Math.floor(clamp(v,0,.999999)*palette.length)];
@@ -54,34 +53,53 @@ function cliffMaterial(image){
   return [Math.round(data[i]*wet),Math.round(data[i+1]*wet),Math.round(data[i+2]*wet)];
  };
 }
-// Navigation routes do not prescribe painted roads. Meadow and path share
-// the same material; damp gravel appears only near the existing waterline.
-export function groundColor(x,y,t){
- const a=noise(x/70,y/62,20),b=noise(x/14,y/11,21),c=noise(x/4,y/3,22);
- const detail=.54*a+.31*b+.15*c;
- const bank=basinBank(y);
- const edge=bank?Math.min(Math.abs(x-bank[0]),Math.abs(x-bank[1])):Infinity;
- const near=Math.min(edge,Math.hypot(x-960,y-968));
- const damp=clamp(1-near/(38+24*a));
- const patch=noise(x/53,y/43,26)*.7+noise(x/17,y/19,27)*.3;
- if(t==='shore'&&damp>.06&&patch+damp*.64>.65){
-  const v=.48+(a-.5)*.33+(b-.5)*.32+(c-.5)*.20-damp*.16;
-  const peb=noise(x/9,y/5,23);
-  if(peb>.76&&b>.51)return pick(shore,.40+(c-.5)*.4);
-  if(peb>.69&&peb<.73&&b>.58)return pick(shore,.24);
-  return pick(shore,v);
+// The same native world-space ground material covers all open land.
+ // The image is a material, not a map: no object positions or collision
+ // are imported from it. Only the authored water boundary controls dampness.
+function groundMaterial(image,offsetX=0,offsetY=0){
+ const c=surface(image.width,image.height),ctx=c.getContext('2d');
+ ctx.drawImage(image,0,0);
+ const {data,width,height}=ctx.getImageData(0,0,c.width,c.height);
+ return (x,y)=>{
+  const i=(reflected(y+offsetY,height)*width+reflected(x+offsetX,width))*4;
+  return [data[i],data[i+1],data[i+2]];
+ };
+}
+const shorelineSegments=[];
+for(let i=1;i<basinSections.length;i++){
+ const [y0,l0,r0]=basinSections[i-1], [y1,l1,r1]=basinSections[i];
+ shorelineSegments.push([l0,y0,l1,y1],[r0,y0,r1,y1]);
+}
+const [lastY,lastL,lastR]=basinSections.at(-1);
+shorelineSegments.push([lastL,lastY,lastR,lastY]);
+function shoreDistance(x,y){
+ if(y<350||y>1060||x<410||x>1510)return Infinity;
+ let nearest=Infinity;
+ for(const [ax,ay,bx,by] of shorelineSegments){
+  const dx=bx-ax,dy=by-ay;
+  const t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy));
+  nearest=Math.min(nearest,(x-ax-t*dx)**2+(y-ay-t*dy)**2);
  }
+ return Math.sqrt(nearest);
+}
+export function dampWeight(x,y){
+ const near=shoreDistance(x,y);
+ // Fade across an irregular 26–72px band around the actual shoreline.
+ const edge=44+28*noise(x/65,y/57,26);
+ return ease(clamp((edge-near)/(edge-8)));
+}
+export function groundColor(x,y,t,materials){
  if(t==='wood'){
-  // Dense dark undergrowth, with overlapping clumps and leaf highlights.
-  // This region is blocked, unlike any flat meadow.
+  // Dense blocked forest undergrowth remains visibly distinct.
   const tuft=noise(x/9,y/8,72),leaf=noise(x/3,y/3,73);
   const mass=noise(x/22,y/17,74);
   if(tuft>.57&&leaf>.43)return pick(moss,.30+mass*.40+leaf*.19);
   return pick(grass,.025+mass*.20+tuft*.13);
  }
- const v=.42+(detail-.38)*.65;
- if(b>.73&&c>.54)return pick(moss,.46+detail*.32);
- return pick(grass,v);
+ const dry=materials.meadow(x,y),wet=dampWeight(x,y);
+ if(wet===0)return dry;
+ const bank=materials.bank(x,y);
+ return dry.map((v,i)=>Math.round(lerp(v,bank[i],wet)));
 }
 function basinColor(x,y,t){
  const bank=basinBank(y);
@@ -96,6 +114,7 @@ function basinColor(x,y,t){
 }
 export function createLandscape(width,height,originY,map,art){
  const q=TERRAIN_STEP,canvas=surface(width,height),sampleCliff=cliffMaterial(art.cliffTexture);
+ const materials={meadow:groundMaterial(art.meadowTexture,119,83),bank:groundMaterial(art.bankTexture,73,291)};
  // Sample the same 8px occupancy cells as collision, and shade inside
  // each region with continuous world coordinates rather than square tiles.
  const toe=new Float32Array(width);for(let x=0;x<width;x++)toe[x]=cliffToe(x);
@@ -104,7 +123,7 @@ export function createLandscape(width,height,originY,map,art){
   const t=y<0?'cliff':map.tiles[Math.floor(y/q)]?.[Math.floor(x/q)]??terrainAt(x,y);
   if(t==='cliff'||t==='plateau')return sampleCliff(x,y,toe[x]);
   if(isWater(t)||t==='upper-water')return basinColor(x,y,t);
-  return groundColor(x,y,t);
+  return groundColor(x,y,t,materials);
  });
 }
 // A full-width, full-height waterfall texture with periodic Y noise.

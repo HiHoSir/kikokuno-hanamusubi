@@ -1,6 +1,7 @@
+import {findArt,learnedArts} from './arts.mjs';
 import {waterfallFieldPoint} from '../../../data/maps/waterfall/scene.mjs';
 import {forestFieldPoint} from '../../../data/maps/forest/scene.mjs';
-import {FIELD_RETURN_KEY,BATTLE_REQUEST_KEY,ENEMIES,carriedConsumables,createBattle,readPlayer,savePlayer} from './rules.mjs?v=equipment-4slots-2-cove-shells-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-regional-1-promotion-pace-1-early-curve-1-table-1-regional-balance-1-pools-1-forest-palettes-1-facing-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-leaf-ambush-forest-gear-kozuene-shop';
+import {FIELD_RETURN_KEY,BATTLE_REQUEST_KEY,ENEMIES,carriedConsumables,createBattle,readPlayer,savePlayer} from './rules.mjs?v=equipment-4slots-2-cove-shells-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-regional-1-promotion-pace-1-early-curve-1-table-1-regional-balance-1-pools-1-forest-palettes-1-facing-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-leaf-ambush-forest-gear-kozuene-shop-arts30';
 import {CAVE_BOSS_ID,CAVE_FLOORS,CAVE_TOOL_NAME,caveCellCenter} from '../../../data/maps/cave/floors.mjs?v=cave-maps-1-stair-links-1-exploration-1-guardian-1-stairs-2-rise-1-topdown-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';
 import {readVisits,nearestInn,rescueLocation,innName} from '../story/inn-rescue.mjs';
 import {saveAutoGame,routeForSavedGame,RESTORE_POSITION_KEY} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-cave-quest-1-ushiohei-hammer-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1';
@@ -64,7 +65,7 @@ const audio=()=>globalThis.KIKOKU_AUDIO;
 let mode='main',selected=0,ready=false,locked=false,targetCommand=null,targetReturn='main';
 const commands={
   main:[['たたかう','attack'],['術','magic'],['道具','items'],['防御','guard'],['にげる','flee']],
-  magic:[['糸遊  技3','bloom'],['つむぎ  技5','heal'],['もどる','back']],
+  get magic(){return [...learnedArts(state.hero.lv).map(art=>[art.name+'  技'+art.cost,art.id]),['もどる','back']];},
   items:[['薬草','herb'],['もどる','back']],
   result:[['フィールドへ戻る','return']]
 };
@@ -127,6 +128,7 @@ function updateMenu(){
   title.textContent=mode==='targets'?'標的を選ぶ':mode==='magic'?'術を選ぶ':mode==='items'?'道具を選ぶ':
     mode==='result'?(state.outcome==='victory'?'勝利':state.outcome==='escape'?'退却':'敗北'):'緋月の行動';
   const rows=mode==='targets'?[...state.enemies.flatMap((enemy,i)=>enemy.hp>0?[[enemy.name+' '+(i+1),'target-'+i]]:[]),['もどる','back']]:mode==='items'?[...carriedConsumables(state.hero).map(item=>[item.name+' ×'+item.count,item.kind==='herb'?'herb':'food:'+item.id]),['もどる','back']]:mode==='result'&&state.outcome==='defeat'?[[innName(rescueVillage)+'の宿へ','return']]:mode==='result'&&explorationReturn?[[caveBattle?'洞窟へ戻る':waterfallReturn?'滝へ戻る':'森へ戻る','return']]:commands[mode];
+  list.classList.toggle('spell-list',mode==='magic');
   list.replaceChildren();
   for(let i=0;i<rows.length;i++){
     const [label,command]=rows[i];
@@ -134,7 +136,7 @@ function updateMenu(){
     button.type='button';button.dataset.command=command;
     button.textContent=label;
     button.classList.toggle('selected',i===selected);
-    button.disabled=locked||!ready||(command==='bloom'&&state.hero.lv<3);
+    button.disabled=locked||!ready;
     button.addEventListener('click',()=>{if(ready&&!locked){selected=i;choose(command);}});
     list.append(button);
   }
@@ -161,18 +163,19 @@ function perform(command){
   if(locked||!ready)return;
   locked=true;updateMenu();
   const [baseCommand,chosenTarget]=command.split(':');
-  const isStrike=baseCommand==='attack'||baseCommand==='bloom';
+  const art=findArt(baseCommand);
+  const isStrike=baseCommand==='attack'||art?.target==='one'||art?.target==='all';
   // Resolve the slot before taking damage. The same slot drives HP and FX,
   // including a remaining second enemy when the command has no target suffix.
   const targetIndex=chosenTarget===undefined?state.enemies.findIndex(enemy=>enemy.hp>0):Number(chosenTarget);
-  const result=battle.act(isStrike?baseCommand+':'+targetIndex:command);
+  const hitSlots=art?.target==='all'?state.enemies.filter(e=>e.hp>0).map(e=>e.instance):[targetIndex];
+  const result=battle.act(isStrike&&art?.target!=='all'?baseCommand+':'+targetIndex:command);
   if(!result.accepted){
     locked=false;announce(result.events[0]?.text||'行動できない。');sound('cancel');updateMenu();return;
   }
-  const actionPose={attack:'attack',bloom:'skill',heal:'skill',herb:'idle',food:'idle',
+  const actionPose={attack:'attack',herb:'idle',food:'idle',
     guard:'guard',flee:'idle'}[baseCommand]||'idle';
-  pose(actionPose);
-  const enemyTarget=[enemyFigure,enemyFigure2][targetIndex];
+  pose(art?'skill':actionPose);
   const receivedHit=result.events.some(e=>e.kind==='hit');
   // Timeline for a physical/skill attack: hero attack (0ms), enemy impact
   // (95ms, removed by 505ms), optional enemy retaliation and hero hit (570ms),
@@ -183,8 +186,12 @@ function perform(command){
     flash(heroFigure,'attacking');
     sound('confirm');
     setTimeout(()=>{
-      flash(enemyTarget,'hit');
-      flash(enemyTarget,baseCommand==='bloom'?'impact-magic':'impact-physical');
+      for(const slot of hitSlots){
+        const enemyTarget=[enemyFigure,enemyFigure2][slot];
+        enemyTarget.dataset.art=art?.id||'';
+        flash(enemyTarget,'hit');
+        flash(enemyTarget,art?'impact-magic':'impact-physical');
+      }
     },95);
   }else if(baseCommand==='guard'){sound('confirm');}
   else if(baseCommand==='flee'){sound(result.outcome==='escape'?'confirm':'cancel');}
@@ -244,7 +251,7 @@ function choose(command){
     targetCommand=null;mode='main';selected=0;
     perform(action+':'+index);return;
   }
-  if((command==='attack'||command==='bloom')&&state.enemies.filter(e=>e.hp>0).length>1){
+  if((command==='attack'||findArt(command)?.target==='one')&&state.enemies.filter(e=>e.hp>0).length>1){
     targetCommand=command;targetReturn=mode;sound('confirm');changeMode('targets');return;
   }
   if(command==='magic'||command==='items'){
@@ -260,6 +267,7 @@ function moveSelection(direction){
   else selected=(selected+1)%len;
   for(let i=0;i<len;i++)list.children[i].classList.toggle('selected',i===selected);
   updateEnemies();
+  if(mode==='magic')list.children[selected]?.scrollIntoView?.({block:'nearest'});
   sound('step');
 }
 function confirm(){

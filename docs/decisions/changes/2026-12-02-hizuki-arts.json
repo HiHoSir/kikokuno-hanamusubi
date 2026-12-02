@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-02-hizuki-arts",
+  "kind": "user-approved",
+  "scopes": [
+    "balance",
+    "progression"
+  ],
+  "affectedFiles": [
+    "data/characters/hizuki-status.json",
+    "src/game/battle/rules.mjs",
+    "docs/BATTLE_BALANCE.md",
+    "docs/BALANCE_PROGRESSION_CONTRACT.md",
+    "docs/MAP_ENEMY_EQUIPMENT_RECONCILIATION.md"
+  ],
+  "readBeforeEditing": [
+    "data/characters/hizuki-status.json",
+    "src/game/battle/rules.mjs",
+    "docs/BATTLE_BALANCE.md",
+    "docs/BALANCE_PROGRESSION_CONTRACT.md",
+    "docs/MAP_ENEMY_EQUIPMENT_RECONCILIATION.md",
+    "docs/SPELL_CANDIDATES.md"
+  ],
+  "previousDesign": "最終ボス想定40段、通常術は糸遊とつむぎの2種。",
+  "intendedDifference": "ユーザー指定の最終ボス想定30段に変更。通常術8種の習得段は今回の実装案。",
+  "impactAnalysis": "現段から習得判定を行い既存セーブにも反映。全体攻撃と強回復を追加する。",
+  "preservedBoundaries": "必要心テーブル・敵能力・報酬・装備・段上限を維持。",
+  "verification": "段境界、全体攻撃の対象と消費、探索回復および既存テストを検査する。",
+  "userEvidence": {
+    "status": "explicit-user-instruction",
+    "date": "2026-12-02",
+    "source": "本チャットでのユーザーによる術拡充の依頼",
+    "quote": "最終ボスの想定到達段は30段に改めるので、それを前提とした術バリエーション作って。"
+  }
+}

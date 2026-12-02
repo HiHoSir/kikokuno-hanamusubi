@@ -94,7 +94,7 @@
       "bonuses": "undecided"
     }
   ],
-  "targetLastBossLevel": 40,
+  "targetLastBossLevel": 30,
   "death": {
     "goldLossRatio": 0.25,
     "returnTown": "lastVisitedTown"

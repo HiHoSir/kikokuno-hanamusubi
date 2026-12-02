@@ -327,3 +327,9 @@ main[data-battle-terrain="cave"] .battle-backdrop::before{display:none}
  .leaf-pounce img,.leaf-pounce .leaf-litter{animation:none}
  .leaf-pounce .leaf-litter{display:none}
 }
+
+.command-grid.spell-list{grid-auto-rows:minmax(26px,max-content);overflow-y:auto;overscroll-behavior:contain;align-content:start}
+
+.actor[data-art="threadRain"] .impact-effect{filter:hue-rotate(155deg)}
+.actor[data-art="windRipple"] .impact-effect{filter:hue-rotate(85deg)}
+.actor[data-art="lightning"] .impact-effect,.actor[data-art="thunderStitch"] .impact-effect{filter:hue-rotate(25deg) brightness(1.25)}

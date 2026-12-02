@@ -1,10 +1,11 @@
+import {learnedArts} from '../battle/arts.mjs';
 // Single parent-owned landscape command menu; neither scene iframe nor BGM is replaced.
 // The on-screen D-pad/A/B is menu-local. Scene controls cannot receive input behind it.
 import {
   EQUIPMENT_ITEMS, EQUIPMENT_SLOTS, STARTER_EQUIPMENT, carriedConsumables,
   changeEquipment, equipmentPreview, nextLevelXp, readPlayer, savePlayer,
   useExplorationResource
-} from '../battle/rules.mjs?v=equipment-4slots-2-cove-shells-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-early-curve-1-table-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop';
+} from '../battle/rules.mjs?v=equipment-4slots-2-cove-shells-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-early-curve-1-table-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop-arts30';
 import {SHELL_KINDS} from '../items/shells.mjs';
 import {readStoryStage} from '../story/chapter-one.mjs?v=ff-area-1-waterfall-1';
 import {readManualGame,readAutoGame,manualSaveLabel} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1';
@@ -217,8 +218,13 @@ function renderDetails(hero,id){
     renderEquipment(hero);
     return;
   }else if(id==='magic'){
-    rows.push({label:'つむぎ',caption:'技 5　体力を回復',action:'使う',run:()=>apply(useExplorationResource(readPlayer(),'heal'))});
-    if(hero.lv>=3)rows.push({label:'糸遊',caption:'戦闘で使う術。'});
+    for(const art of learnedArts(hero.lv)){
+      const effect=art.target==='self'?'体力'+Math.round(art.power*100)+'%回復':
+        (art.target==='all'?'敵全体':'敵単体')+'に'+art.power+'ダメージ';
+      const row={label:art.name,caption:'技'+art.cost+'　'+effect};
+      if(art.target==='self')Object.assign(row,{action:'使う',run:()=>apply(useExplorationResource(readPlayer(),art.id))});
+      rows.push(row);
+    }
   }else if(id==='status'){
     const list=document.createElement('dl');
     for(const [key,value] of [['攻撃',hero.attack],['守備',hero.defense],['速さ',hero.speed],['心',hero.xp+'/'+nextLevelXp(hero.lv)]]){

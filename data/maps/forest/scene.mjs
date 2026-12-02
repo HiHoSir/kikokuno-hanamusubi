@@ -15,7 +15,7 @@ function segmentDistance(x,y,[ax,ay],[bx,by]){
  const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));
  return Math.hypot(x-ax-t*dx,y-ay-t*dy);
 }
-function trailDistance(x,y){
+export function trailDistance(x,y){
  let d=Math.hypot(x-herbalistPoint[0],y-herbalistPoint[1])-65;
  for(const line of trails)for(let i=1;i<line.length;i++)
   d=Math.min(d,segmentDistance(x,y,line[i-1],line[i]));

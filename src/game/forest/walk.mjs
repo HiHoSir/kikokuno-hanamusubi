@@ -1,6 +1,6 @@
 import {forestCache,whisperTree,whisperLines} from '../../../data/maps/forest/finds.mjs';
 import {createForest,forestEntry,forestRegion,herbalistLines,herbalistPoint} from '../../../data/maps/forest/scene.mjs?v=forest-gear';
-import {paintForestFloor} from './ground.mjs';
+import {paintForestFloor} from './ground.mjs?v=woodland-floor';
 import {WIDTH,HEIGHT} from '../../../data/maps/village-previews/scenes.mjs';
 import {createVillageLandscape} from '../village-preview/render.mjs?v=forest-1-padded-1';
 import {makeWalk,hizukiWalkDistance} from '../village/movement.mjs';
@@ -12,7 +12,7 @@ import {BATTLE_REQUEST_KEY,chooseEncounter,collectFind,readPlayer,savePlayer} fr
 import {consumeRestorePosition} from '../save/save-game.mjs?v=forest-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1';
 
 const sources={hero:'characters/hizuki/walk-4dir-80x112',healer:'characters/npc/elder-walk-4dir-80x112',
- grass:'village/terrain/ground-grass',soil:'village/scene/path-soil',blossom:'village/scene/sprite-08',flowers:'village/scene/sprite-56',groundDetails:'village/scene/ground-decor',
+ meadow:'waterfall/meadow-400x270',blossom:'village/scene/sprite-08',flowers:'village/scene/sprite-56',
  tree:'village/scene/sprite-46',shrub:'village/scene/sprite-36',rock:'sea-cove/objects/shore-rock-west-60x40'};
 const directions={up:[0,-1,1],down:[0,1,0],left:[-1,0,3],right:[1,0,2]};
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};

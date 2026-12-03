@@ -1,5 +1,5 @@
-import {createWaterfall,waterfallEntry,childPoint,mirrorLines,isMirrorNear,canEncounterAt} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-7';
-import {paintWaterfallGround,drawWaterfallSurface} from './ground.mjs?v=canvas-landscape-9';
+import {createWaterfall,waterfallEntry,childPoint,mirrorLines,isMirrorNear,canEncounterAt} from '../../../data/maps/waterfall/scene.mjs?v=waterfall-boy-1';
+import {paintWaterfallGround,drawWaterfallSurface} from './ground.mjs?v=forest-floor-1';
 import {WIDTH,HEIGHT} from '../../../data/maps/village-previews/scenes.mjs';
 import {createVillageLandscape} from '../village-preview/render.mjs?v=waterfall-1';
 import {makeWalk,hizukiWalkDistance} from '../village/movement.mjs';
@@ -10,7 +10,9 @@ import {readStoryStage,advanceStoryStage} from '../story/chapter-one.mjs?v=water
 import {BATTLE_REQUEST_KEY,chooseEncounter} from '../battle/rules.mjs?v=forest-gear-kozuene-shop';
 import {consumeRestorePosition} from '../save/save-game.mjs?v=waterfall-1';
 
-const sources={hero:'characters/hizuki/walk-4dir-80x112',child:'characters/npc/satoko-walk-4dir-80x112',tree:'village/scene/sprite-46',rock:'sea-cove/objects/shore-rock-headland-108x72',cliffTexture:'waterfall/cliff-face-724x543',meadowTexture:'waterfall/meadow-400x270',bankTexture:'waterfall/damp-bank-627x627'};
+const sources={hero:'characters/hizuki/walk-4dir-80x112',child:'characters/npc/satoko-walk-4dir-80x112',tree:'village/scene/sprite-46',
+ tuft:'village/terrain/grass-tuft',shrub:'village/objects/shrub',flowers:'village/objects/flowers-white',
+ rock:'sea-cove/objects/shore-rock-headland-108x72',cliffTexture:'waterfall/cliff-face-724x543',meadowTexture:'waterfall/meadow-400x270',bankTexture:'waterfall/damp-bank-627x627'};
 const directions={up:[0,-1,1],down:[0,1,0],left:[-1,0,3],right:[1,0,2]};
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
 async function start(){
@@ -25,7 +27,7 @@ async function start(){
  const renderer=createVillageLandscape(map,art,paintWaterfallGround);
  const walk=makeWalk(WIDTH,HEIGHT,map.blocked,8);
  const [hx,hy]=childPoint;
- const child={name:'滝童',x:hx,y:hy,face:0,distance:0,moving:false,bitmap:art.child};
+ const child={name:'不思議な少年',x:hx,y:hy,face:0,distance:0,moving:false,bitmap:art.child};
  const point=consumeRestorePosition('waterfall');
  const hero={x:waterfallEntry[0],y:waterfallEntry[1],face:1,distance:0,moving:false};
  if(point&&walk.canStand(point.x,point.y))Object.assign(hero,point);
@@ -47,7 +49,7 @@ async function start(){
    if(stage==='waterfall'){mirrorEvent=dialogue.openLines(mirrorLines);return;}
    dialogue.openMessage(stage==='fox'?'水鏡は静かな水面に戻っている。':'澄んだ水面に滝の光が揺れている。');return;
   }
-  child.lines=stage==='fox'?['滝童「九尾の祠は西だよ。山を越えていってね。」']:stage==='waterfall'?['滝童「そこの水鏡に花びらをかざしてみて！」']:['滝童「水鏡には、忘れられた景色が映ることがあるんだよ。」'];
+  child.lines=stage==='fox'?['不思議な少年「九尾の祠は西だよ。山を越えていってね。」']:stage==='waterfall'?['不思議な少年「そこの水鏡に花びらをかざしてみて！」']:['不思議な少年「水鏡には、忘れられた景色が映ることがあるんだよ。」'];
   dialogue.update(residentInFront(hero.x,hero.y,hero.face,[child]),hero.x,hero.y);dialogue.open();
  }
  function resize(){

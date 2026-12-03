@@ -130,6 +130,7 @@ for(const v of objects.filter(v=>C.byId[v.templateId].layer==='ground').sort((a,
  }else object(v);
 }
 layerTiles(m.waterBottom,'bottom');
+if(o.sceneryShadows)for(const {canvas,x,y} of o.sceneryShadows.lake)c.drawImage(canvas,x,y);
 // The surface image carries interpolated depth and opacity for both the lake and submerged sprites.
 for(const v of m.waterSurface||[]){
  const im=surfaceTile(v);
@@ -214,7 +215,11 @@ function paintDepthItem(item){
    c.clip();
    object(item.object);
    c.restore();
-  }else object(item.object);
+  }else{
+   const stamp=o.sceneryShadows?.lanterns.get(item.object.id);
+   if(stamp)c.drawImage(stamp.canvas,stamp.x,stamp.y);
+   object(item.object);
+  }
  }else{
   if(o.shadows)actorShadow(c,item.actor,o.bounds,tile,sun ? .38 : .28);
   actor(c,item.actor,o.hero,o.bounds,tile,

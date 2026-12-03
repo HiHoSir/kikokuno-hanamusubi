@@ -1,3 +1,4 @@
+import {prepareShrineShadows} from './scenery-shadows.mjs';
 import {paddedCameraStart} from '../ui/padded-camera.mjs';
 // Production Tenyo sanctuary. The approved 28x25 water map, original renderer,
 // sprites, and collision are shared; only game input/story wiring is local.
@@ -202,6 +203,7 @@ async function start(){
   }));
   const paintedMap={...map,objects:[...map.objects,...residentObjects]};
 
+  const sceneryShadows=useGroundedDepth?prepareShrineShadows(paintedMap,images,globalThis.SMCatalog,SMModel):null;
   const resumed=previewMode?null:consumeRestorePosition('tenyo');
   const restoreFoot=resumed?worldPoint(resumed.x,resumed.y):null;
   const savedPoint=restoreFoot&&canEnter(restoreFoot.x,restoreFoot.y)?resumed:null;
@@ -288,7 +290,7 @@ async function start(){
       residentObjects[i].dir=facing[residents[i].face??0]??'d';
     SMRender.draw(wc,paintedMap,{
       images,hero:previewMode&&reviewCharacters==='largeNpc'?hero:halfHero,
-      bounds,actor:player,animationTime:now,shadows:true,
+      bounds,actor:player,animationTime:now,shadows:true,sceneryShadows,
       lighting:true,reflections:true,atmosphere:true,depthOfField:true,
       tenyoSceneDepth:useGroundedDepth,
     });

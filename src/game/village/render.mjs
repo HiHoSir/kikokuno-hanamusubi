@@ -2,7 +2,44 @@ import {WORLD_SCENE_ZOOM} from '../ui/world-scale.mjs';
 export const DEFAULT_CAMERA_ZOOM = WORLD_SCENE_ZOOM;
 const RIVER_DOT = 4;
 const RIPPLE_MARGIN = 32;
-const RIPPLE_COLORS = ['#2168b7', '#2c85cf', '#3490d4', '#409ada'];
+const RIPPLE_COLORS = ['#124d6f64', '#75b5bf40', '#70c9d34c', '#99d9d962'];
+
+// Color the authored river silhouette once, with visible gravel along the banks.
+export function shadeRiverbed(context, bankArt, bridge) {
+  const {width,height}=context.canvas;
+  const frame=context.getImageData(0,0,width,height);
+  const sample=document.createElement('canvas');
+  sample.width=bankArt.width;
+  sample.height=height;
+  const bed=sample.getContext('2d');
+  bed.drawImage(bankArt,0,0);
+  const stone=bed.getImageData(0,0,sample.width,height).data;
+  const [bridgeX,,bridgeWidth]=bridge;
+  for(let x=0;x<width;x++){
+    const span=sample.width;
+    const sx=Math.floor(x/span)%2 ? span-1-x%span : x%span;
+    const northReach=30+7*Math.sin(x/47)+5*Math.cos(x/17);
+    const southReach=24+8*Math.cos(x/61)+4*Math.sin(x/24);
+    for(let y=0;y<height;y++){
+      const pixel=(y*width+x)*4;
+      if(!frame.data[pixel+3])continue;
+      const shallow=Math.max(0,1-y/northReach,1-(height-1-y)/southReach);
+      const i=(y*span+sx)*4;
+      const grain=(stone[i]*.3+stone[i+1]*.6+stone[i+2]*.1-70)*.55;
+      const depth=1-Math.min(1,Math.abs(2*y/height-1));
+      const shadow=Math.max(0,Math.min(1,(bridgeX+bridgeWidth+13-x)/12,(x-bridgeX)/6));
+      const light=1-.27*shadow;
+      frame.data[pixel]=(26+shallow*(63+grain)-8*depth)*light;
+      frame.data[pixel+1]=(117+shallow*(37+grain)-22*depth)*light;
+      frame.data[pixel+2]=(146+shallow*(grain-18)-7*depth)*light;
+    }
+  }
+  const riverbed=document.createElement('canvas');
+  riverbed.width=width;
+  riverbed.height=height;
+  riverbed.getContext('2d').putImageData(frame,0,0);
+  return riverbed;
+}
 
 export function riverRipples(width, height, bankMargin) {
   let seed = 41;
@@ -36,9 +73,9 @@ export function paintRiverRipples(context, ripples, width, top, left, right, tim
     if (x + ripple.length <= left || x >= right) continue;
     const y = top + ripple.y;
     context.fillStyle = RIPPLE_COLORS[ripple.shade];
-    context.fillRect(x, y, ripple.length, RIVER_DOT);
+    context.fillRect(x, y, ripple.length, RIVER_DOT / 2);
     if (ripple.shade === 3) {
-      context.fillStyle = '#59ace3';
+      context.fillStyle = '#b6e1d973';
       context.fillRect(x + ripple.length - 2 * RIVER_DOT, y, RIVER_DOT, RIVER_DOT);
     }
   }

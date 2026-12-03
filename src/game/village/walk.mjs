@@ -3,7 +3,7 @@ import {paddedCameraStart} from '../ui/padded-camera.mjs';
 import { hizukiWalkDistance, makeWalk, touchedEntrance, villageArrivalFacing } from './movement.mjs?v=shared-walk-1';
 import { drawVillageFence, makeVillageFence, VILLAGE_FENCE_ART, VILLAGE_GATE_POST_ART } from './boundary.mjs?v=gate-posts-1';
 import { villageRooms } from '../interiors/rooms.mjs';
-import { pixelViewport, DEFAULT_CAMERA_ZOOM, canopyOpacity, riverRipples, paintRiverRipples } from './render.mjs?v=nonfield-world-scale-1';
+import { pixelViewport, DEFAULT_CAMERA_ZOOM, canopyOpacity, shadeRiverbed, riverRipples, paintRiverRipples } from './render.mjs?v=nonfield-world-scale-1-riverbed';
 import { advanceResident, drawCharacter, makeResident, residentInFront, RESIDENT_RADIUS } from './residents.mjs';
 import { bindDialogue } from './dialogue.mjs?v=field-menu-1';
 import {collectFind,readPlayer,savePlayer} from '../battle/rules.mjs?v=equipment-4slots-2-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop';
@@ -71,10 +71,11 @@ async function start() {
     return response.json();
   }));
   const [worldX,worldY,width,height] = data.bounds;
-  const [tiles,collision,hizuki,decor,fenceArt,gateArt] = await Promise.all([
+  const [tiles,collision,hizuki,decor,fenceArt,gateArt,bankArt] = await Promise.all([
     ...[data.terrain.atlas,'collision.png','hizuki.png','ground-decor.png'].map(name=>image(name)),
     image('village-fence','../../../'+VILLAGE_FENCE_ART),
     image('village-gate-post','../../../'+VILLAGE_GATE_POST_ART),
+    image('riverbed','../../../assets/waterfall/damp-bank-627x627.png'),
   ]);
   const residents = await Promise.all(residentConfigs.map(async config=>({
     ...makeResident(config), bitmap:await image(config.asset,'../../../'+config.asset),
@@ -134,13 +135,8 @@ async function start() {
   }
   // Reuse the river tile alpha for its shoreline, and replace its repeated surface pattern.
   drawTerrainLayer(riverContext, riverLayer, -riverTop);
-  riverContext.globalCompositeOperation = 'source-in';
-  riverContext.fillStyle = '#1c73ca';
-  riverContext.fillRect(0, 0, width, riverHeight);
-  riverContext.globalCompositeOperation = 'source-atop';
-  riverContext.fillStyle = '#1e77cd';
-  riverContext.fillRect(0, riverLayer.cellPx, width, riverHeight - 2 * riverLayer.cellPx);
-  tileContext.drawImage(riverCover, 0, riverTop);
+  const riverbed=shadeRiverbed(riverContext,bankArt,data.river.bridge);
+  tileContext.drawImage(riverbed, 0, riverTop);
   riverContext.globalCompositeOperation = 'source-over';
   riverContext.clearRect(0, 0, width, riverHeight);
 

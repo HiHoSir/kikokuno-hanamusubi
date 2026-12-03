@@ -1,3 +1,4 @@
+import {buildBasinTerrain} from './basin-terrain.mjs';
 import {prepareShrineShadows} from './scenery-shadows.mjs';
 import {paddedCameraStart} from '../ui/padded-camera.mjs';
 // Production Tenyo sanctuary. The approved 28x25 water map, original renderer,
@@ -177,6 +178,12 @@ async function start(){
   const npcExpanded=previewMode
     ?new Map(allNpcPaths.map((path,i)=>[path,reviewNpcFullSize(loaded[allIds.length+i])]))
     :npcOriginal;
+  const terrainArt=useRebuiltArt?await Promise.all([
+    'meadow-400x270','cliff-face-724x543','damp-bank-627x627'
+  ].map(name=>image('assets/waterfall/'+name+'.png'))):null;
+  let terrain;
+  const basinTerrain=terrainArt?()=>terrain??=buildBasinTerrain(
+    images.sanctuary_forest_frame_v3,...terrainArt):null;
   const halfHero=previewRecompose(hero,TENYO_HERO_ART_FACTOR);
   const whiteAsset=residents.find(n=>n.id==='shirotae').asset;
   const guardAsset=residents.find(n=>n.id!=='shirotae').asset;
@@ -290,7 +297,7 @@ async function start(){
       residentObjects[i].dir=facing[residents[i].face??0]??'d';
     SMRender.draw(wc,paintedMap,{
       images,hero:previewMode&&reviewCharacters==='largeNpc'?hero:halfHero,
-      bounds,actor:player,animationTime:now,shadows:true,sceneryShadows,
+      bounds,actor:player,animationTime:now,shadows:true,sceneryShadows,basinTerrain,
       lighting:true,reflections:true,atmosphere:true,depthOfField:true,
       tenyoSceneDepth:useGroundedDepth,
     });

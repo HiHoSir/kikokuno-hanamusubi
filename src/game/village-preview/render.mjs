@@ -1,3 +1,4 @@
+import {quiltTexture} from '../waterfall/texture-quilt.mjs';
 import {paintSceneryShadows} from '../terrain/sprite-shadow.mjs';
 import {WIDTH,HEIGHT,TILE} from '../../../data/maps/village-previews/scenes.mjs?v=villages-7';
 import {canopyOpacity} from '../village/render.mjs';
@@ -22,10 +23,54 @@ function surface(width,height){
  return {canvas,ctx};
 }
 
+function paintKozueneGround(ctx,map,art){
+ const source=surface(art.meadow.width,art.meadow.height);
+ source.ctx.drawImage(art.meadow,0,0);
+ const pixels=source.ctx.getImageData(0,0,source.canvas.width,source.canvas.height);
+ const quilt=quiltTexture(pixels.data,pixels.width,pixels.height,WIDTH,HEIGHT,
+   {size:144,overlap:40,seed:43,candidates:10});
+ const field=ctx.createImageData(quilt.width,quilt.height);
+ field.data.set(quilt.data);
+ ctx.putImageData(field,0,0);
+ // Vary the verge in world coordinates; adjoining sections share one continuous path.
+ const lane=surface(WIDTH,HEIGHT);
+ lane.ctx.fillStyle=lane.ctx.createPattern(art.soil,'repeat');
+ for(const rect of map.paths)lane.ctx.fillRect(...rect);
+ const soil=lane.ctx.getImageData(0,0,WIDTH,HEIGHT);
+ for(const [left,top,width,height] of map.paths){
+   for(let y=top;y<top+height;y+=2)for(let x=left;x<left+width;x+=2){
+     const border=Math.min(x-left,left+width-x, y-top,top+height-y);
+     if(border>=12)continue;
+     const fade=6+3*Math.sin(x/13+y/7)+2*Math.cos(y/17-x/9);
+     const offset=Math.ceil(fade);
+     if([[x-offset,y],[x+offset,y],[x,y-offset],[x,y+offset]].every(
+       ([px,py])=>map.paths.some(rect=>contains(rect,px,py))))continue;
+     const opacity=Math.round(255*Math.min(1,border/fade));
+     for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++)
+       soil.data[((y+dy)*WIDTH+x+dx)*4+3]=opacity;
+   }
+ }
+ lane.ctx.putImageData(soil,0,0);
+ ctx.drawImage(lane.canvas,0,0);
+ for(const object of map.objects.filter(o=>o.site||o.canopy)){
+   const width=object.site?object.foot[2]:art[object.sprite].width*.72;
+   ctx.save();
+   ctx.translate(object.x+5,object.y-5);
+   ctx.scale(width*.57,object.site?18:14);
+   const shade=ctx.createRadialGradient(0,0,0,0,0,1);
+   shade.addColorStop(0,'rgba(31,34,18,.42)');
+   shade.addColorStop(1,'rgba(31,34,18,0)');
+   ctx.fillStyle=shade;
+   ctx.fillRect(-1,-1,2,2);
+   ctx.restore();
+ }
+}
+
 function paintVillageGround(ctx,map,art){
  const paved=(x,y)=>map.paths.some(rect=>contains(rect,x+16,y+16));
  const pathArt=map.paving==='cobble'?art.cobble:art.road;
- for(let y=0;y<HEIGHT;y+=TILE)for(let x=0;x<WIDTH;x+=TILE){
+ if(art.meadow)paintKozueneGround(ctx,map,art);
+ else for(let y=0;y<HEIGHT;y+=TILE)for(let x=0;x<WIDTH;x+=TILE){
    chip(ctx,art.grass,0,0,x,y);
    if(paved(x,y)){
      const edges=(!paved(x,y-TILE)?1:0)|(!paved(x+TILE,y)?2:0)|

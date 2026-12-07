@@ -32,6 +32,7 @@ test('BGM ownership is persistent and a door to the interior does not restart vi
   assert.equal(map.get('src/game/interiors/'),'village');
   assert.equal(map.get('src/field/'),'field');
   assert.equal(map.get('src/game/forest/'),'field');
+  assert.equal(map.get('src/game/fox/'),'field');
   assert.equal(map.get('src/game/waterfall/'),'field');
   assert.equal(map.get('src/game/cave/'),'dungeon');
   assert.equal(map.get('src/game/tenyo/'),'prologue');

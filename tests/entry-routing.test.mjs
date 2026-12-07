@@ -17,6 +17,7 @@ const scenes=[
   ['src/game/shiomachi/','src/game/shiomachi/index.html'],
   ['src/game/kozuene/','src/game/kozuene/index.html'],
   ['src/game/forest/','src/game/forest/index.html'],
+  ['src/game/fox/','src/game/fox/index.html'],
   ['src/game/waterfall/','src/game/waterfall/index.html'],
   ['src/game/battle/','src/game/battle/index.html'],
 ];

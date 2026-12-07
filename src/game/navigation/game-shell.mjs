@@ -23,6 +23,7 @@ const routes = new Map([
   [new URL('src/game/shiomachi/', root).pathname, {track:'field', label:'潮待村'}],
   [new URL('src/game/kozuene/', root).pathname, {track:'village', label:'梢音村'}],
   [new URL('src/game/forest/', root).pathname, {track:'field', label:'忘れの森'}],
+  [new URL('src/game/fox/', root).pathname, {track:'field', label:'九尾の祠'}],
   [new URL('src/game/waterfall/', root).pathname, {track:'field', label:'龍神の滝'}],
   [new URL('src/game/cave/', root).pathname, {track:'dungeon', label:'社西の洞窟'}],
   [new URL('src/game/battle/', root).pathname, {track:'battle', label:'戦闘'}],

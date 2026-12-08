@@ -52,7 +52,7 @@ const forestReturn=Number.isFinite(fp?.x)&&Number.isFinite(fp?.y)?{scene:'forest
 const wp=request?.waterfallPosition;
 const waterfallReturn=Number.isFinite(wp?.x)&&Number.isFinite(wp?.y)?{scene:'waterfall',position:wp}:null;
 const foxReturn=request?.enemyId===FOX_BOSS_ID&&readStoryStage()==='fox'
-  ?{scene:'fox',position:{x:0,y:0}}:null;
+  ?{scene:'fox',position:request.foxPosition??{x:0,y:0}}:null;
 const explorationReturn=caveReturn??forestReturn??waterfallReturn??foxReturn;
 if(foxReturn)fieldPoint={x:40*32+16,y:3*32+16};
 if(waterfallReturn)fieldPoint=waterfallFieldPoint;

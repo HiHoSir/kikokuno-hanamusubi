@@ -28,6 +28,7 @@ function normalizeLocation(source){
   if(!point||!Number.isFinite(point.x)||!Number.isFinite(point.y)||
      point.x<0||point.y<0||point.x>100000||point.y>100000)return null;
   const position={x:point.x,y:point.y};
+  if(source.scene==='fox')position.lights=Number.isInteger(point.lights)?point.lights&3:0;
   if(Number.isInteger(point.face)&&point.face>=0&&point.face<=3)position.face=point.face;
   if(Number.isInteger(point.row)&&point.row>=0&&point.row<=3)position.row=point.row;
   if(point.inn===true&&(source.scene==='shiomachi'||source.scene==='kozuene'||

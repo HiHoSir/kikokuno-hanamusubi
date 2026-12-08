@@ -101,8 +101,10 @@ export function equipmentPreview(player,slot,id){
  return applyEquipmentStats(levelStats(hero.lv,hero.equipmentTier,hero.awakening),{...hero.equipment,[slot]:id});
 }
 export const HERB=Object.freeze({name:'薬草',heal:26});
+export const FOX_BOSS_ID='shrine-shadow-fox';
 export const ENEMIES=Object.freeze({
   ...REGIONAL_ENEMIES,
+  [FOX_BOSS_ID]:Object.freeze({id:FOX_BOSS_ID,name:'九尾の狐',asset:'assets/enemies/kagekyubi.png',hp:470,attack:178,defense:57,xp:1900,gold:530}),
   // Initial field only. These are provisional first-area numbers, not the planned late regions.
   'field-oni':Object.freeze({id:'field-oni',name:'野の小鬼',asset:'assets/enemies/field-oni.png',hp:12,attack:7,defense:2,xp:24,gold:8}),
   // Scripted chamber guardian. This encounter never enters the field pool.

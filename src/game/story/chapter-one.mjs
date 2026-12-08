@@ -2,7 +2,7 @@
 // Keep the legacy localStorage key for existing iPhone saves.
 export const CHAPTER_ONE_KEY='kikokuno-hanamusubi-chapter-one';
 export const USHIOHEI_HAMMER_KEY='kikokuno-hanamusubi-ushiohei-hammer-celebrated';
-export const CHAPTER_ONE_STAGES=Object.freeze(['chief','shrine','cove','forest','waterfall','fox','complete']);
+export const CHAPTER_ONE_STAGES=Object.freeze(['chief','shrine','cove','forest','waterfall','fox','foxVictory','complete']);
 export function hasUshioheiCelebratedHammer(storage=globalThis.localStorage){
   try{return storage?.getItem(USHIOHEI_HAMMER_KEY)==='1';}catch{return false;}
 }
@@ -26,6 +26,7 @@ export function objectiveForStage(stage){
   switch(normalizeStage(stage)){
     case 'shrine':return '結び札を手に入れた。天妖の社で白妙を探そう';
     case 'cove':return '白妙の話を聞いた。海の入り江で潮平を探そう';
+    case 'foxVictory':return '九尾の祠で白狐の使いの話を聞こう';
     case 'complete':return '第1章「花の声が消える里」完';
     case 'fox':return '水鏡に映った景色を追い、西の九尾の祠へ';
     case 'waterfall':return '旅の薬師に教わった龍神の滝で、花びらを水鏡に映そう';

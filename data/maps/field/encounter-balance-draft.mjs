@@ -34,5 +34,5 @@ export const FIELD_ENCOUNTER_BALANCE_DRAFT={
  'pass-crow':stats('mountainCrow',72,40,17,345,102),
  'pass-deer':live('mistDeer','pass-deer'),
  'ridge-fox':live('fox','ridge-fox'),
- 'shrine-shadow-fox':stats('shadowFox',470,178,57,1900,530)
+ 'shrine-shadow-fox':live('shadowFox','shrine-shadow-fox')
 };

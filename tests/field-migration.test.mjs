@@ -400,6 +400,7 @@ test('the mountain tunnel connects two otherwise separate field routes',()=>{
   world.setBridgeRockCleared(true);
   assert.equal(world.mapData.travelReachable.has('46,14'),true);
   assert.equal(trace([67,20],'tunnel-east').steps,9);
+  assert.equal(trace([46,14],'fox').reachable,true);
   const [villageX,villageY]=center(26,17);
   const villageCandidate=(x,y)=>x===villageX&&y===villageY?'village-candidate':null;
   assert.equal(trace([46,14],'village-candidate',villageCandidate).steps,23);

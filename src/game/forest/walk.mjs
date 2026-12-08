@@ -64,7 +64,7 @@ async function start(){
    return;
   }
   const stage=readStoryStage();
-  herbalist.lines=stage==='fox'?['水鏡に映った記憶を大切に。九尾の祠へ向かってください。']:stage==='forest'?herbalistLines:stage==='waterfall'?
+  herbalist.lines=['fox','complete'].includes(stage)?['水鏡に映った記憶を大切に。九尾の祠へ向かってください。']:stage==='forest'?herbalistLines:stage==='waterfall'?
    ['龍神の滝で、その花びらを水面にかざしてごらんなさい。']:
    ['海から遠いのに、今朝は木々の間を潮の匂いが流れたんです。入り江で何かありましたか？'];
   dialogue.update(residentInFront(hero.x,hero.y,hero.face,[herbalist]),hero.x,hero.y);

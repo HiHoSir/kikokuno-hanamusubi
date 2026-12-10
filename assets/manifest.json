@@ -2900,6 +2900,50 @@
         "width": 227,
         "height": 212
       }
+    },
+    {
+      "id": "fox-shrine-shrine-1672x941",
+      "type": "map",
+      "path": "assets/fox-shrine/shrine-1672x941.webp",
+      "status": "approved",
+      "usage": "fox-shrine-scene",
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      }
+    },
+    {
+      "id": "fox-shrine-mural-1704x788",
+      "type": "map",
+      "path": "assets/fox-shrine/mural-1704x788.webp",
+      "status": "approved",
+      "usage": "fox-shrine-scene",
+      "dimensions": {
+        "width": 1704,
+        "height": 788
+      }
+    },
+    {
+      "id": "fox-shrine-corridor-1254x604",
+      "type": "map",
+      "path": "assets/fox-shrine/corridor-1254x604.webp",
+      "status": "approved",
+      "usage": "fox-shrine-scene",
+      "dimensions": {
+        "width": 1254,
+        "height": 604
+      }
+    },
+    {
+      "id": "fox-shrine-grille-1254x617",
+      "type": "map",
+      "path": "assets/fox-shrine/grille-1254x617.webp",
+      "status": "approved",
+      "usage": "fox-shrine-scene",
+      "dimensions": {
+        "width": 1254,
+        "height": 617
+      }
     }
   ],
   "designReferences": [

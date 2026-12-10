@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {AXIS_LENGTH,AXIS_SEGMENT,restoreAxis,walkAxis} from '../src/game/fox/central-axis.mjs';
 import {createWalk,segments} from '../src/game/fox/layout.mjs';
 import * as sc from '../src/game/fox/shortcut.mjs';
 import {saveManualGame,readManualGame,restoreSavedGame,startNewGame} from '../src/game/save/save-game.mjs';
@@ -8,13 +9,17 @@ const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(
 
 test('arrival at the real altar is the only unlock and the open gate is reversible',()=>{
  const w=createWalk();
- w.restore({x:0,y:1,face:1,foxLateral:-19});
+ w.restore({x:0,y:1,face:1,foxLateral:-22});
  assert.equal(sc.reachedShortcutAltar(w.state),false);
  assert.equal(sc.shortcutTarget(w.state,'up',false),null);
  assert.equal(sc.shortcutTarget(w.state,'right',true),null);
  const deep=sc.shortcutTarget(w.state,'up',true);
- assert.equal(deep.y,13);assert.ok(w.restore(deep));
- const entrance=sc.shortcutTarget(w.state,'down',true);
+ assert.equal(deep.y,AXIS_SEGMENT);
+ const a=restoreAxis(deep);
+ const altar=walkAxis(a,'up',AXIS_LENGTH+1).target;
+ assert.equal(altar.y,13);assert.ok(w.restore(altar));
+ const towardEntrance=restoreAxis(sc.shortcutTarget(w.state,'down',true));
+ const entrance=walkAxis(towardEntrance,'down',AXIS_LENGTH+1).target;
  assert.equal(entrance.y,1);assert.ok(w.restore(entrance));
  assert.ok(w.steer('down',5000).exit);
  w.restore({x:segments[13].len-1,y:13,face:3});

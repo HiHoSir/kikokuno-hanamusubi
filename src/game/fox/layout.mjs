@@ -12,7 +12,7 @@ export const segments=path.map(([a,b,,points],i)=>{
  for(let j=1;j<coords.length;j++)distance[j]=distance[j-1]+Math.hypot(coords[j].x-coords[j-1].x,coords[j].y-coords[j-1].y)*scale;
  const grid=Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);
  const len=['entry','altar'].includes(type)?distance.at(-1):Math.min(980,Math.max(762,515+grid*14));
- return {type,gate,len,gridSteps:grid,coords,distance,label:labels[i],pixelView:i<2?'overhead':i===2?'gallery':undefined,forward:i===0?'up':([1,2,13].includes(i)?'left':'right'),encounters:i>0&&i<13};
+ return {type,gate,len,gridSteps:grid,coords,distance,label:labels[i],pixelView:i<2?'overhead':i===2?'gallery':undefined,forward:i===0?'up':'left',encounters:i>0&&i<13};
 });
 
 export function pointAt({i,x}){
@@ -20,6 +20,12 @@ export function pointAt({i,x}){
  const u=(d-r.distance[j-1])/(r.distance[j]-r.distance[j-1]),a=r.coords[j-1],b=r.coords[j];
  return {x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u};
 }
+
+// Progress is independent of screen position. Each side view is shown with
+// the next corner to the left, including the views that used to enter reversed.
+export function sideScreenX(segment,x){return 45+segment.len-x;}
+const spriteRow=Object.freeze({down:0,up:1,right:2,left:3});
+const opposite=Object.freeze({up:'down',left:'right'});
 
 export function createWalk(){
  const state={i:0,x:0,face:1,stride:0};
@@ -45,7 +51,21 @@ export function createWalk(){
   state.stride+=moved;
   return {moved,changed:state.i!==initial,exit};
  }
- return {state,restore,advance,position:()=>({x:state.x,y:state.i,face:state.face})};
+ function steer(input,amount){
+  if(!Object.hasOwn(spriteRow,input))return {moved:0,changed:false,exit:false};
+  const r=segments[state.i],dir=input===r.forward?1:input===opposite[r.forward]?-1:0;
+  state.face=spriteRow[input];
+  if(!dir||amount<=0)return {moved:0,changed:false,exit:false};
+  // An overhead turn changes the motion axis, not just the map plate.
+  const adjacent=segments[state.i+dir];
+  const remaining=dir===1?r.len-state.x:state.x;
+  if(remaining===0&&adjacent&&adjacent.forward!==r.forward){
+   state.i+=dir;state.x=dir===1?0:adjacent.len;
+   return {moved:0,changed:true,exit:false};
+  }
+  return advance(dir,adjacent&&adjacent.forward!==r.forward?Math.min(amount,remaining):amount);
+ }
+ return {state,restore,advance,steer,position:()=>({x:state.x,y:state.i,face:state.face})};
 }
 
 // New 2D artwork shares a single overhead coordinate space until the first side-view

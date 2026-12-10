@@ -3,7 +3,7 @@
 export const MURAL_SEGMENT=11;
 export const PASSAGE_SEGMENT=14;
 export const PASSAGE_LENGTH=162;
-export const muralHatchPoint=len=>Math.round(len*.54);
+export const muralHatchPoint=len=>Math.round(len*.5);
 export const atMuralHatch=({i,x},len)=>i===MURAL_SEGMENT&&Math.abs(x-muralHatchPoint(len))<=46;
 const center=(x,y)=>Object.freeze([x*32+16,y*32+16]);
 export const OVERLOOK_ENTRY=center(46,4);

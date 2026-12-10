@@ -199,5 +199,5 @@ test('the overlook armor is treasure only, not added to any shop or tier',()=>{
  assert.equal(area.enteredFrom,'mural-passage');
  assert.deepEqual(area.items.map(x=>[x.slot,x.price,x.action]),
   ['weapon','body','head','feet'].map(slot=>[slot,null,'find']));
- assert.equal(area.items.find(x=>x.slot==='body').defense,EQUIPMENT_ITEMS['kozuene-bark-armor'].defense);
+ assert.ok(area.items.find(x=>x.slot==='body').defense>EQUIPMENT_ITEMS['kozuene-bark-armor'].defense);
 });

@@ -34,6 +34,6 @@ test('the find can be equipped, survives normalization, and is only awarded once
  assert.equal(hero.equipmentInventory[id],1);
  const equipped=changeEquipment(hero,'body',id);
  assert.equal(equipped.player.equipment.body,id);
- assert.equal(EQUIPMENT_ITEMS[id].defense,EQUIPMENT_ITEMS['kozuene-bark-armor'].defense);
+ assert.ok(EQUIPMENT_ITEMS[id].defense>EQUIPMENT_ITEMS['kozuene-bark-armor'].defense);
  assert.equal(collectFind(equipped.player,secret.FOX_ARMOR_CACHE.id).accepted,false);
 });

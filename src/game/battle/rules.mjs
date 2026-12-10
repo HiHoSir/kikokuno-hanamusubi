@@ -1,4 +1,4 @@
-import {FOX_ARMOR_CACHE,FOX_SET_CACHE} from '../../../data/maps/fox-shrine/secret.mjs?v=fox-gear-set-1';
+import {FOX_ARMOR_CACHE,FOX_SET_CACHE} from '../../../data/maps/fox-shrine/secret.mjs?v=fox-gear-set-1-fox-shrine-polish-1';
 import {ARTS,findArt} from './arts.mjs';
 import {KOZUENE_ARMORY_STOCK} from '../../../data/maps/kozuene-village/armory.mjs';
 import {forestCache,forestGaiters} from '../../../data/maps/forest/finds.mjs';
@@ -76,14 +76,14 @@ export const FOOD_ITEMS=Object.freeze({
 // The historical T0–T6 aggregate table above remains unchanged for reference.
 export const EQUIPMENT_SLOTS=Object.freeze({weapon:'武器',body:'胴',head:'頭',feet:'足'});
 export const STARTER_EQUIPMENT=Object.freeze({weapon:'starter-weapon',body:'starter-body',head:null,feet:null});
-// Reuse the currently available base stats by slot. Named ward/weapon tags
-// reserve the intended matchup; the final boss and its arts are not yet connected.
-const cacheGear=(base,id,name,attributes)=>Object.freeze({...base,id,name,price:null,...attributes});
+// Optional shrine cache: +42 attack / +46 defense in total, bounded by the
+// existing progression benchmarks. No tier is auto-granted or stacked.
+const cacheGear=(id,name,slot,attack,defense,attributes={})=>Object.freeze({id,name,slot,attack,defense,price:null,...attributes});
 export const FOX_SET_GEAR=Object.freeze([
- cacheGear(SHIOMACHI_ARMORY_STOCK.find(o=>o.id==='shiomachi-tide-blade'),FOX_SET_CACHE.equipmentSet[0],'狐火祓いの太刀',{matchup:'nine-tail'}),
- cacheGear(KOZUENE_ARMORY_STOCK.find(o=>o.id==='kozuene-bark-armor'),FOX_SET_CACHE.equipmentSet[1],'狐火除けの胴当て',{ward:'nine-tail-arts'}),
- cacheGear(SHIOMACHI_ARMORY_STOCK.find(o=>o.id==='shiomachi-wave-helm'),FOX_SET_CACHE.equipmentSet[2],'狐火除けの鉢金',{}),
- cacheGear(forestGaiters,FOX_SET_CACHE.equipmentSet[3],'狐火除けの脚絆',{})
+ cacheGear(FOX_SET_CACHE.equipmentSet[0],'狐火祓いの太刀','weapon',42,0,{matchup:'nine-tail'}),
+ cacheGear(FOX_SET_CACHE.equipmentSet[1],'狐火除けの胴当て','body',0,26,{ward:'nine-tail-arts'}),
+ cacheGear(FOX_SET_CACHE.equipmentSet[2],'狐火除けの鉢金','head',0,8),
+ cacheGear(FOX_SET_CACHE.equipmentSet[3],'狐火除けの脚絆','feet',0,12)
 ]);
 export const EQUIPMENT_ITEMS=Object.freeze({
  [forestGaiters.id]:forestGaiters,
@@ -207,9 +207,10 @@ export function collectFind(player,id){
     const missing=site.equipmentSet.filter(gear=>!hero.equipmentInventory[gear]);
     for(const gear of missing)hero.equipmentInventory[gear]=1;
     hero.foundItems.push(id);
-    const message=missing.length===site.equipmentSet.length
-      ?'武具一式を見つけた！ 太刀・胴当て・鉢金・脚絆。'
-      :missing.length?'残りの武具'+missing.length+'点を見つけた！':'武具はすでに揃っている。';
+    const heading=missing.length===site.equipmentSet.length
+      ?'武具一式を手に入れた！':'残りの武具'+missing.length+'点を手に入れた！';
+    const names=missing.map(gear=>EQUIPMENT_ITEMS[gear].name);
+    const message=names.length?[heading,...names].join('\n'):'武具はすでに揃っている。';
     return {accepted:true,player:hero,message};
   }
   let name;

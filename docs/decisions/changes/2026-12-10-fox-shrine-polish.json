@@ -1,0 +1,19 @@
+{
+ "schemaVersion": 1,
+ "id": "2026-12-10-fox-shrine-polish",
+ "kind": "user-approved",
+ "scopes": ["balance", "progression"],
+ "affectedFiles": ["src/game/battle/rules.mjs", "src/field/walk.mjs"],
+ "readBeforeEditing": ["docs/BALANCE_PROGRESSION_CONTRACT.md の確定攻守補正と個別装備の契約", "docs/BATTLE_BALANCE.md の確定式と最終戦想定", "data/characters/hizuki-status.json のティア基準", "docs/FOUR_VILLAGES_EQUIPMENT_PLAN.md と docs/EQUIPMENT_CURRENT_PLAYABLE.md の既存販売品", "docs/MAP_ENEMY_EQUIPMENT_RECONCILIATION.md および data/maps/field/terrain.js", "src/game/fox/layout.mjs と src/game/battle/rules.mjs の動作"],
+ "previousDesign": "祠の隠し武具は既存品と同性能。取得通知は部位名のみ。横回廊で進行方向が反転し、上下入力が無効。祠内戦闘も草原背景だった。",
+ "intendedDifference": "隠し武具を攻+42・守+46（胴26、頭8、足12）に調整し、取得名を全件表示。横回廊を左進行に統一し、上下は方向転換のみ。祠内からの接敵には専用背景を表示。",
+ "impactAnalysis": "配分は既存の合算目標を目安にしたこのつづらだけの調整。通常攻撃の中央値は旧武器と比べ最大15程度増加し、旧一式と比べ防御補正は15増える。既存の敵、店、戦闘式、地形、遭遇率、区画の保存値域は変更しない。",
+ "preservedBoundaries": "武具のID・所持・装着状態と取得済みフラグを維持。ショップ品やティア表の変更、装着の強制、ボスの未実装効果の追加は行わない。",
+ "verification": "入手済み・未入手の通知と装着、左右の全区画境界の往復、上下入力の足元不変、祠内戦闘の背景切替、既存セーブとの互換を検査。",
+ "userEvidence": {
+  "status":"explicit-user-instruction",
+  "date":"2026-12-10",
+  "quote":"性能が店売りと変わらないのでちゃんと調整してー。\nあと、入手時はちゃんと武具名を明記して。\nダンジョンで移動先が左右が入れ替わって混乱する箇所あるから直して。\n戦闘の背景を専用のもの用意して。\n左右移動に限定はしてるけど上下を向くのは制限しないで。",
+  "source":"こよみとのChatGPT会話、2026-12-10 22:46 JST。"
+ }
+}

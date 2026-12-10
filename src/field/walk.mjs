@@ -1,10 +1,10 @@
-import {FOX_SET_CACHE,isOverlookPoint,overlookAction,PASSAGE_LENGTH,PASSAGE_SEGMENT} from '../../data/maps/fox-shrine/secret.mjs?v=fox-gear-set-1';
+import {FOX_SET_CACHE,isOverlookPoint,overlookAction,PASSAGE_LENGTH,PASSAGE_SEGMENT} from '../../data/maps/fox-shrine/secret.mjs?v=fox-gear-set-1-fox-shrine-polish-1';
 import {foxOverlookProps} from './fox-overlook-art.mjs';
 import {createVillageShop} from '../game/interiors/shop.mjs?v=field-rest-stops-1';
 import {contact, createFieldRenderer, fieldStep, loadFieldArt, villageArrival, fieldExitPosition, world} from './runtime.mjs?v=shared-field-entrances-1-mountain-tunnel-1-ff-area-1-waterfall-1-kyubi-1-fox-overlook';
 import {FIELD_PLACE_ROUTES} from './landmarks.mjs?v=1-mountain-tunnel-1-ff-area-1-waterfall-1-kyubi-1';
-import {BATTLE_REQUEST_KEY,FIELD_RETURN_KEY,chooseFieldEncounter,collectFind,readPlayer,savePlayer} from '../game/battle/rules.mjs?v=equipment-4slots-2-cave-quest-1-finds-1-guardian-1-regional-1-pools-1-forest-palettes-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop-fox-overlook-1-gear-set-1';
-import {RESTORE_POSITION_KEY,consumeRestorePosition} from '../game/save/save-game.mjs?v=save-slots-1-cave-quest-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1-fox-overlook-1-gear-set-1';
+import {BATTLE_REQUEST_KEY,FIELD_RETURN_KEY,chooseFieldEncounter,collectFind,readPlayer,savePlayer} from '../game/battle/rules.mjs?v=equipment-4slots-2-cave-quest-1-finds-1-guardian-1-regional-1-pools-1-forest-palettes-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop-fox-overlook-1-gear-set-1-fox-shrine-polish-1';
+import {RESTORE_POSITION_KEY,consumeRestorePosition} from '../game/save/save-game.mjs?v=save-slots-1-cave-quest-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1-fox-overlook-1-gear-set-1-fox-shrine-polish-1';
 
 const scene = document.querySelector('#scene');
 const load = document.querySelector('#load');
@@ -189,10 +189,10 @@ async function start() {
   }
 
   const actionA=document.querySelector('#action-a');
-  function overlookNotice(text){
+  function overlookNotice(text,duration=3500){
     const notice=document.querySelector('#field-notice');
     notice.textContent=text;notice.hidden=false;
-    clearTimeout(notice.hideTimer);notice.hideTimer=setTimeout(()=>{notice.hidden=true;},3500);
+    clearTimeout(notice.hideTimer);notice.hideTimer=setTimeout(()=>{notice.hidden=true;},duration);
   }
   actionA?.addEventListener('click',()=>{
     if(shop.active){confirmShop();return;}
@@ -210,7 +210,7 @@ async function start() {
           savePlayer(result.player);
           opened=true;lastWaterFrame=-1;window.parent?.KIKOKU_GAME?.autosave?.(window);
         }
-        overlookNotice(result.accepted?result.message:'つづらは空だ。');
+        overlookNotice(result.accepted?result.message:'つづらは空だ。',result.accepted?8000:3500);
       }
       return;
     }

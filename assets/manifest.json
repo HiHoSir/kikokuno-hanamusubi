@@ -2944,6 +2944,72 @@
         "width": 1254,
         "height": 617
       }
+    },
+    {
+      "id": "fox-shrine-entry-overhead-720x348",
+      "type": "map",
+      "path": "assets/fox-shrine/entry-overhead-720x348.webp",
+      "status": "approved",
+      "usage": "fox-shrine-pixel-scene",
+      "dimensions": {
+        "width": 720,
+        "height": 348
+      }
+    },
+    {
+      "id": "fox-shrine-first-grille-overhead-720x348",
+      "type": "map",
+      "path": "assets/fox-shrine/first-grille-overhead-720x348.webp",
+      "status": "approved",
+      "usage": "fox-shrine-pixel-scene",
+      "dimensions": {
+        "width": 720,
+        "height": 348
+      }
+    },
+    {
+      "id": "fox-shrine-outer-gallery-side-720x348",
+      "type": "map",
+      "path": "assets/fox-shrine/outer-gallery-side-720x348.webp",
+      "status": "approved",
+      "usage": "fox-shrine-pixel-scene",
+      "dimensions": {
+        "width": 720,
+        "height": 348
+      }
+    },
+    {
+      "id": "fox-shrine-entry-roof-occlusion-720x348",
+      "type": "map",
+      "path": "assets/fox-shrine/entry-roof-occlusion-720x348.webp",
+      "status": "approved",
+      "usage": "fox-shrine-pixel-scene",
+      "dimensions": {
+        "width": 720,
+        "height": 348
+      }
+    },
+    {
+      "id": "fox-shrine-entry-left-post-occlusion-720x348",
+      "type": "map",
+      "path": "assets/fox-shrine/entry-left-post-occlusion-720x348.webp",
+      "status": "approved",
+      "usage": "fox-shrine-pixel-scene",
+      "dimensions": {
+        "width": 720,
+        "height": 348
+      }
+    },
+    {
+      "id": "fox-shrine-entry-right-post-occlusion-720x348",
+      "type": "map",
+      "path": "assets/fox-shrine/entry-right-post-occlusion-720x348.webp",
+      "status": "approved",
+      "usage": "fox-shrine-pixel-scene",
+      "dimensions": {
+        "width": 720,
+        "height": 348
+      }
     }
   ],
   "designReferences": [

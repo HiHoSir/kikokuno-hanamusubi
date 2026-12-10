@@ -1,3 +1,4 @@
+import {foxEncounter} from '../../../data/maps/fox-shrine/encounters.mjs?v=fox-formations-1';
 import {MURAL_SEGMENT,PASSAGE_SEGMENT,PASSAGE_LENGTH,atMuralHatch,muralHatchPoint,OVERLOOK_ENTRY} from '../../../data/maps/fox-shrine/secret.mjs?v=fox-shrine-polish-1';
 import {drawPassage,loadPassageArt} from './passage-art.mjs';
 import {segments,createWalk,pointAt,CENTER_ZOOM,pixelStageAt,pixelRoofInFront,pixelScaleForSegment,sideScreenX,PIXEL_VIEWPORT,PIXEL_OVERHEAD} from './layout.mjs?v=kyubi-pixel-maps-1-fox-shrine-polish-1';
@@ -5,7 +6,7 @@ import {WORLD_SCENE_ZOOM,WORLD_ACTOR_FRAME,WORLD_ACTOR_FOOT} from '../ui/world-s
 import {hizukiWalkDistance} from '../village/movement.mjs';
 import {readStoryStage} from '../story/chapter-one.mjs';
 import {RESTORE_POSITION_KEY,consumeRestorePosition} from '../save/save-game.mjs?v=fox-overlook-1-gear-set-1-fox-shrine-polish-1';
-import {BATTLE_REQUEST_KEY,chooseEncounter} from '../battle/rules.mjs?v=fox-overlook-1-gear-set-1-fox-shrine-polish-1';
+import {BATTLE_REQUEST_KEY} from '../battle/rules.mjs?v=fox-overlook-1-gear-set-1-fox-shrine-polish-1';
 
 const cv=document.querySelector('#scene'),g=cv.getContext('2d',{alpha:false});
 const load=document.querySelector('#load'),notice=document.querySelector('#notice'),area=document.querySelector('#area');
@@ -152,8 +153,10 @@ async function start(){
   lastArea=p.i;
  }
  function encounter(){
+  const formation=foxEncounter(p.i);
+  if(!formation)return;
   clear();
-  sessionStorage.setItem(BATTLE_REQUEST_KEY,JSON.stringify({...chooseEncounter('fox-approach',Math.random),at:Date.now(),foxPosition:model.position()}));
+  sessionStorage.setItem(BATTLE_REQUEST_KEY,JSON.stringify({...formation,at:Date.now(),foxPosition:model.position()}));
   leaving=true;window.KIKOKU_ROUTE.go(new URL('../battle/',import.meta.url));
  }
  function frame(now){

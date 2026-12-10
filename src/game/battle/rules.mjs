@@ -316,13 +316,24 @@ export function chooseCaveEncounter(random=Math.random,zone='shrine-cave'){
   return chooseEncounter(zone,random);
 }
 
+export function encounterAnnouncement(enemies){
+ const first=enemies[0];
+ if(enemies.length===1)return first.name+'が現れた！';
+ return enemies.every(e=>e.id===first.id)
+  ?first.name+'が'+enemies.length+'体現れた！'
+  :enemies.map(e=>e.name).join('と')+'が現れた！';
+}
+
 export function createBattle(enemyId='field-oni',player=DEFAULT_PLAYER,random=Math.random,count=1){
-  const original=ENEMIES[enemyId];
-  if(!original)throw Error('Unknown encounter: '+enemyId);
+  const ids=Array.isArray(enemyId)?enemyId:Array(clamp(nonNegative(count,1),1,2)).fill(enemyId);
+  if(ids.length<1||ids.length>2)throw Error('An encounter must contain 1–2 enemies');
+  const enemies=ids.map((id,instance)=>{
+    if(!Object.hasOwn(ENEMIES,id))throw Error('Unknown encounter: '+id);
+    return {...ENEMIES[id],instance};
+  });
+  const original=enemies[0];
   const hero=normalizePlayer(player);
   if(hero.hp===0)hero.hp=Math.max(1,Math.ceil(hero.maxhp/2));
-  count=clamp(nonNegative(count,1),1,2);
-  const enemies=Array.from({length:count},(_,index)=>({...original,instance:index}));
   const state={hero,enemies,enemy:enemies[0],phase:'command',turn:1,guarding:false,events:[],outcome:null};
   const event=(text,kind='info')=>state.events.push({text,kind});
   const alive=()=>enemies.filter(e=>e.hp>0);
@@ -340,7 +351,8 @@ export function createBattle(enemyId='field-oni',player=DEFAULT_PLAYER,random=Ma
     hero.wins++;
     const xp=enemies.reduce((s,e)=>s+e.xp,0),gold=enemies.reduce((s,e)=>s+e.gold,0);
     hero.xp+=xp;hero.gold+=gold;
-    event(original.name+'を倒した！　心'+xp+'、'+gold+'両を獲得。','victory');
+    const name=enemies.every(e=>e.id===original.id)?original.name:'魔物たち';
+    event(name+'を倒した！　心'+xp+'、'+gold+'両を獲得。','victory');
     while(hero.lv<STATUS_V2.maxLevel&&hero.xp>=nextLevelXp(hero.lv)){
       hero.xp-=nextLevelXp(hero.lv);hero.lv++;
       Object.assign(hero,applyEquipmentStats(levelStats(hero.lv,hero.equipmentTier,hero.awakening),hero.equipment));

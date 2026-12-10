@@ -333,3 +333,23 @@ main[data-battle-terrain="cave"] .battle-backdrop::before{display:none}
 .actor[data-art="threadRain"] .impact-effect{filter:hue-rotate(155deg)}
 .actor[data-art="windRipple"] .impact-effect{filter:hue-rotate(85deg)}
 .actor[data-art="lightning"] .impact-effect,.actor[data-art="thunderStitch"] .impact-effect{filter:hue-rotate(25deg) brightness(1.25)}
+
+/* Shrine fights have their own interior. Reframe the already-adopted gallery
+   for the battle stage; below it the dark stone runs behind the controls. */
+main[data-battle-terrain="fox-shrine"] .battle-backdrop{
+ background:#17111c;
+ image-rendering:pixelated;
+}
+main[data-battle-terrain="fox-shrine"] .battle-backdrop::before{
+ inset:0 0 auto;height:66%;opacity:1;
+ background:url("../../../assets/fox-shrine/outer-gallery-side-720x348.webp") center 75% / cover no-repeat;
+}
+main[data-battle-terrain="fox-shrine"] .battle-backdrop::after{
+ content:"";position:absolute;inset:60% 0 auto;height:10%;
+ background:linear-gradient(transparent,#17111c);
+}
+main[data-battle-terrain="fox-shrine"] .battle-backdrop .moonlight,
+main[data-battle-terrain="fox-shrine"] .battle-backdrop .horizon,
+main[data-battle-terrain="fox-shrine"] .battle-backdrop .earth{
+ display:none;
+}

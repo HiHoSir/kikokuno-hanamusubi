@@ -4,7 +4,7 @@ import {KOZUENE_ARMORY_STOCK} from '../../../data/maps/kozuene-village/armory.mj
 // Individual shop items and the B-v2 tier benchmarks are tracked independently.
 import {
   ARMORY_STOCK,FOX_SET_GEAR,EQUIPMENT_ITEMS,EQUIPMENT_SLOTS,STARTER_EQUIPMENT,STATUS_V2
-} from '../battle/rules.mjs?v=finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop-fox-overlook-1-gear-set-1';
+} from '../battle/rules.mjs?v=finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop-fox-overlook-1-gear-set-1-fox-shrine-polish-1';
 import {SHIOMACHI_ARMORY_STOCK} from '../../../data/maps/shiomachi-village/armory.mjs';
 
 const itemRow=(item,{availability,location,action})=>Object.freeze({

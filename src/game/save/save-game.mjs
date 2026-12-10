@@ -31,6 +31,8 @@ function normalizeLocation(source){
   const position={x:point.x,y:point.y};
   if(Number.isInteger(point.face)&&point.face>=0&&point.face<=3)position.face=point.face;
   if(Number.isInteger(point.row)&&point.row>=0&&point.row<=3)position.row=point.row;
+  if(source.scene==='fox'&&[0,1,12,13].includes(point.y)&&Number.isFinite(point.foxLateral)&&Math.abs(point.foxLateral)<=48)
+    position.foxLateral=point.foxLateral;
   if(source.scene==='field'&&point.foxCache===true){
     if(!isOverlookPoint(point.x,point.y))return null;
     position.foxCache=true;

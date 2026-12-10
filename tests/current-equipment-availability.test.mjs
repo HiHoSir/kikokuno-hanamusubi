@@ -29,7 +29,7 @@ test('playable equipment includes starter gear and both village shops',()=>{
  const playable=EXISTING_EQUIPMENT_CATALOG.filter(x=>x.battleEquippable);
  assert.deepEqual(playable.map(x=>x.id),[
    'starter-weapon','starter-body','wakizashi','padded-body','headband','tabi',
-   ...SHIOMACHI_ARMORY_STOCK.map(item=>item.id),'kozuene-bark-armor','kozuene-brush-gaiters','forest-gaiters','fox-charm-armor'
+   ...SHIOMACHI_ARMORY_STOCK.map(item=>item.id),'kozuene-bark-armor','kozuene-brush-gaiters','forest-gaiters','fox-charm-sword','fox-charm-armor','fox-charm-helm','fox-charm-gaiters'
  ]);
  const initial=existingEquipmentAt('start');
  assert.deepEqual(initial.items.map(x=>x.id),Object.values(STARTER_EQUIPMENT).filter(Boolean));
@@ -197,6 +197,7 @@ test('Kozuene purchases survive restoration even when the coastal equivalents ar
 test('the overlook armor is treasure only, not added to any shop or tier',()=>{
  const area=existingEquipmentAt('fox-overlook');
  assert.equal(area.enteredFrom,'mural-passage');
- assert.deepEqual(area.items.map(x=>[x.id,x.price,x.action]),[['fox-charm-armor',null,'find']]);
- assert.equal(area.items[0].defense,EQUIPMENT_ITEMS['kozuene-bark-armor'].defense);
+ assert.deepEqual(area.items.map(x=>[x.slot,x.price,x.action]),
+  ['weapon','body','head','feet'].map(slot=>[slot,null,'find']));
+ assert.equal(area.items.find(x=>x.slot==='body').defense,EQUIPMENT_ITEMS['kozuene-bark-armor'].defense);
 });

@@ -18,3 +18,10 @@ export function overlookAction({x,y,row}){
  return facing(OVERLOOK_CHEST)?'chest':null;
 }
 export const FOX_ARMOR_CACHE=Object.freeze({id:'fox-overlook-cache',equipment:'fox-charm-armor'});
+
+// The old find ID stays valid for existing saves. Its ownership does not mark
+// the expanded chest as empty: returning players can collect the missing gear.
+export const FOX_SET_CACHE=Object.freeze({
+ id:'fox-overlook-set',
+ equipmentSet:Object.freeze(['fox-charm-sword',FOX_ARMOR_CACHE.equipment,'fox-charm-helm','fox-charm-gaiters'])
+});

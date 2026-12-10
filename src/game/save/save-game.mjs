@@ -3,7 +3,7 @@ import {isOverlookPoint} from '../../../data/maps/fox-shrine/secret.mjs';
 // Existing live player/story keys remain unchanged.
 // Save data is not uploaded; Safari may erase site storage when website data is cleared.
 import {CAVE_FLOORS,MOUNTAIN_TUNNEL_NAME,TUNNEL_LAYOUT_VERSION,caveCellCenter} from '../../../data/maps/cave/floors.mjs?v=maze-2-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';
-import {PLAYER_KEY,DEFAULT_PLAYER,normalizePlayer,readPlayer,FIELD_RETURN_KEY,BATTLE_REQUEST_KEY} from '../battle/rules.mjs?v=shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop-fox-overlook-1';
+import {PLAYER_KEY,DEFAULT_PLAYER,normalizePlayer,readPlayer,FIELD_RETURN_KEY,BATTLE_REQUEST_KEY} from '../battle/rules.mjs?v=shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop-fox-overlook-1-gear-set-1';
 import {CHAPTER_ONE_KEY,CHAPTER_ONE_STAGES,normalizeStage,readStoryStage,
   USHIOHEI_HAMMER_KEY,hasUshioheiCelebratedHammer
 } from '../story/chapter-one.mjs?v=ushiohei-hammer-1-ff-area-1-waterfall-1';

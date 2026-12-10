@@ -1,9 +1,11 @@
+import {MURAL_SEGMENT,PASSAGE_SEGMENT,PASSAGE_LENGTH,atMuralHatch,muralHatchPoint,OVERLOOK_ENTRY} from '../../../data/maps/fox-shrine/secret.mjs';
+import {drawPassage,loadPassageArt} from './passage-art.mjs';
 import {segments,createWalk,pointAt,CENTER_ZOOM,pixelStageAt,pixelRoofInFront,pixelScaleForSegment,PIXEL_VIEWPORT,PIXEL_OVERHEAD} from './layout.mjs?v=kyubi-pixel-maps-1';
 import {WORLD_SCENE_ZOOM,WORLD_ACTOR_FRAME,WORLD_ACTOR_FOOT} from '../ui/world-scale.mjs';
 import {hizukiWalkDistance} from '../village/movement.mjs';
 import {readStoryStage} from '../story/chapter-one.mjs';
-import {consumeRestorePosition} from '../save/save-game.mjs';
-import {BATTLE_REQUEST_KEY,chooseEncounter} from '../battle/rules.mjs';
+import {RESTORE_POSITION_KEY,consumeRestorePosition} from '../save/save-game.mjs?v=fox-overlook-1';
+import {BATTLE_REQUEST_KEY,chooseEncounter} from '../battle/rules.mjs?v=fox-overlook-1';
 
 const cv=document.querySelector('#scene'),g=cv.getContext('2d',{alpha:false});
 const load=document.querySelector('#load'),notice=document.querySelector('#notice'),area=document.querySelector('#area');
@@ -47,17 +49,36 @@ async function start(){
  paint.globalAlpha=1;
  const model=createWalk(),p=model.state,held=new Map(),portrait=matchMedia('(orientation: portrait)');
  let cam=0,lastArea=-1,lastTime=0,pending=null,paused=false,leaving=false,encounterDistance=nextEncounter();
- const quest=readStoryStage(),restored=consumeRestorePosition('fox'); model.restore(restored);
+ const quest=readStoryStage(),restored=consumeRestorePosition('fox');
+ let passage=null,passageArt,passageLoading=false,hatchExamined=false;
+ function putAtMural(){
+  model.restore({x:muralHatchPoint(segments[MURAL_SEGMENT].len),y:MURAL_SEGMENT,face:1});
+ }
+ if(restored?.y===PASSAGE_SEGMENT&&Number.isFinite(restored.x)&&restored.x>=0&&restored.x<=PASSAGE_LENGTH){
+  passageArt=await loadPassageArt(root);
+  putAtMural();hatchExamined=true;passage={x:restored.x,face:restored.face===1?1:0};
+ }else model.restore(restored);
  function nextEncounter(){return 9+Math.floor(Math.random()*5);}
  function clear(){held.clear();pending=null;}
  function announce(text){notice.value=text;notice.hidden=false;}
- window.KIKOKU_SAVE_SNAPSHOT=()=>({scene:'fox',position:model.position()});
- function player(x,y,moving){
+ window.KIKOKU_SAVE_SNAPSHOT=()=>({scene:'fox',position:passage?
+   {x:passage.x,y:PASSAGE_SEGMENT,face:passage.face}:model.position()});
+ function autosave(){window.parent?.KIKOKU_GAME?.autosave?.(window);}
+ function dissolve(){if(!matchMedia('(prefers-reduced-motion: reduce)').matches)cv.animate([{opacity:.2},{opacity:1}],{duration:240});}
+ function goOverlook(){
+  const [x,y]=OVERLOOK_ENTRY;clear();leaving=true;
+  sessionStorage.setItem(RESTORE_POSITION_KEY,JSON.stringify({scene:'field',position:{x,y,row:1,foxCache:true}}));
+  window.KIKOKU_ROUTE.go(new URL('../../field/?from=fox-overlook',import.meta.url));
+ }
+ function backToMural(){
+  clear();passage=null;putAtMural();hatchExamined=true;dissolve();autosave();
+ }
+ function player(x,y,moving,face=p.face){
   g.fillStyle='#110e1499';g.beginPath();g.ellipse(x,y-1,9,2.5,0,0,Math.PI*2);g.fill();
   const [fw,fh]=WORLD_ACTOR_FRAME,[ax,ay]=WORLD_ACTOR_FOOT;
   const col=moving?[0,1,0,2][Math.floor(p.stride/13)%4]:0,z=WORLD_SCENE_ZOOM;
   g.imageSmoothingEnabled=false;
-  g.drawImage(art.hero,col*fw,p.face*fh,fw,fh,x-z*ax,y-z*ay,z*fw,z*fh);
+  g.drawImage(art.hero,col*fw,face*fh,fw,fh,x-z*ax,y-z*ay,z*fw,z*fh);
   g.imageSmoothingEnabled=true;
  }
  function draw(dt,moving){
@@ -65,11 +86,22 @@ async function start(){
   const width=Math.max(1,Math.round(rect.width*dpr)),height=Math.max(1,Math.round(rect.height*dpr));
   if(cv.width!==width||cv.height!==height){cv.width=width;cv.height=height;}
   const r=segments[p.i],pixel=pixelStageAt(p);
-  const [vw,vh]=pixel?PIXEL_VIEWPORT:[W,H];
+  const [vw,vh]=(pixel||passage)?PIXEL_VIEWPORT:[W,H];
   const scale=Math.min(width/vw,height/vh),left=(width-vw*scale)/2,top=(height-vh*scale)/2;
   g.resetTransform();g.fillStyle='#100d13';g.fillRect(0,0,width,height);
   g.setTransform(scale,0,0,scale,left,top);g.save();g.beginPath();g.rect(0,0,vw,vh);g.clip();
-  if(pixel?.view==='overhead'){
+  if(passage){
+   drawPassage(g,passageArt);
+   player(360,272-passage.x,moving,passage.face);
+   g.restore();
+   if(lastArea!==PASSAGE_SEGMENT){
+    area.textContent='絵の裏の隠し通路';
+    announce('上へ進むと高台、下へ戻ると絵の前。');
+   }
+   cv.dataset.view='hidden-passage';cv.dataset.segment=String(PASSAGE_SEGMENT);
+   cv.dataset.arrived='false';lastArea=PASSAGE_SEGMENT;
+   return;
+  }else if(pixel?.view==='overhead'){
    const clamp=(v,max)=>Math.round(Math.max(0,Math.min(max,v)));
    const sx=clamp(pixel.x-vw/2,geo.width-vw),sy=clamp(pixel.y-204,geo.height-vh);
    g.imageSmoothingEnabled=false;
@@ -98,6 +130,12 @@ async function start(){
    g.drawImage(bg,sx,floor,sw,bg.height-floor,-cam,301,worldW,44);
    const dark=g.createLinearGradient(0,324,0,376);dark.addColorStop(0,'#140d1200');dark.addColorStop(.58,'#120c11');dark.addColorStop(1,'#100c11');
    g.fillStyle=dark;g.fillRect(0,324,W,70);
+   if(r.type==='mural'){
+    // A faint join in the floor is all that's visible on first arrival.
+    const x=45+muralHatchPoint(r.len)-cam;
+    g.fillStyle='#4b3432';g.fillRect(x-13,316,26,3);
+    g.fillStyle=hatchExamined?'#ae8d5e':'#795344';g.fillRect(x-10,315,20,1);
+   }
    player(45+p.x-cam,GROUND,moving);
    for(const side of [-1,1]){
     const x=(side<0?22:worldW-45)-cam;
@@ -124,7 +162,16 @@ async function start(){
   if(portrait.matches){requestAnimationFrame(frame);return;}
   let moving=false;
   const input=pending??[...held.values()].at(-1);pending=null;
-  if(input&&!paused){
+  if(passage){
+   if(input&&!paused&&(input==='up'||input==='down')){
+    const dir=input==='up'?1:-1,before=passage.x;
+    passage.x+=dir*hizukiWalkDistance(elapsed)*WORLD_SCENE_ZOOM;
+    passage.face=dir===1?1:0;
+    if(passage.x>=PASSAGE_LENGTH){goOverlook();return;}
+    if(passage.x<0){backToMural();}
+    else {moving=before!==passage.x;p.stride+=Math.abs(passage.x-before);}
+   }
+  }else if(input&&!paused&&!passageLoading){
    const r=segments[p.i],dir=input===r.forward?1:input===reverse[r.forward]?-1:0;
    if(dir){
     const z=WORLD_SCENE_ZOOM,steps=hizukiWalkDistance(elapsed,z)*z*pixelScaleForSegment(p.i);
@@ -143,10 +190,21 @@ async function start(){
   btn.addEventListener('pointerdown',e=>{if(e.button!==0||paused||portrait.matches)return;e.preventDefault();btn.setPointerCapture(e.pointerId);pending=btn.dataset.dir;held.set(e.pointerId,pending);});
   for(const event of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(event,e=>{held.delete(e.pointerId);if(event==='pointercancel')pending=null;});
  }
- function interact(){
-  if(paused||portrait.matches)return;
-  if(p.i===13&&p.x===segments[13].len)announce('祭壇の前に立った。');
-  else if(p.i===11)announce('壁画に、縁側で向かい合う二人が描かれている。');
+ async function interact(){
+  if(paused||portrait.matches||passage||passageLoading)return;
+  if(p.i===13&&p.x===segments[13].len){announce('祭壇の前に立った。');return;}
+  if(!atMuralHatch(p,segments[MURAL_SEGMENT].len))return;
+  if(!hatchExamined){
+   hatchExamined=true;
+   announce('縁側で向かい合う二人。なぜか懐かしい。絵の下の床板から、冷たい風が漏れている。');
+   return;
+  }
+  clear();passageLoading=true;
+  try{
+   passageArt??=await loadPassageArt(root);
+   passage={x:1,face:1};dissolve();autosave();
+  }catch(error){announce('隠し通路を読み込めませんでした。');console.error(error);}
+  finally{passageLoading=false;}
  }
  document.querySelector('#action-a').addEventListener('click',interact);
  addEventListener('keydown',e=>{if(paused||portrait.matches||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;if(keys[e.key]){e.preventDefault();pending=keys[e.key];held.set(e.key,pending);}else if(['Enter','z',' '].includes(e.key)&&e.target?.tagName!=='BUTTON'){e.preventDefault();interact();}});
@@ -156,6 +214,6 @@ async function start(){
  portrait.addEventListener('change',clear);
  addEventListener('game-menu-open',()=>{paused=true;clear();});
  addEventListener('game-menu-close',()=>{paused=false;});
- load.hidden=true;draw(0,false);window.parent.KIKOKU_GAME.autosave(window);requestAnimationFrame(frame);
+ load.hidden=true;draw(0,false);autosave();requestAnimationFrame(frame);
 }
 if(window.KIKOKU_ROUTE.admitted)start().catch(error=>{load.hidden=false;load.textContent='祠を読み込めませんでした。';console.error(error);});

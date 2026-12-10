@@ -1,5 +1,5 @@
 import {fieldViewportDimensions} from './viewport.mjs';
-import {createFieldTerrainRenderer} from './terrain-renderer.mjs?v=shared-field-entrances-1-ff-area-1';
+import {createFieldTerrainRenderer} from './terrain-renderer.mjs?v=shared-field-entrances-1-ff-area-1-fox-overlook';
 import {fieldMarkerPlace} from './landmarks.mjs?v=1-mountain-tunnel-1-ff-area-1-waterfall-1-kyubi-1';
 import {loadTerrainChips,placeShoreTrees} from './terrain-chips.mjs?v=authored-waterfall-1';
 const {YK_WORLD: world, YK_LANDSCAPE: landscape, YK_AUTOTILE: autotile,
@@ -87,12 +87,12 @@ export function fieldStep(state, dx, dy, at) {
 // more world to the LEFT and RIGHT. No portrait square, CSS cover or crop bar.
 // Logical height is the original field renderer's 544px; changing width only
 // leaves the 32px world grid, camera zoom, pixel-density and Y-perspective intact.
-export function createFieldRenderer(context,{hero,terrain}) {
+export function createFieldRenderer(context,{hero,terrain},props=[]) {
   const [anchorX,anchorY]=assets.heroFootAnchorPx;
   const display=context.canvas;
   let pose={row:0,column:0};
   const renderer=createFieldTerrainRenderer(world.mapData,drawHero,terrain,
-    {image:hero,anchor:assets.heroFootAnchorPx,frame:()=>pose});
+    {image:hero,anchor:assets.heroFootAnchorPx,frame:()=>pose},props);
   // Profiling is opt-in for reproducible browser QA; gameplay never pays
   // timing/allocation costs or displays a debug overlay.
   const profile=typeof location!=='undefined'&&new URLSearchParams(location.search).get('profile')==='1';

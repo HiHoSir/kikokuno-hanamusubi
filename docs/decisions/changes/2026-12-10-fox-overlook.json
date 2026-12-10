@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-10-fox-overlook",
+  "kind": "user-approved",
+  "scopes": ["progression", "balance"],
+  "affectedFiles": ["src/field/walk.mjs", "src/game/battle/rules.mjs"],
+  "readBeforeEditing": [
+    "docs/BALANCE_PROGRESSION_CONTRACT.md の確定B式と装備の境界",
+    "docs/BATTLE_BALANCE.md の確定ティアと未決のラスボス設計",
+    "docs/FOUR_VILLAGES_EQUIPMENT_PLAN.md の探索報酬の方針",
+    "docs/MAP_ENEMY_EQUIPMENT_RECONCILIATION.md の配置と未決値の区別",
+    "data/maps/field/terrain.js と現行の高低差・到達可能性",
+    "data/characters/hizuki-status.json と src/game/battle/rules.mjs の正本"
+  ],
+  "previousDesign": "絵巻回廊から高台へ出る分岐なし。高台は祠の右奥にあるが通常フィールドから到達不能。",
+  "intendedDifference": "両親の絵を二度調べると隠し通路。既存フィールドの祠右奥の高台だけに出られ、つづらから狐火除けの胴当てを一度だけ拾う。基本性能は現行の樹皮の胴当てと共有し、新規の耐性数値は設定しない。",
+  "impactAnalysis": "装備枠や既存品の補正・価格を変えず、防具一品の任意入手のみ。高台から通常フィールドおよび祭壇へショートカットしない。ボスの術は未接続で専用防護の効果は今回未適用。",
+  "preservedBoundaries": "本編の既存高さ、通常通行と遭遇、3枚の格子、祭壇までの順序、戦闘式、既存セーブを保つ。両親の正体を明かさない。",
+  "verification": "専用のユニットテストとブラウザ検査で隠し通路・高台・つづらの一度性・装備／セーブ・帰還を確認。",
+  "userEvidence": {
+    "status": "explicit-user-instruction",
+    "date": "2026-12-10",
+    "quote": "両親の絵の前に隠し階段を用意して、そこに画像右側のような徒歩で到達不能な箇所への動線とし、ラスボスと戦うのに役立つ武具を入手できるつづらを配置するのはどうだろう？",
+    "source": "こよみとのChatGPT会話、2026-12-10 22:11 JST の提案。防具・戻り道を提案した返信を受けて同 22:13 JST に「うん。やってみて〜！」と実装を承認。"
+  }
+}

@@ -1,11 +1,11 @@
 import {foxEncounter} from '../../../data/maps/fox-shrine/encounters.mjs?v=fox-formations-1-scroll-spirit-1';
 import {MURAL_SEGMENT,PASSAGE_SEGMENT,PASSAGE_LENGTH,atMuralHatch,muralHatchPoint,OVERLOOK_ENTRY} from '../../../data/maps/fox-shrine/secret.mjs?v=fox-shrine-polish-1';
 import {drawPassage,loadPassageArt} from './passage-art.mjs';
-import {segments,createWalk,pointAt,CENTER_ZOOM,pixelStageAt,pixelRoofInFront,pixelScaleForSegment,sideScreenX,PIXEL_VIEWPORT,PIXEL_OVERHEAD} from './layout.mjs?v=kyubi-pixel-maps-1-fox-shrine-polish-1';
+import {segments,createWalk,altarStageAt,isOpenFloor,CENTER_ZOOM,pixelStageAt,pixelRoofInFront,pixelScaleForSegment,sideScreenX,PIXEL_VIEWPORT,PIXEL_OVERHEAD} from './layout.mjs?v=kyubi-pixel-maps-1-fox-shrine-polish-1-fox-open-floor-1';
 import {WORLD_SCENE_ZOOM,WORLD_ACTOR_FRAME,WORLD_ACTOR_FOOT} from '../ui/world-scale.mjs';
 import {hizukiWalkDistance} from '../village/movement.mjs';
 import {readStoryStage} from '../story/chapter-one.mjs';
-import {RESTORE_POSITION_KEY,consumeRestorePosition} from '../save/save-game.mjs?v=fox-overlook-1-gear-set-1-fox-shrine-polish-1';
+import {RESTORE_POSITION_KEY,consumeRestorePosition} from '../save/save-game.mjs?v=fox-overlook-1-gear-set-1-fox-shrine-polish-1-fox-open-floor-1';
 import {BATTLE_REQUEST_KEY} from '../battle/rules.mjs?v=fox-overlook-1-gear-set-1-fox-shrine-polish-1';
 
 const cv=document.querySelector('#scene'),g=cv.getContext('2d',{alpha:false});
@@ -116,8 +116,8 @@ async function start(){
    g.imageSmoothingEnabled=false;
    g.drawImage(art.gallery,0,0);
    player(pixel.x,pixel.y,moving);
-  }else if(r.type==='altar'){
-   const pos=pointAt(p),z=CENTER_ZOOM,w=W/z,h=H/z;
+  }else if(p.i>=12){
+   const pos=altarStageAt(p),z=CENTER_ZOOM,w=W/z,h=H/z;
    const sx=530+(pos.x-752)*.4,sy=143+(pos.y-355)*.2;
    g.drawImage(art.base,sx,sy,w,h,0,0,W,H);
    player((pos.x-sx)*z,(pos.y-sy)*z,moving);
@@ -147,7 +147,11 @@ async function start(){
    }
   }
   g.restore();
-  if(lastArea!==p.i){area.textContent=r.label+(r.gate?'｜第'+r.gate+'の格子':'');notice.hidden=true;}
+  if(lastArea!==p.i)notice.hidden=true;
+  const wayOut=pixel?.view==='overhead'&&pixel.x>=396&&pixel.y<255;
+  const backToHall=p.i===12&&p.x<segments[12].len*.3;
+  const label=r.label+(r.gate?'｜第'+r.gate+'の格子':'')+(wayOut?'｜外へ ↓':backToHall?'｜壁画の回廊へ ↑':'');
+  if(area.textContent!==label)area.textContent=label;
   cv.dataset.view=pixel?.view??r.type;
   cv.dataset.segment=String(p.i);cv.dataset.arrived=String(p.i===13&&p.x===r.len);
   lastArea=p.i;
@@ -175,11 +179,11 @@ async function start(){
     else {moving=before!==passage.x;p.stride+=Math.abs(passage.x-before);}
    }
   }else if(input&&!paused&&!passageLoading){
-   const r=segments[p.i];
+   const from=p.i,r=segments[from];
    const z=WORLD_SCENE_ZOOM,steps=hizukiWalkDistance(elapsed,z)*z*pixelScaleForSegment(p.i);
    const out=model.steer(input,steps);moving=out.moved>0;
    if(out.exit){leaving=true;window.KIKOKU_ROUTE.go(new URL('../../field/?from=fox',import.meta.url));return;}
-   if(out.changed&&r.forward!==segments[p.i].forward)clear();
+   if(out.changed&&(!isOpenFloor(p.i)||!isOpenFloor(from))&&r.forward!==segments[p.i].forward)clear();
    if(moving&&!out.changed&&r.encounters&&quest==='fox'){
     encounterDistance-=(out.moved/r.len)*r.gridSteps;
     if(encounterDistance<=0){encounter();return;}

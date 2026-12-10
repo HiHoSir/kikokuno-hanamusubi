@@ -13,6 +13,21 @@ export const ENCOUNTER_SE=new URL('se/battle-encounter.ogg',ASSET_ROOT);
 export const SOUND_SETTING_KEY='kikokuno-hanamusubi-audio-enabled';
 export const BGM_CHECKPOINT_KEY='kikokuno-hanamusubi-bgm-checkpoint';
 
+function playShrineBell(context){
+  const t=context.currentTime;
+  // One distant bronze strike, several decaying partials, no pitch sweep.
+  for(const [hz,volume,decay] of [[586,.023,.94],[837,.012,.71],[1340,.006,.42],[1890,.003,.28]]){
+    const osc=context.createOscillator(),env=context.createGain();
+    osc.type='sine';osc.frequency.value=hz;
+    env.gain.setValueAtTime(.0001,t);
+    env.gain.linearRampToValueAtTime(volume,t+.022);
+    env.gain.exponentialRampToValueAtTime(.0001,t+decay);
+    osc.connect(env);env.connect(context.destination);
+    osc.start(t);osc.stop(t+decay+.01);
+    osc.onended=()=>{osc.disconnect();env.disconnect();};
+  }
+}
+
 function playRooster(context){
   const voice=context.createOscillator(),vibrato=context.createOscillator();
   const pitchDepth=context.createGain(),volume=context.createGain();
@@ -146,6 +161,10 @@ export function makeAudioEngine(trackName,button=null) {
   function se(name){
     const context=audioContext();
     if(!context||context.state!=='running')return;
+    if(name==='shrine-bell'){
+      try{playShrineBell(context);}catch(e){console.warn('SE再生失敗',name,e);}
+      return;
+    }
     if(name==='rooster'){
       try{playRooster(context);}catch(e){console.warn('SE再生失敗',name,e);}
       return;

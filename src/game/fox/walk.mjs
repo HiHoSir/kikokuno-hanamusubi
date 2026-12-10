@@ -1,3 +1,4 @@
+import {ENTRY_ROOF_FOREGROUND} from '../../../data/maps/fox-shrine/entry-foreground.mjs';
 import {segments,createWalk,pointAt,CENTER_ZOOM} from './layout.mjs';
 import {WORLD_SCENE_ZOOM,WORLD_ACTOR_FRAME,WORLD_ACTOR_FOOT} from '../ui/world-scale.mjs';
 import {hizukiWalkDistance} from '../village/movement.mjs';
@@ -50,6 +51,17 @@ async function start(){
    const sy=end?143+(pos.y-355)*.2:Math.max(0,Math.min(art.base.height-h,pos.y-319));
    g.drawImage(art.base,sx,sy,w,h,0,0,W,H);
    player((pos.x-sx)*z,(pos.y-sy)*z,moving);
+   if(r.type==='entry'){
+    // Repaint the solid roof at the exact same projection, in front of the actor.
+    // The lower edge is open so the hero's feet can still be seen under the eaves.
+    g.save();g.beginPath();
+    for(const [i,[x,y]] of ENTRY_ROOF_FOREGROUND.entries()){
+      const px=(x-sx)*z,py=(y-sy)*z;
+      if(i===0)g.moveTo(px,py);else g.lineTo(px,py);
+    }
+    g.closePath();g.clip();
+    g.drawImage(art.base,sx,sy,w,h,0,0,W,H);g.restore();
+   }
   }else{
    const bg=art[r.type],worldW=r.len+90,goal=Math.max(0,Math.min(worldW-W,p.x+45-W/2));
    cam=lastArea!==p.i?goal:cam+(goal-cam)*(1-Math.exp(-dt*19));

@@ -1,0 +1,14 @@
+{
+ "schemaVersion":1,
+ "id":"2026-12-11-fox-shrine-scroll-spirit",
+ "kind":"user-approved",
+ "scopes":["balance"],
+ "affectedFiles":["src/game/battle/rules.mjs"],
+ "readBeforeEditing":["docs/BATTLE_BALANCE.md の敵分布方針","docs/BALANCE_PROGRESSION_CONTRACT.md の確定式","data/maps/field/regional-enemies.mjs の既存妖狐の能力と報酬","data/maps/fox-shrine/encounters.mjs と docs/FOX_PIXEL_MAPS.md の回廊分布"],
+ "previousDesign":"内回廊には妖狐単体、妖狐二体、妖狐と晶殻ヤドカリが現れる。絵巻狐は未公開の試作のみ。",
+ "intendedDifference":"承認済みの絵巻狐の画像を採用し、内回廊に単体・妖狐との混成として追加する。",
+ "impactAnalysis":"内回廊にある既存妖狐の一部を見た目と名称が異なる絵巻狐に置き換える。相当する妖狐の能力と報酬をそのまま使用し、新規の能力値や効果は追加しない。",
+ "preservedBoundaries":"接敵頻度、内回廊の単体四割・複数六割、外・中回廊および祠外の分布、既存戦闘式、セーブと復帰を維持。",
+ "verification":"配信素材の透過と寸法、区画別の全出目、既存編成と合計値の同等性、通常と混成の戦闘を本編ルートで検査。",
+ "userEvidence":{"status":"explicit-user-instruction","date":"2026-12-11","quote":"固有敵用意したい\nこの見た目で採用","source":"こよみとのChatGPT会話、2026-12-11 06:31 JST の依頼と 06:40 JST の採用回答。「絵巻狐を、内回廊だけのランダムエンカウントに入れていい？」の選択肢。"}
+}

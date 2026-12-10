@@ -1358,6 +1358,23 @@
       "approvalNote": "ユーザー指示「オッケー。じゃあこれで分布設定して」。敵分布の試戦から参照。"
     },
     {
+      "id": "enemy-shrine-scroll-spirit-128",
+      "type": "character",
+      "path": "assets/enemies/shrine-scroll-spirit-128.png",
+      "status": "approved",
+      "name": "絵巻狐",
+      "origin": {
+        "kind": "generated-enemy-sprite",
+        "sha256": "7431f013b110392ea1b086ec88c9dba14829933dd29ba155cd8eef131ac93eb2"
+      },
+      "usage": "battle-enemy",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "approvalNote": "内回廊限定の戦闘画面プレビューに対し、ユーザーが「この見た目で採用」を選択。"
+    },
+    {
       "id": "enemy-mist-antler-deer-128",
       "type": "character",
       "path": "assets/enemies/mist-antler-deer-128.png",

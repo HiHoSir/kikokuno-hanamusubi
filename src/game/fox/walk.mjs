@@ -1,3 +1,5 @@
+import {readFoxShortcut,writeFoxShortcut,reachedShortcutAltar,shortcutHint,shortcutTarget,
+ ringShrineBell,drawShortcutGrille,ENTRY_SHORTCUT_GRILLE,ALTAR_SHORTCUT_GRILLE} from './shortcut.mjs?v=fox-shortcut-1';
 import {createShrineTension,createShrineLightPainter,SHRINE_LIGHTS} from './tension.mjs?v=fox-lantern-tension-1';
 import {foxEncounter} from '../../../data/maps/fox-shrine/encounters.mjs?v=fox-formations-1-scroll-spirit-1';
 import {MURAL_SEGMENT,PASSAGE_SEGMENT,PASSAGE_LENGTH,atMuralHatch,muralHatchPoint,OVERLOOK_ENTRY} from '../../../data/maps/fox-shrine/secret.mjs?v=fox-shrine-polish-1';
@@ -6,7 +8,7 @@ import {segments,createWalk,altarStageAt,isOpenFloor,CENTER_ZOOM,pixelStageAt,pi
 import {WORLD_SCENE_ZOOM,WORLD_ACTOR_FRAME,WORLD_ACTOR_FOOT} from '../ui/world-scale.mjs';
 import {hizukiWalkDistance} from '../village/movement.mjs';
 import {readStoryStage} from '../story/chapter-one.mjs';
-import {RESTORE_POSITION_KEY,consumeRestorePosition} from '../save/save-game.mjs?v=fox-overlook-1-gear-set-1-fox-shrine-polish-1-fox-open-floor-1';
+import {RESTORE_POSITION_KEY,consumeRestorePosition} from '../save/save-game.mjs?v=fox-overlook-1-gear-set-1-fox-shrine-polish-1-fox-open-floor-1-fox-shortcut-1';
 import {BATTLE_REQUEST_KEY} from '../battle/rules.mjs?v=fox-overlook-1-gear-set-1-fox-shrine-polish-1';
 
 const cv=document.querySelector('#scene'),g=cv.getContext('2d',{alpha:false});
@@ -70,6 +72,18 @@ async function start(){
  }
  const tension=createShrineTension(p.i,storedTension());
  let fx=tension.tick(p.i,0);
+ let shortcutOpen=readFoxShortcut(),gateAmount=shortcutOpen?1:0;
+ function unlockAtAltar(){
+  if(shortcutOpen||!reachedShortcutAltar(p))return;
+  shortcutOpen=true;writeFoxShortcut(true);autosave();
+  announce('格子が開いた。楼門へ戻る近道が使える。');
+ }
+ function useShortcut(dir){
+  const target=shortcutTarget(p,dir,shortcutOpen&&gateAmount>=.96);
+  if(!target)return false;
+  clear();model.restore(target);dissolve();autosave();
+  return true;
+ }
  function nextEncounter(){return 9+Math.floor(Math.random()*5);}
  function clear(){held.clear();pending=null;}
  function announce(text){notice.value=text;notice.hidden=false;}
@@ -118,6 +132,7 @@ async function start(){
    const sx=clamp(pixel.x-vw/2,geo.width-vw),sy=clamp(pixel.y-204,geo.height-vh);
    g.imageSmoothingEnabled=false;
    g.drawImage(plan,-sx,-sy);
+   drawShortcutGrille(g,plan,ENTRY_SHORTCUT_GRILLE,(x,y)=>[x-sx,y-sy],gateAmount);
    player(pixel.x-sx,pixel.y-sy,moving);
    g.imageSmoothingEnabled=false;
    if(pixel.y<=385){
@@ -133,6 +148,7 @@ async function start(){
    const pos=altarStageAt(p),z=CENTER_ZOOM,w=W/z,h=H/z;
    const sx=530+(pos.x-752)*.4,sy=143+(pos.y-355)*.2;
    g.drawImage(art.base,sx,sy,w,h,0,0,W,H);
+   drawShortcutGrille(g,art.base,ALTAR_SHORTCUT_GRILLE,(x,y)=>[(x-sx)*z,(y-sy)*z],gateAmount);
    paintLight(g,SHRINE_LIGHTS.altar,([x,y])=>({x:(x-sx)*z,y:(y-sy)*z}),fx,reducedMotion.matches,vw,([x])=>(Math.min(367,x>1120?350:359)-sy)*z);
    player((pos.x-sx)*z,(pos.y-sy)*z,moving);
   }else{
@@ -165,7 +181,9 @@ async function start(){
   if(lastArea!==p.i)notice.hidden=true;
   const wayOut=pixel?.view==='overhead'&&pixel.x>=396&&pixel.y<255;
   const backToHall=p.i===12&&p.x<segments[12].len*.3;
-  const label=r.label+(r.gate?'｜第'+r.gate+'の格子':'')+(wayOut?'｜外へ ↓':backToHall?'｜壁画の回廊へ ↑':'');
+  const hint=shortcutOpen?shortcutHint(p):'';
+  const label=r.label+(r.gate?'｜第'+r.gate+'の格子':'')+(hint?'｜'+hint:wayOut?'｜外へ ↓':backToHall?'｜壁画の回廊へ ↑':'');
+  cv.dataset.shortcut=shortcutOpen?(gateAmount>=.96?'open':'opening'):'locked';
   if(area.textContent!==label)area.textContent=label;
   cv.dataset.view=pixel?.view??r.type;
   cv.dataset.segment=String(p.i);cv.dataset.arrived=String(p.i===13&&p.x===r.len);
@@ -183,6 +201,8 @@ async function start(){
   const elapsed=Math.min(40,Math.max(0,now-(lastTime||now)));lastTime=now;
   if(portrait.matches){requestAnimationFrame(frame);return;}
   let moving=false;
+  const previousSegment=p.i;
+  if(shortcutOpen&&!paused)gateAmount=reducedMotion.matches?1:Math.min(1,gateAmount+elapsed/720);
   const input=pending??[...held.values()].at(-1);pending=null;
   if(passage){
    if(input&&!paused&&(input==='up'||input==='down')){
@@ -193,7 +213,7 @@ async function start(){
     if(passage.x<0){backToMural();}
     else {moving=before!==passage.x;p.stride+=Math.abs(passage.x-before);}
    }
-  }else if(input&&!paused&&!passageLoading){
+  }else if(input&&!paused&&!passageLoading&&!useShortcut(input)){
    const from=p.i,r=segments[from];
    const z=WORLD_SCENE_ZOOM,steps=hizukiWalkDistance(elapsed,z)*z*pixelScaleForSegment(p.i);
    const out=model.steer(input,steps);moving=out.moved>0;
@@ -208,9 +228,12 @@ async function start(){
    const before=tension.deepest;
    fx=tension.tick(p.i,paused?0:elapsed/1000);
    if(tension.deepest>before){try{sessionStorage.setItem(tensionKey,String(tension.deepest));}catch{}}
+   if(ringShrineBell(previousSegment,p.i,before,tension.deepest))window.KIKOKU_AUDIO?.se?.('shrine-bell');
    if(cv.dataset.mood!==fx.mood)cv.dataset.mood=fx.mood;
   }
-  draw(elapsed/1000,moving);requestAnimationFrame(frame);
+  draw(elapsed/1000,moving);
+  unlockAtAltar();
+  requestAnimationFrame(frame);
  }
  for(const btn of document.querySelectorAll('[data-dir]')){
   btn.addEventListener('pointerdown',e=>{if(e.button!==0||paused||portrait.matches)return;e.preventDefault();btn.setPointerCapture(e.pointerId);pending=btn.dataset.dir;held.set(e.pointerId,pending);});
@@ -218,6 +241,7 @@ async function start(){
  }
  async function interact(){
   if(paused||portrait.matches||passage||passageLoading)return;
+  if((p.face===1||p.face===0)&&useShortcut(p.face===1?'up':'down'))return;
   if(p.i===13&&p.x===segments[13].len){announce('祭壇の前に立った。');return;}
   if(!atMuralHatch(p,segments[MURAL_SEGMENT].len))return;
   if(!hatchExamined){
@@ -240,6 +264,6 @@ async function start(){
  portrait.addEventListener('change',clear);
  addEventListener('game-menu-open',()=>{paused=true;clear();});
  addEventListener('game-menu-close',()=>{paused=false;});
- load.hidden=true;draw(0,false);autosave();requestAnimationFrame(frame);
+ load.hidden=true;draw(0,false);unlockAtAltar();autosave();requestAnimationFrame(frame);
 }
 if(window.KIKOKU_ROUTE.admitted)start().catch(error=>{load.hidden=false;load.textContent='祠を読み込めませんでした。';console.error(error);});

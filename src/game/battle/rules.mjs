@@ -114,6 +114,9 @@ export function equipmentPreview(player,slot,id){
 export const HERB=Object.freeze({name:'薬草',heal:26});
 export const ENEMIES=Object.freeze({
   ...REGIONAL_ENEMIES,
+  // Approve the new shrine silhouette without introducing new enemy balance.
+  'shrine-scroll-spirit':Object.freeze({...REGIONAL_ENEMIES['ridge-fox'],
+    id:'shrine-scroll-spirit',name:'絵巻狐',asset:'assets/enemies/shrine-scroll-spirit-128.png',pixelArt:true}),
   // Initial field only. These are provisional first-area numbers, not the planned late regions.
   'field-oni':Object.freeze({id:'field-oni',name:'野の小鬼',asset:'assets/enemies/field-oni.png',hp:12,attack:7,defense:2,xp:24,gold:8}),
   // Scripted chamber guardian. This encounter never enters the field pool.

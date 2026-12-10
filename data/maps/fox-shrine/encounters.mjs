@@ -1,7 +1,10 @@
 // The weights are shrine-only. The field's fox-approach remains a separate pool.
 const outer=[[['ridge-fox'],55],[['pass-deer'],45]];
 const middle=[[['tunnel-hermit'],35],[['ridge-fox'],40],[['ridge-fox','tunnel-hermit'],25]];
-const inner=[[['ridge-fox'],40],[['ridge-fox','ridge-fox'],35],[['ridge-fox','tunnel-hermit'],25]];
+// Some fox slots become scroll spirits; the 40/60 solo/pair ratio and
+// the previous lineup sizes and reward budgets are otherwise unchanged.
+const inner=[[['ridge-fox'],28],[['shrine-scroll-spirit'],12],
+ [['ridge-fox','ridge-fox'],25],[['ridge-fox','tunnel-hermit'],25],[['ridge-fox','shrine-scroll-spirit'],10]];
 
 export function foxEncounter(segment,random=Math.random){
  if(!Number.isInteger(segment)||segment<1||segment>12)return null;

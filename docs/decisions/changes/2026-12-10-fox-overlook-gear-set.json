@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-10-fox-overlook-gear-set",
+  "kind": "user-approved",
+  "scopes": ["progression", "balance"],
+  "affectedFiles": ["src/field/walk.mjs", "src/game/battle/rules.mjs"],
+  "readBeforeEditing": [
+    "docs/BALANCE_PROGRESSION_CONTRACT.md の確定B式と個別装備契約",
+    "docs/BATTLE_BALANCE.md の確定ティアと最終戦設計",
+    "docs/MAP_ENEMY_EQUIPMENT_RECONCILIATION.md の配置と未決値",
+    "data/maps/field/terrain.js の既存高台を維持",
+    "data/characters/hizuki-status.json・src/game/battle/rules.mjs と既存同部位の装備値"
+  ],
+  "previousDesign": "九尾の祠右奥のつづらは狐火除けの胴当てのみ。既存の入手フラグはセーブに保存される。",
+  "intendedDifference": "武器・胴・頭・足の一式に拡張。旧フラグを保持し、胴当てを取得済みの場合は再訪で残り三点だけ入手。基本性能は現行同部位の既存品と同じ。",
+  "impactAnalysis": "任意の拾得品のみ追加。店・経路・遭遇や旧装備の数値は変更なし。九尾専用の効果はボス実装と一緒に接続する。",
+  "preservedBoundaries": "B式・成長値・ティア・価格と旧セーブを保つ。入手済みの装着状態を変えない。つづらの重複取得は不可。",
+  "verification": "未取得と胴当て取得済みの両方でつづらを開き、全枠で装着、保存・再開、再取得の拒否を確認。",
+  "userEvidence": {
+    "status": "explicit-user-instruction",
+    "date": "2026-12-10",
+    "quote": "武具という指定だったと思うので、一式が欲しいかな",
+    "source": "こよみとのChatGPT会話、2026-12-10 22:28 JST の訂正。"
+  }
+}

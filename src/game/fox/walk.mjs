@@ -4,8 +4,8 @@ import {segments,createWalk,pointAt,CENTER_ZOOM,pixelStageAt,pixelRoofInFront,pi
 import {WORLD_SCENE_ZOOM,WORLD_ACTOR_FRAME,WORLD_ACTOR_FOOT} from '../ui/world-scale.mjs';
 import {hizukiWalkDistance} from '../village/movement.mjs';
 import {readStoryStage} from '../story/chapter-one.mjs';
-import {RESTORE_POSITION_KEY,consumeRestorePosition} from '../save/save-game.mjs?v=fox-overlook-1';
-import {BATTLE_REQUEST_KEY,chooseEncounter} from '../battle/rules.mjs?v=fox-overlook-1';
+import {RESTORE_POSITION_KEY,consumeRestorePosition} from '../save/save-game.mjs?v=fox-overlook-1-gear-set-1';
+import {BATTLE_REQUEST_KEY,chooseEncounter} from '../battle/rules.mjs?v=fox-overlook-1-gear-set-1';
 
 const cv=document.querySelector('#scene'),g=cv.getContext('2d',{alpha:false});
 const load=document.querySelector('#load'),notice=document.querySelector('#notice'),area=document.querySelector('#area');

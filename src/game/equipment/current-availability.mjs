@@ -3,8 +3,8 @@ import {KOZUENE_ARMORY_STOCK} from '../../../data/maps/kozuene-village/armory.mj
 // A record of *what works today*, not an approval for new prices or tier shops.
 // Individual shop items and the B-v2 tier benchmarks are tracked independently.
 import {
-  ARMORY_STOCK,EQUIPMENT_ITEMS,EQUIPMENT_SLOTS,STARTER_EQUIPMENT,STATUS_V2
-} from '../battle/rules.mjs?v=finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop-fox-overlook-1';
+  ARMORY_STOCK,FOX_SET_GEAR,EQUIPMENT_ITEMS,EQUIPMENT_SLOTS,STARTER_EQUIPMENT,STATUS_V2
+} from '../battle/rules.mjs?v=finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop-fox-overlook-1-gear-set-1';
 import {SHIOMACHI_ARMORY_STOCK} from '../../../data/maps/shiomachi-village/armory.mjs';
 
 const itemRow=(item,{availability,location,action})=>Object.freeze({
@@ -30,7 +30,7 @@ export const EXISTING_EQUIPMENT_CATALOG=Object.freeze([
   ...startItems,...hozukiItems,...shiomachiItems,
   ...KOZUENE_ARMORY_STOCK.map(item=>itemRow(item,{availability:'in-game',location:'kozuene',action:'purchase'})),
   itemRow(EQUIPMENT_ITEMS['forest-gaiters'],{availability:'in-game',location:'forest',action:'find'}),
-  itemRow(EQUIPMENT_ITEMS['fox-charm-armor'],{availability:'in-game',location:'fox-overlook',action:'find'})
+  ...FOX_SET_GEAR.map(item=>itemRow(item,{availability:'in-game',location:'fox-overlook',action:'find'}))
 ]);
 
 // Each entry corresponds to an existing area and its current equipment sources.
@@ -56,7 +56,7 @@ export const EXISTING_EQUIPMENT_LOCATIONS=Object.freeze([
   Object.freeze({id:'forest',name:'忘れの森',availability:'in-game',enteredFrom:'field',
     gameplayConnected:true,note:'北東の花の根元で脚絆を一度だけ拾える。'}),
   Object.freeze({id:'fox-overlook',name:'九尾の祠の高台',availability:'in-game',enteredFrom:'mural-passage',gameplayConnected:true,
-    note:'隠し階段から到達できる高台で、胴当てを一度だけ入手できる。'})
+    note:'隠し階段から到達できる高台で、武具一式を一度だけ入手できる。'})
 ]);
 
 export function existingEquipmentAt(locationId){

@@ -1,4 +1,4 @@
-import {FOX_ARMOR_CACHE} from '../../../data/maps/fox-shrine/secret.mjs';
+import {FOX_ARMOR_CACHE,FOX_SET_CACHE} from '../../../data/maps/fox-shrine/secret.mjs?v=fox-gear-set-1';
 import {ARTS,findArt} from './arts.mjs';
 import {KOZUENE_ARMORY_STOCK} from '../../../data/maps/kozuene-village/armory.mjs';
 import {forestCache,forestGaiters} from '../../../data/maps/forest/finds.mjs';
@@ -14,7 +14,7 @@ import {SHIOMACHI_ARMORY_STOCK} from '../../../data/maps/shiomachi-village/armor
 import {CAVE_BOSS_ID} from '../../../data/maps/cave/floors.mjs?v=guardian-1-tunnel-puzzle-1-tunnel-floors-1';
 
 export const PLAYER_KEY='kikokuno-hanamusubi-battle-player';
-const FINDS={...VILLAGE_FINDS,...CAVE_FINDS,[forestCache.id]:forestCache,[FOX_ARMOR_CACHE.id]:FOX_ARMOR_CACHE};
+const FINDS={...VILLAGE_FINDS,...CAVE_FINDS,[forestCache.id]:forestCache,[FOX_ARMOR_CACHE.id]:FOX_ARMOR_CACHE,[FOX_SET_CACHE.id]:FOX_SET_CACHE};
 export const BATTLE_REQUEST_KEY='kikokuno-hanamusubi-battle-request';
 export const FIELD_RETURN_KEY='kikokuno-hanamusubi-battle-field-return';
 export const STATUS_V2=Object.freeze({
@@ -76,13 +76,18 @@ export const FOOD_ITEMS=Object.freeze({
 // The historical T0–T6 aggregate table above remains unchanged for reference.
 export const EQUIPMENT_SLOTS=Object.freeze({weapon:'武器',body:'胴',head:'頭',feet:'足'});
 export const STARTER_EQUIPMENT=Object.freeze({weapon:'starter-weapon',body:'starter-body',head:null,feet:null});
-// Same base protection as the existing upper-region body armor. The ward
-// names the authored purpose; the final boss/its arts are not yet connected.
-export const FOX_ARMOR=Object.freeze({...KOZUENE_ARMORY_STOCK.find(o=>o.id==='kozuene-bark-armor'),
- id:FOX_ARMOR_CACHE.equipment,name:'狐火除けの胴当て',price:null,ward:'nine-tail-arts'});
+// Reuse the currently available base stats by slot. Named ward/weapon tags
+// reserve the intended matchup; the final boss and its arts are not yet connected.
+const cacheGear=(base,id,name,attributes)=>Object.freeze({...base,id,name,price:null,...attributes});
+export const FOX_SET_GEAR=Object.freeze([
+ cacheGear(SHIOMACHI_ARMORY_STOCK.find(o=>o.id==='shiomachi-tide-blade'),FOX_SET_CACHE.equipmentSet[0],'狐火祓いの太刀',{matchup:'nine-tail'}),
+ cacheGear(KOZUENE_ARMORY_STOCK.find(o=>o.id==='kozuene-bark-armor'),FOX_SET_CACHE.equipmentSet[1],'狐火除けの胴当て',{ward:'nine-tail-arts'}),
+ cacheGear(SHIOMACHI_ARMORY_STOCK.find(o=>o.id==='shiomachi-wave-helm'),FOX_SET_CACHE.equipmentSet[2],'狐火除けの鉢金',{}),
+ cacheGear(forestGaiters,FOX_SET_CACHE.equipmentSet[3],'狐火除けの脚絆',{})
+]);
 export const EQUIPMENT_ITEMS=Object.freeze({
  [forestGaiters.id]:forestGaiters,
- [FOX_ARMOR.id]:FOX_ARMOR,
+ ...Object.fromEntries(FOX_SET_GEAR.map(item=>[item.id,item])),
  'starter-weapon':Object.freeze({id:'starter-weapon',name:'手持ちの刀',slot:'weapon',attack:0,defense:0,price:null}),
  'starter-body':Object.freeze({id:'starter-body',name:'緋月の旅装',slot:'body',attack:0,defense:0,price:null}),
  wakizashi:Object.freeze({id:'wakizashi',name:'脇差',slot:'weapon',attack:4,defense:0,price:40}),
@@ -135,7 +140,7 @@ export function normalizePlayer(input={}){
   for(const item of ARMORY_STOCK){
    inventory[item.id]=migrateBundle?1:clamp(nonNegative(input?.equipmentInventory?.[item.id],0),0,1);
   }
-  for(const item of [...SHIOMACHI_ARMORY_STOCK,...KOZUENE_ARMORY_STOCK,forestGaiters,FOX_ARMOR]){
+  for(const item of [...SHIOMACHI_ARMORY_STOCK,...KOZUENE_ARMORY_STOCK,forestGaiters,...FOX_SET_GEAR]){
    inventory[item.id]=clamp(nonNegative(input?.equipmentInventory?.[item.id],0),0,1);
   }
   const equippedBundle=migrateBundle&&equipmentTier==='T1';
@@ -197,6 +202,15 @@ export function collectFind(player,id){
   if(site.message){
     hero.foundItems.push(id);
     return {accepted:true,player:hero,message:site.message};
+  }
+  if(site.equipmentSet){
+    const missing=site.equipmentSet.filter(gear=>!hero.equipmentInventory[gear]);
+    for(const gear of missing)hero.equipmentInventory[gear]=1;
+    hero.foundItems.push(id);
+    const message=missing.length===site.equipmentSet.length
+      ?'武具一式を見つけた！ 太刀・胴当て・鉢金・脚絆。'
+      :missing.length?'残りの武具'+missing.length+'点を見つけた！':'武具はすでに揃っている。';
+    return {accepted:true,player:hero,message};
   }
   let name;
   if(site.equipment){

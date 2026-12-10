@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-10-fox-shrine-route",
+  "kind": "user-approved",
+  "scopes": ["progression"],
+  "affectedFiles": ["src/field/walk.mjs"],
+  "readBeforeEditing": ["docs/MAP_ENEMY_EQUIPMENT_RECONCILIATION.md の九尾の祠への順路と未接続部分を確認", "src/field/walk.mjs の既存の接触入場と帰還を確認"],
+  "previousDesign": "既定のフィールド上に九尾の祠マーカーがあるが、本編シーンへの接触入場は未接続。",
+  "intendedDifference": "既存の地形と位置のまま、回廊と祭壇前を本編に接続。フィールド地点は戦闘敗北時の宿選択にも渡す。",
+  "impactAnalysis": "通常遭遇は既存の参道用プールを使う。祭壇前で歩行を止め、奥への回り込みは行わない。",
+  "preservedBoundaries": "装備・価格・戦闘値・フィールド地形は変更しない。別案の灯籠パズルと未承認の結末は導入しない。",
+  "verification": "npm test、実ブラウザのフィールド入口からの入場、祭壇への歩行、本編戦闘への遷移と座標復帰。",
+  "userEvidence": {
+    "status": "explicit-user-instruction",
+    "date": "2026-12-10",
+    "quote": "おっけー。ここ歩かせてみたい\nいや、本編でね。",
+    "source": "2026-12-10 本人のDotチャット 17:41・17:45 JST の連続した指示"
+  }
+}

@@ -1,3 +1,4 @@
+import {createShrineTension,createShrineLightPainter,SHRINE_LIGHTS} from './tension.mjs?v=fox-lantern-tension-1';
 import {foxEncounter} from '../../../data/maps/fox-shrine/encounters.mjs?v=fox-formations-1-scroll-spirit-1';
 import {MURAL_SEGMENT,PASSAGE_SEGMENT,PASSAGE_LENGTH,atMuralHatch,muralHatchPoint,OVERLOOK_ENTRY} from '../../../data/maps/fox-shrine/secret.mjs?v=fox-shrine-polish-1';
 import {drawPassage,loadPassageArt} from './passage-art.mjs';
@@ -58,6 +59,17 @@ async function start(){
   passageArt=await loadPassageArt(root);
   putAtMural();hatchExamined=true;passage={x:restored.x,face:restored.face===1?1:0};
  }else model.restore(restored);
+ const tensionKey='kikokuno-fox-shrine-light-seen';
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ const paintLight=createShrineLightPainter();
+ function storedTension(){
+  try{
+   if(!restored){sessionStorage.removeItem(tensionKey);return 0;}
+   return Number(sessionStorage.getItem(tensionKey))||0;
+  }catch{return 0;}
+ }
+ const tension=createShrineTension(p.i,storedTension());
+ let fx=tension.tick(p.i,0);
  function nextEncounter(){return 9+Math.floor(Math.random()*5);}
  function clear(){held.clear();pending=null;}
  function announce(text){notice.value=text;notice.hidden=false;}
@@ -115,11 +127,13 @@ async function start(){
   }else if(pixel?.view==='gallery'){
    g.imageSmoothingEnabled=false;
    g.drawImage(art.gallery,0,0);
+   paintLight(g,SHRINE_LIGHTS.gallery,([x,y])=>({x,y}),fx,reducedMotion.matches,vw,256);
    player(pixel.x,pixel.y,moving);
   }else if(p.i>=12){
    const pos=altarStageAt(p),z=CENTER_ZOOM,w=W/z,h=H/z;
    const sx=530+(pos.x-752)*.4,sy=143+(pos.y-355)*.2;
    g.drawImage(art.base,sx,sy,w,h,0,0,W,H);
+   paintLight(g,SHRINE_LIGHTS.altar,([x,y])=>({x:(x-sx)*z,y:(y-sy)*z}),fx,reducedMotion.matches,vw,([x])=>(Math.min(367,x>1120?350:359)-sy)*z);
    player((pos.x-sx)*z,(pos.y-sy)*z,moving);
   }else{
    const bg=art[r.type],worldW=r.len+90,goal=Math.max(0,Math.min(worldW-W,sideScreenX(r,p.x)-W/2));
@@ -131,6 +145,7 @@ async function start(){
    g.drawImage(bg,sx,floor,sw,bg.height-floor,-cam,301,worldW,44);
    const dark=g.createLinearGradient(0,324,0,376);dark.addColorStop(0,'#140d1200');dark.addColorStop(.58,'#120c11');dark.addColorStop(1,'#100c11');
    g.fillStyle=dark;g.fillRect(0,324,W,70);
+   paintLight(g,SHRINE_LIGHTS[r.type],([x,y])=>({x:(x-sx)/sw*worldW-cam,y:y/floor*301}),fx,reducedMotion.matches,vw,318);
    if(r.type==='mural'){
     // A faint join in the floor is all that's visible on first arrival.
     const x=sideScreenX(r,muralHatchPoint(r.len))-cam;
@@ -188,6 +203,12 @@ async function start(){
     encounterDistance-=(out.moved/r.len)*r.gridSteps;
     if(encounterDistance<=0){encounter();return;}
    }
+  }
+  if(!passage){
+   const before=tension.deepest;
+   fx=tension.tick(p.i,paused?0:elapsed/1000);
+   if(tension.deepest>before){try{sessionStorage.setItem(tensionKey,String(tension.deepest));}catch{}}
+   if(cv.dataset.mood!==fx.mood)cv.dataset.mood=fx.mood;
   }
   draw(elapsed/1000,moving);requestAnimationFrame(frame);
  }

@@ -12,7 +12,7 @@ export const segments=path.map(([a,b,,points],i)=>{
  for(let j=1;j<coords.length;j++)distance[j]=distance[j-1]+Math.hypot(coords[j].x-coords[j-1].x,coords[j].y-coords[j-1].y)*scale;
  const grid=Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);
  const len=['entry','altar'].includes(type)?distance.at(-1):Math.min(980,Math.max(762,515+grid*14));
- return {type,gate,len,gridSteps:grid,coords,distance,label:labels[i],forward:i===0?'up':i===13?'left':'right',encounters:i>0&&i<13};
+ return {type,gate,len,gridSteps:grid,coords,distance,label:labels[i],pixelView:i<2?'overhead':i===2?'gallery':undefined,forward:i===0?'up':([1,2,13].includes(i)?'left':'right'),encounters:i>0&&i<13};
 });
 
 export function pointAt({i,x}){
@@ -46,4 +46,25 @@ export function createWalk(){
   return {moved,changed:state.i!==initial,exit};
  }
  return {state,restore,advance,position:()=>({x:state.x,y:state.i,face:state.face})};
+}
+
+// New 2D artwork shares a single overhead coordinate space until the first side-view
+// entrance. Keep segment IDs/lengths because both saves and battle returns use them.
+export const PIXEL_VIEWPORT=Object.freeze([720,348]);
+export const PIXEL_OVERHEAD=Object.freeze({width:798,height:585,entryX:78,entryY:237,joinY:253,blend:12});
+const pixelRoutes=[
+ {view:'overhead',from:[438,550],to:[438,203]},
+ {view:'overhead',from:[438,203],to:[15,203]},
+ {view:'gallery',from:[694,266],to:[24,266]}
+];
+export function pixelStageAt({i,x}){
+ const r=pixelRoutes[i];
+ if(!r)return null;
+ const u=Math.max(0,Math.min(1,x/segments[i].len));
+ return {view:r.view,x:r.from[0]+(r.to[0]-r.from[0])*u,y:r.from[1]+(r.to[1]-r.from[1])*u};
+}
+export function pixelRoofInFront({view,y}){return view==='overhead'&&y<=365;}
+export function pixelScaleForSegment(i){
+ const r=pixelRoutes[i];
+ return r?segments[i].len/Math.hypot(r.to[0]-r.from[0],r.to[1]-r.from[1]):1;
 }

@@ -1,5 +1,4 @@
-import {ENTRY_ROOF_FOREGROUND} from '../../../data/maps/fox-shrine/entry-foreground.mjs';
-import {segments,createWalk,pointAt,CENTER_ZOOM} from './layout.mjs';
+import {segments,createWalk,pointAt,CENTER_ZOOM,pixelStageAt,pixelRoofInFront,pixelScaleForSegment,PIXEL_VIEWPORT,PIXEL_OVERHEAD} from './layout.mjs?v=kyubi-pixel-maps-1';
 import {WORLD_SCENE_ZOOM,WORLD_ACTOR_FRAME,WORLD_ACTOR_FOOT} from '../ui/world-scale.mjs';
 import {hizukiWalkDistance} from '../village/movement.mjs';
 import {readStoryStage} from '../story/chapter-one.mjs';
@@ -15,6 +14,12 @@ const paths={
  corridor:'assets/fox-shrine/corridor-1254x604.webp',grille:'assets/fox-shrine/grille-1254x617.webp',
  hero:'assets/characters/hizuki/walk-4dir-80x112.png'
 };
+const pixelFiles={
+ entry:'entry-overhead-720x348',turn:'first-grille-overhead-720x348',gallery:'outer-gallery-side-720x348',
+ entryRoof:'entry-roof-occlusion-720x348',leftPost:'entry-left-post-occlusion-720x348',
+ rightPost:'entry-right-post-occlusion-720x348'
+};
+for(const [key,name] of Object.entries(pixelFiles))paths[key]='assets/fox-shrine/'+name+'.webp';
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
 const reverse={up:'down',left:'right',right:'left'};
 
@@ -22,6 +27,24 @@ async function start(){
  const art=Object.fromEntries(await Promise.all(Object.entries(paths).map(async ([key,path])=>{
   const img=new Image();img.src=new URL(path,root).href;await img.decode();return [key,img];
  })));
+ // The two overhead plates overlap. The turn supplies the north end and the
+ // entrance supplies the actual roof. The edge is blended once, not per frame.
+ const geo=PIXEL_OVERHEAD;
+ const plan=document.createElement('canvas');plan.width=geo.width;plan.height=geo.height;
+ const paint=plan.getContext('2d',{alpha:false});
+ paint.fillStyle='#080915';paint.fillRect(0,0,geo.width,geo.height);
+ paint.drawImage(art.turn,0,0);
+ // Widen the empty cave void without a visible image boundary on the right.
+ paint.drawImage(art.turn,719,0,1,348,720,0,geo.width-720,348);
+ paint.drawImage(art.entry,0,geo.joinY-geo.entryY,1,348+geo.entryY-geo.joinY,
+  0,geo.joinY,geo.entryX,348+geo.entryY-geo.joinY);
+ paint.drawImage(art.entry,0,geo.joinY-geo.entryY,720,348+geo.entryY-geo.joinY,
+  geo.entryX,geo.joinY,720,348+geo.entryY-geo.joinY);
+ for(let y=geo.joinY-geo.blend;y<geo.joinY;y++){
+  paint.globalAlpha=(y-geo.joinY+geo.blend)/geo.blend;
+  paint.drawImage(art.entry,0,y-geo.entryY,720,1,geo.entryX,y,720,1);
+ }
+ paint.globalAlpha=1;
  const model=createWalk(),p=model.state,held=new Map(),portrait=matchMedia('(orientation: portrait)');
  let cam=0,lastArea=-1,lastTime=0,pending=null,paused=false,leaving=false,encounterDistance=nextEncounter();
  const quest=readStoryStage(),restored=consumeRestorePosition('fox'); model.restore(restored);
@@ -41,27 +64,31 @@ async function start(){
   const rect=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
   const width=Math.max(1,Math.round(rect.width*dpr)),height=Math.max(1,Math.round(rect.height*dpr));
   if(cv.width!==width||cv.height!==height){cv.width=width;cv.height=height;}
-  const scale=Math.min(width/W,height/H),left=(width-W*scale)/2,top=(height-H*scale)/2;
+  const r=segments[p.i],pixel=pixelStageAt(p);
+  const [vw,vh]=pixel?PIXEL_VIEWPORT:[W,H];
+  const scale=Math.min(width/vw,height/vh),left=(width-vw*scale)/2,top=(height-vh*scale)/2;
   g.resetTransform();g.fillStyle='#100d13';g.fillRect(0,0,width,height);
-  g.setTransform(scale,0,0,scale,left,top);g.save();g.beginPath();g.rect(0,0,W,H);g.clip();
-  const r=segments[p.i];
-  if(r.type==='entry'||r.type==='altar'){
-   const pos=pointAt(p),end=r.type==='altar',z=end?CENTER_ZOOM:W/1070,w=W/z,h=H/z;
-   const sx=end?530+(pos.x-752)*.4:Math.max(0,Math.min(art.base.width-w,pos.x-w/2));
-   const sy=end?143+(pos.y-355)*.2:Math.max(0,Math.min(art.base.height-h,pos.y-319));
+  g.setTransform(scale,0,0,scale,left,top);g.save();g.beginPath();g.rect(0,0,vw,vh);g.clip();
+  if(pixel?.view==='overhead'){
+   const clamp=(v,max)=>Math.round(Math.max(0,Math.min(max,v)));
+   const sx=clamp(pixel.x-vw/2,geo.width-vw),sy=clamp(pixel.y-204,geo.height-vh);
+   g.imageSmoothingEnabled=false;
+   g.drawImage(plan,-sx,-sy);
+   player(pixel.x-sx,pixel.y-sy,moving);
+   g.imageSmoothingEnabled=false;
+   if(pixel.y<=385){
+    for(const post of [art.leftPost,art.rightPost])g.drawImage(post,geo.entryX-sx,geo.entryY-sy);
+   }
+   if(pixelRoofInFront(pixel))g.drawImage(art.entryRoof,geo.entryX-sx,geo.entryY-sy);
+  }else if(pixel?.view==='gallery'){
+   g.imageSmoothingEnabled=false;
+   g.drawImage(art.gallery,0,0);
+   player(pixel.x,pixel.y,moving);
+  }else if(r.type==='altar'){
+   const pos=pointAt(p),z=CENTER_ZOOM,w=W/z,h=H/z;
+   const sx=530+(pos.x-752)*.4,sy=143+(pos.y-355)*.2;
    g.drawImage(art.base,sx,sy,w,h,0,0,W,H);
    player((pos.x-sx)*z,(pos.y-sy)*z,moving);
-   if(r.type==='entry'){
-    // Repaint the solid roof at the exact same projection, in front of the actor.
-    // The lower edge is open so the hero's feet can still be seen under the eaves.
-    g.save();g.beginPath();
-    for(const [i,[x,y]] of ENTRY_ROOF_FOREGROUND.entries()){
-      const px=(x-sx)*z,py=(y-sy)*z;
-      if(i===0)g.moveTo(px,py);else g.lineTo(px,py);
-    }
-    g.closePath();g.clip();
-    g.drawImage(art.base,sx,sy,w,h,0,0,W,H);g.restore();
-   }
   }else{
    const bg=art[r.type],worldW=r.len+90,goal=Math.max(0,Math.min(worldW-W,p.x+45-W/2));
    cam=lastArea!==p.i?goal:cam+(goal-cam)*(1-Math.exp(-dt*19));
@@ -82,6 +109,7 @@ async function start(){
   }
   g.restore();
   if(lastArea!==p.i){area.textContent=r.label+(r.gate?'｜第'+r.gate+'の格子':'');notice.hidden=true;}
+  cv.dataset.view=pixel?.view??r.type;
   cv.dataset.segment=String(p.i);cv.dataset.arrived=String(p.i===13&&p.x===r.len);
   lastArea=p.i;
  }
@@ -99,10 +127,10 @@ async function start(){
   if(input&&!paused){
    const r=segments[p.i],dir=input===r.forward?1:input===reverse[r.forward]?-1:0;
    if(dir){
-    const z=WORLD_SCENE_ZOOM,steps=hizukiWalkDistance(elapsed,z)*z;
+    const z=WORLD_SCENE_ZOOM,steps=hizukiWalkDistance(elapsed,z)*z*pixelScaleForSegment(p.i);
     const out=model.advance(dir,steps);moving=out.moved>0;
     if(out.exit){leaving=true;window.KIKOKU_ROUTE.go(new URL('../../field/?from=fox',import.meta.url));return;}
-    if(out.changed)clear();
+    if(out.changed&&r.forward!==segments[p.i].forward)clear();
     if(moving&&!out.changed&&r.encounters&&quest==='fox'){
      encounterDistance-=(out.moved/r.len)*r.gridSteps;
      if(encounterDistance<=0){encounter();return;}

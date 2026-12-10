@@ -1,8 +1,10 @@
+import {FOX_ARMOR_CACHE,isOverlookPoint,overlookAction,PASSAGE_LENGTH,PASSAGE_SEGMENT} from '../../data/maps/fox-shrine/secret.mjs';
+import {foxOverlookProps} from './fox-overlook-art.mjs';
 import {createVillageShop} from '../game/interiors/shop.mjs?v=field-rest-stops-1';
-import {contact, createFieldRenderer, fieldStep, loadFieldArt, villageArrival, fieldExitPosition, world} from './runtime.mjs?v=shared-field-entrances-1-mountain-tunnel-1-ff-area-1-waterfall-1-kyubi-1';
+import {contact, createFieldRenderer, fieldStep, loadFieldArt, villageArrival, fieldExitPosition, world} from './runtime.mjs?v=shared-field-entrances-1-mountain-tunnel-1-ff-area-1-waterfall-1-kyubi-1-fox-overlook';
 import {FIELD_PLACE_ROUTES} from './landmarks.mjs?v=1-mountain-tunnel-1-ff-area-1-waterfall-1-kyubi-1';
-import {BATTLE_REQUEST_KEY,FIELD_RETURN_KEY,chooseFieldEncounter,readPlayer,savePlayer} from '../game/battle/rules.mjs?v=equipment-4slots-2-cave-quest-1-finds-1-guardian-1-regional-1-pools-1-forest-palettes-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop';
-import {consumeRestorePosition} from '../game/save/save-game.mjs?v=save-slots-1-cave-quest-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1';
+import {BATTLE_REQUEST_KEY,FIELD_RETURN_KEY,chooseFieldEncounter,collectFind,readPlayer,savePlayer} from '../game/battle/rules.mjs?v=equipment-4slots-2-cave-quest-1-finds-1-guardian-1-regional-1-pools-1-forest-palettes-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop-fox-overlook-1';
+import {RESTORE_POSITION_KEY,consumeRestorePosition} from '../game/save/save-game.mjs?v=save-slots-1-cave-quest-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1-fox-overlook-1';
 
 const scene = document.querySelector('#scene');
 const load = document.querySelector('#load');
@@ -62,10 +64,11 @@ async function start() {
   const [x,y]=fromLandmark?fieldExitPosition(from):
     from==='battle'?battleReturnPosition():villageArrival();
   const resumed=consumeRestorePosition('field');
-  const safeResume=resumed&&canResumeFieldAt(resumed.x,resumed.y);
+  const overlook=Boolean(resumed?.foxCache&&isOverlookPoint(resumed.x,resumed.y)&&world.walkable(resumed.x,resumed.y));
+  const safeResume=resumed&&(overlook||canResumeFieldAt(resumed.x,resumed.y));
   // Saves made before this gate can be on the far bank. Place those
   // checkpoints on the near side so the tool remains reachable.
-  const gatedResume=resumed&&world.bridgeRockCell&&!world.mapData.bridgeRockCleared&&
+  const gatedResume=resumed&&!overlook&&world.bridgeRockCell&&!world.mapData.bridgeRockCleared&&
     !world.mapData.travelReachable.has(Math.floor(resumed.x/32)+','+Math.floor(resumed.y/32));
   const nearBank=world.bridgeRockCell&&world.bridgeRockCell.map((cell,index)=>cell*32+16+index*32);
   const state = {x:gatedResume?nearBank[0]:safeResume?resumed.x:x,
@@ -92,7 +95,14 @@ async function start() {
     }catch{}
     window.KIKOKU_ROUTE.go(new URL('../game/battle/', import.meta.url));
   }
-  const render = createFieldRenderer(scene.getContext('2d', {alpha: false}), art);
+  let opened=overlook&&readPlayer().foundItems.includes(FOX_ARMOR_CACHE.id);
+  if(overlook){
+    document.title='九尾の祠の高台｜鬼哭の花結び';
+    document.querySelector('.viewport').setAttribute('aria-label','九尾の祠の高台');
+    scene.dataset.foxOverlook='true';
+  }
+  const render = createFieldRenderer(scene.getContext('2d', {alpha: false}),art,
+    overlook?foxOverlookProps(()=>opened):[]);
   let phase = 0;
   let lastWaterFrame = -1;
   // The menu and rotation gate cover the world. Keep logical movement state
@@ -131,7 +141,7 @@ async function start() {
       state.column = 0;
       updatePosition();
       const destination=contact(state.x,state.y);
-      if(Object.hasOwn(FIELD_PLACE_ROUTES,destination)&&contact(completed.x,completed.y)!==destination){
+      if(!overlook&&Object.hasOwn(FIELD_PLACE_ROUTES,destination)&&contact(completed.x,completed.y)!==destination){
         // Show the landed pose before covering the field. Movement within
         // the same marker never retriggers entry after returning to it.
         clearInput();
@@ -139,14 +149,14 @@ async function start() {
         requestAnimationFrame(()=>enterFieldPlace(destination));
         return;
       }
-      const rest=world.restStopAt(state.x,state.y);
+      const rest=overlook?null:world.restStopAt(state.x,state.y);
       if(rest&&world.restStopAt(completed.x,completed.y)?.id!==rest.id){
         clearInput();openRestStop(rest);
       }
       // Enter battle only after several completed, walkable wilderness steps.
       // Do not trigger on scripted entrances or during a ladder traversal.
       walkedSteps++;
-      if(walkedSteps>=encounterAfter && !destination && !rest && !wasLadder && world.tileAt(state.x,state.y)!=='bridge'){
+      if(!overlook&&walkedSteps>=encounterAfter && !destination && !rest && !wasLadder && world.tileAt(state.x,state.y)!=='bridge'){
         startBattle();
         return;
       }
@@ -157,7 +167,8 @@ async function start() {
       const [dx, dy, row] = directions[direction];
       dirty ||= state.row !== row;
       state.row = row;
-      const next = fieldStep(state, dx, dy, startAt);
+      const allow=!overlook||isOverlookPoint(state.x+dx*world.tileSize,state.y+dy*world.tileSize);
+      const next = allow?fieldStep(state, dx, dy, startAt):null;
       if (next) {
         Object.assign(state, next);
         if (state.ladder) state.row = 1;
@@ -177,9 +188,32 @@ async function start() {
     requestAnimationFrame(frame);
   }
 
-  document.querySelector('#action-a')?.addEventListener('click',()=>{
+  const actionA=document.querySelector('#action-a');
+  function overlookNotice(text){
+    const notice=document.querySelector('#field-notice');
+    notice.textContent=text;notice.hidden=false;
+    clearTimeout(notice.hideTimer);notice.hideTimer=setTimeout(()=>{notice.hidden=true;},3500);
+  }
+  actionA?.addEventListener('click',()=>{
     if(shop.active){confirmShop();return;}
-    if(menuPaused)return;
+    if(menuPaused||portraitMedia.matches)return;
+    if(overlook){
+      if(state.motion)return;
+      const action=overlookAction(state);
+      if(action==='hatch'){
+        clearInput();
+        sessionStorage.setItem(RESTORE_POSITION_KEY,JSON.stringify({scene:'fox',position:{x:PASSAGE_LENGTH-2,y:PASSAGE_SEGMENT,face:0}}));
+        window.KIKOKU_ROUTE.go(new URL('../game/fox/?from=overlook',import.meta.url));
+      }else if(action==='chest'){
+        const result=collectFind(readPlayer(),FOX_ARMOR_CACHE.id);
+        if(result.accepted){
+          savePlayer(result.player);
+          opened=true;lastWaterFrame=-1;window.parent?.KIKOKU_GAME?.autosave?.(window);
+        }
+        overlookNotice(result.accepted?result.message:'つづらは空だ。');
+      }
+      return;
+    }
     const front=Object.values(directions).find(([, ,row])=>row===state.row);
     if(!state.motion&&openRestStop(world.restStopAt(state.x,state.y)||world.restStopAt(state.x+front[0]*32,state.y+front[1]*32)))return;
     if(!state.motion&&world.bridgeRockCell&&!world.mapData.bridgeRockCleared&&
@@ -227,6 +261,9 @@ async function start() {
       return;
     }
     if(menuPaused)return;
+    if(overlook&&!event.repeat&&['Enter',' ','z','Z'].includes(event.key)&&!event.target?.closest?.('button')){
+      event.preventDefault();actionA?.click();return;
+    }
     if (!direction || event.metaKey || event.ctrlKey || event.altKey) return;
     event.preventDefault();
     if (!event.repeat) setInput(event.key, direction);
@@ -239,8 +276,9 @@ async function start() {
   updatePosition();
   render(state, performance.now());
   load.hidden = true;
-  window.KIKOKU_SAVE_SNAPSHOT=()=>({scene:'field',position:{x:state.x,y:state.y,row:state.row}});
+  window.KIKOKU_SAVE_SNAPSHOT=()=>({scene:'field',position:{x:state.x,y:state.y,row:state.row,...(overlook?{foxCache:true}:{})}});
   window.parent?.KIKOKU_GAME?.autosave?.(window);
+  if(overlook)overlookNotice('祠の右奥の高台。石の階段から回廊へ戻れる。');
   requestAnimationFrame(frame);
 }
 

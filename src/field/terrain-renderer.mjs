@@ -50,14 +50,14 @@ function createTreeOcclusion(landscape,hero){
  };
 }
 
-export function createFieldTerrainRenderer(map,drawHero,art,hero){
+export function createFieldTerrainRenderer(map,drawHero,art,hero,props=[]){
  const landscape=window.YK_LANDSCAPE,elevation=window.YK_ELEVATION;
- const objects=landscape.objects(map).map(o=>{
+ const objects=[...landscape.objects(map),...props].map(o=>{
   const foot=o.foot??o.y;
   const center=o.x+o.width/2;
   const level=o.supportHeight??elevation.height(map,center,foot-1);
   return {...o,foot,center,projectedFoot:terrainY(foot,level)};
- });
+ }).sort((a,b)=>a.foot-b.foot);
  const markerDepths=new Map(objects.filter(fieldMarkerPlace).flatMap(o=>
   (o.contactTiles??[]).map(cell=>[cell.join(','),o.foot])));
  const overlapsHero=createTreeOcclusion(landscape,hero);
@@ -176,14 +176,15 @@ export function createFieldTerrainRenderer(map,drawHero,art,hero){
    const foot=o.foot;
    if(!player&&(playerDepth<foot||(playerDepth===foot&&markerDepth===undefined))){drawPlayer();player=true;}
    const p=landscape.project(o.center,o.projectedFoot,cam,zoom);
-   if(!p||!landscape.specs[o.kind])continue;
+   if(!p||(!o.draw&&!landscape.specs[o.kind]))continue;
    const w=o.width*p.scale,h=o.height*p.scale,x=p.x-w/2,y=p.y-h;
    if(x+w<=0||x>=viewWidth||y>=height||p.y<=136)continue;
    const fadeTree=player&&playerPosition&&treeKinds.has(o.kind)
     &&overlapsHero(o.kind,x,y,w,h,playerPosition);
    c.globalAlpha=Math.min(1,Math.max(0,(p.y-136)/70))*(fadeTree?treeOverlapAlpha:1);
    const clipped=clipSprite(x,y,w,h,foot);
-   landscape.drawAsset(c,o.kind,x,y,w,h);
+   if(o.draw)o.draw(c,x,y,w,h);
+   else landscape.drawAsset(c,o.kind,x,y,w,h);
    if(clipped)c.restore();
    c.globalAlpha=1;
   }

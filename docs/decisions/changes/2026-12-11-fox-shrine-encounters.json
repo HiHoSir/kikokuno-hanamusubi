@@ -1,0 +1,14 @@
+{
+ "schemaVersion":1,
+ "id":"2026-12-11-fox-shrine-encounters",
+ "kind":"user-approved",
+ "scopes":["balance"],
+ "affectedFiles":["src/game/battle/rules.mjs"],
+ "readBeforeEditing":["docs/BALANCE_PROGRESSION_CONTRACT.md の攻守式と終盤の段の目安","docs/BATTLE_BALANCE.md の敵分布方針","data/maps/field/encounter-pools.mjs と regional-enemies.mjs の既存の分布と能力値","src/game/fox/layout.mjs の既存の区画と戦闘発生境界"],
+ "previousDesign":"九尾の祠の内部でもフィールドの祠周辺と同じ妖狐1体のみだった。",
+ "intendedDifference":"祠の外・中・内で通常遭遇を描き分け、採用済みの霧角鹿と晶殻ヤドカリ、単体・同種2体・混成の編成を使う。",
+ "impactAnalysis":"混成は二つの独立した標的として行動する。複数戦の心と両は各敵の既存値の和、単体戦は既存値のまま。",
+ "preservedBoundaries":"祠の外の敵分布、祠内の接敵頻度と安全区画、既存敵の能力と1体分の報酬、戦闘式とセーブ形式を維持する。九尾の本戦は対象外。",
+ "verification":"全編成の登録素材と出現区画、混成戦の独立ターゲット、勝利報酬、旧単体／同種リクエストの互換を検査。",
+ "userEvidence":{"status":"explicit-user-instruction","date":"2026-12-11","quote":"次、出現敵にバリエーション持たせたい","source":"こよみとのChatGPT会話、2026-12-11 06:10 JST。"}
+}

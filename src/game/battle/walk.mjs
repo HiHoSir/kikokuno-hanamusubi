@@ -2,7 +2,7 @@ import {battleTerrainFor} from "./terrain.mjs";
 import {findArt,learnedArts} from './arts.mjs';
 import {waterfallFieldPoint} from '../../../data/maps/waterfall/scene.mjs';
 import {forestFieldPoint} from '../../../data/maps/forest/scene.mjs';
-import {FIELD_RETURN_KEY,BATTLE_REQUEST_KEY,ENEMIES,carriedConsumables,createBattle,readPlayer,savePlayer} from './rules.mjs?v=equipment-4slots-2-cove-shells-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-regional-1-promotion-pace-1-early-curve-1-table-1-regional-balance-1-pools-1-forest-palettes-1-facing-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-leaf-ambush-forest-gear-kozuene-shop-arts30-fox-overlook-1-gear-set-1-fox-shrine-polish-1';
+import {FIELD_RETURN_KEY,BATTLE_REQUEST_KEY,ENEMIES,carriedConsumables,createBattle,encounterAnnouncement,readPlayer,savePlayer} from './rules.mjs?v=equipment-4slots-2-cove-shells-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-regional-1-promotion-pace-1-early-curve-1-table-1-regional-balance-1-pools-1-forest-palettes-1-facing-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-leaf-ambush-forest-gear-kozuene-shop-arts30-fox-overlook-1-gear-set-1-fox-shrine-polish-1-fox-formations-1';
 import {CAVE_BOSS_ID,CAVE_FLOORS,CAVE_TOOL_NAME,caveCellCenter} from '../../../data/maps/cave/floors.mjs?v=cave-maps-1-stair-links-1-exploration-1-guardian-1-stairs-2-rise-1-topdown-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1';
 import {readVisits,nearestInn,rescueLocation,innName} from '../story/inn-rescue.mjs';
 import {saveAutoGame,routeForSavedGame,RESTORE_POSITION_KEY} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-cave-quest-1-ushiohei-hammer-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1-kyubi-1-fox-overlook-1-gear-set-1-fox-shrine-polish-1';
@@ -31,7 +31,11 @@ try{
     Date.now()-value.at<120000)request=value;
   sessionStorage.removeItem(BATTLE_REQUEST_KEY);
 }catch{}
-const battle=createBattle(request?.enemyId||'field-oni',readPlayer(),Math.random,request?.count||1);
+const ids=request?.enemyIds;
+const shrineLineup=request?.zone==='fox-shrine'&&request.foxPosition&&
+ Array.isArray(ids)&&ids.length>=1&&ids.length<=2&&ids.length===request.count&&
+ ids[0]===request.enemyId&&ids.every(id=>Object.hasOwn(ENEMIES,id)&&id!==CAVE_BOSS_ID);
+const battle=createBattle(shrineLineup?ids:request?.enemyId||'field-oni',readPlayer(),Math.random,request?.count||1);
 const {state}=battle;
 const caveBoss=request?.enemyId===CAVE_BOSS_ID;
 const cavePosition=request?.cavePosition;
@@ -323,7 +327,7 @@ addEventListener('pagehide',()=>encounterSE.pause());
 updateEnemies();
 pose('idle');
 updateStatus();updateMenu();
-announce(state.enemies.length>1?state.enemy.name+'が'+state.enemies.length+'体現れた！':state.enemy.name+'が現れた！');
+announce(encounterAnnouncement(state.enemies));
 if(audio()?.enabled!==false)void encounterSE.play().catch(()=>{});
 setTimeout(()=>{
   intro.hidden=true;

@@ -1,7 +1,8 @@
+import {drawCornerMark,drawJoinedSide} from './joinery.mjs?v=fox-joinery-1';
 import {AXIS_SEGMENT,AXIS_LENGTH,AXIS_JUNCTIONS,axisCheckpoint,restoreAxis,sideAxisTarget,walkAxis} from './central-axis.mjs?v=fox-axis-1';
-import {createAxisArt,drawAxisBackdrop,axisFoot,AXIS_LOBBY_SHIFT} from './axis-art.mjs?v=fox-axis-1';
+import {createAxisArt,drawAxisBackdrop,axisFoot,AXIS_LOBBY_SHIFT} from './axis-art.mjs?v=fox-joinery-1';
 import {readFoxShortcut,writeFoxShortcut,reachedShortcutAltar,shortcutHint,shortcutTarget,
- ringShrineBell,drawShortcutGrille} from './shortcut.mjs?v=fox-shortcut-1-fox-axis-1';
+ ringShrineBell} from './shortcut.mjs?v=fox-shortcut-1-fox-axis-1';
 import {createShrineTension,createShrineLightPainter,SHRINE_LIGHTS} from './tension.mjs?v=fox-lantern-tension-1';
 import {foxEncounter} from '../../../data/maps/fox-shrine/encounters.mjs?v=fox-formations-1-scroll-spirit-1';
 import {MURAL_SEGMENT,PASSAGE_SEGMENT,PASSAGE_LENGTH,atMuralHatch,muralHatchPoint,OVERLOOK_ENTRY} from '../../../data/maps/fox-shrine/secret.mjs?v=fox-shrine-polish-1';
@@ -20,6 +21,8 @@ const W=852,H=394,GROUND=323;
 const paths={
  base:'assets/fox-shrine/shrine-1672x941.webp',mural:'assets/fox-shrine/mural-1704x788.webp',
  corridor:'assets/fox-shrine/corridor-1254x604.webp',grille:'assets/fox-shrine/grille-1254x617.webp',
+ joinery:'assets/fox-shrine/corridor-joinery-480x192.webp?v=fox-joinery-1',
+ gateSide:'assets/fox-shrine/interior-grille-side-720x348.webp?v=fox-joinery-1',
  hero:'assets/characters/hizuki/walk-4dir-80x112.png'
 };
 const pixelFiles={
@@ -27,7 +30,7 @@ const pixelFiles={
  entryRoof:'entry-roof-occlusion-720x348',leftPost:'entry-left-post-occlusion-720x348',
  rightPost:'entry-right-post-occlusion-720x348'
 };
-for(const [key,name] of Object.entries(pixelFiles))paths[key]='assets/fox-shrine/'+name+'.webp';
+for(const [key,name] of Object.entries(pixelFiles))paths[key]='assets/fox-shrine/'+name+'.webp'+(key==='gallery'?'?v=fox-joinery-1':'');
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
 
 async function start(){
@@ -52,6 +55,9 @@ async function start(){
   paint.drawImage(art.entry,0,y-geo.entryY,720,1,geo.entryX,y,720,1);
  }
  paint.globalAlpha=1;
+ // Place the matching corner mark behind the walkable band (y >= 181).
+ paint.imageSmoothingEnabled=false;
+ drawCornerMark(paint,art.joinery);
  let axisArt;
  const model=createWalk(),p=model.state,held=new Map(),portrait=matchMedia('(orientation: portrait)');
  let cam=0,lastArea=-1,lastTime=0,pending=null,paused=false,leaving=false,encounterDistance=nextEncounter();
@@ -77,7 +83,7 @@ async function start(){
  let fx=tension.tick(p.i,0);
  let shortcutOpen=readFoxShortcut(),gateAmount=shortcutOpen?1:0;
  let axis=shortcutOpen?restoreAxis(restored):null;
- function axialArt(){return axisArt??=createAxisArt(plan,art.turn);}
+ function axialArt(){return axisArt??=createAxisArt(plan,art.turn,art.joinery);}
  function unlockAtAltar(){
   if(shortcutOpen||!reachedShortcutAltar(p))return;
   shortcutOpen=true;clear();writeFoxShortcut(true);autosave();
@@ -168,7 +174,7 @@ async function start(){
   }else if(pixel?.view==='gallery'){
    g.imageSmoothingEnabled=false;
    g.drawImage(art.gallery,0,0);
-   paintLight(g,SHRINE_LIGHTS.gallery,([x,y])=>({x,y}),fx,reducedMotion.matches,vw,256);
+   paintLight(g,[[518,240]],([x,y])=>({x,y}),fx,reducedMotion.matches,vw,275);
    player(pixel.x,pixel.y,moving);
   }else if(p.i>=12){
    const pos=altarStageAt(p),z=CENTER_ZOOM,w=W/z,h=H/z;
@@ -193,23 +199,20 @@ async function start(){
    const floor=bg.height*(r.type==='mural'?.72:.86);
    const cut=r.type==='corridor'?(p.i%3)*.115:0,sw=bg.width*(1-cut);
    const sx=p.i%2?bg.width*cut:0;
-   const junction=shortcutOpen?AXIS_JUNCTIONS.find(j=>j.gate>1&&j.segment===p.i):null;
-   const middle=630,joinX=junction?sideScreenX(r,junction.progress):0;
-   const projectX=x=>!junction?(x-sx)/sw*worldW-cam:
-    x<middle?(x-sx)/(middle-sx)*joinX-cam:
-    joinX+(x-middle)/(sx+sw-middle)*(worldW-joinX)-cam;
-   function paintBand(sy,sh,dy,dh){
-    if(!junction)g.drawImage(bg,sx,sy,sw,sh,-cam,dy,worldW,dh);
-    else{
-     g.drawImage(bg,sx,sy,middle-sx,sh,-cam,dy,joinX,dh);
-     g.drawImage(bg,middle,sy,sx+sw-middle,sh,joinX-cam,dy,worldW-joinX,dh);
-    }
+   const junction=AXIS_JUNCTIONS.find(j=>j.gate>1&&j.segment===p.i);
+   const projectX=x=>(x-sx)/sw*worldW-cam;
+   if(junction){
+    drawJoinedSide(g,art.gateSide,art.joinery,worldW,sideScreenX(r,junction.progress),cam,gateAmount);
+   }else{
+    g.drawImage(bg,sx,0,sw,floor,-cam,0,worldW,301);
+    g.drawImage(bg,sx,floor,sw,bg.height-floor,-cam,301,worldW,44);
    }
-   paintBand(0,floor,0,301);paintBand(floor,bg.height-floor,301,44);
-   if(junction)drawShortcutGrille(g,bg,[416,214,428,307],(x,y)=>[projectX(x),y/floor*301],gateAmount);
-   const dark=g.createLinearGradient(0,324,0,376);dark.addColorStop(0,'#140d1200');dark.addColorStop(.58,'#120c11');dark.addColorStop(1,'#100c11');
-   g.fillStyle=dark;g.fillRect(0,324,W,70);
-   paintLight(g,SHRINE_LIGHTS[r.type],([x,y])=>({x:projectX(x),y:y/floor*301}),fx,reducedMotion.matches,vw,318);
+   const dark=g.createLinearGradient(0,328,0,376);dark.addColorStop(0,'#140d1200');dark.addColorStop(.58,'#120c11');dark.addColorStop(1,'#100c11');
+   g.fillStyle=dark;g.fillRect(0,328,W,66);
+   if(junction){
+    const join=sideScreenX(r,junction.progress)-cam;
+    paintLight(g,[[join-86,260],[join+86,260]],([x,y])=>({x,y}),fx,reducedMotion.matches,vw,304);
+   }else paintLight(g,SHRINE_LIGHTS[r.type],([x,y])=>({x:projectX(x),y:y/floor*301}),fx,reducedMotion.matches,vw,318);
    if(r.type==='mural'){
     // A faint join in the floor is all that's visible on first arrival.
     const x=sideScreenX(r,muralHatchPoint(r.len))-cam;

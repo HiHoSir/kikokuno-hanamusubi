@@ -1,3 +1,4 @@
+import {JOINERY_ATLAS,drawCornerMark,joineryFrame} from './joinery.mjs?v=fox-joinery-1';
 import {AXIS_LENGTH,AXIS_JUNCTIONS} from './central-axis.mjs?v=fox-axis-1';
 
 export const AXIS_X=438,AXIS_FOOT=AXIS_LENGTH+173,AXIS_LOBBY_SHIFT=AXIS_FOOT-181;
@@ -7,7 +8,7 @@ const newLayer=(w,h)=>{
  const c=document.createElement('canvas');c.width=w;c.height=h;return c;
 };
 
-export function createAxisArt(lobby,tiles){
+export function createAxisArt(lobby,tiles,joinery){
  const stage=newLayer(W,lobby.height+AXIS_LOBBY_SHIFT);
  const g=stage.getContext('2d',{alpha:false});
  g.fillStyle='#0d101d';g.fillRect(0,0,W,stage.height);
@@ -45,7 +46,8 @@ export function createAxisArt(lobby,tiles){
   g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
   for(let dy=0;dy<h;dy+=42)for(let dx=0;dx<w;dx+=152){
    const sample=(Math.floor(dy/42)*47+dx)%124;
-   g.drawImage(tiles,22+sample,179,152,42,x+dx,y+dy,152,42);
+   if(y===0) g.drawImage(tiles,22+sample,179,152,42,x+dx,y+dy,152,42);
+   else g.drawImage(joinery,...JOINERY_ATLAS.deck,x+dx,y+dy,152,42);
   }
   g.restore();
   g.fillStyle='#36221f';g.fillRect(x,y,w,2);g.fillRect(x,y+h-3,w,3);
@@ -53,9 +55,15 @@ export function createAxisArt(lobby,tiles){
  deck(368,0,140,AXIS_FOOT+1);
  for(const j of AXIS_JUNCTIONS.slice(1)){
   const y=AXIS_FOOT-j.distance;
-  deck(0,y-17,W,39);
-  // Bridge joints share the center deck's width, not three disconnected cards.
-  g.fillStyle='#62432e';g.fillRect(370,y-17,3,39);g.fillRect(503,y-17,3,39);
+  // The low wall follows the gallery, with the center left open for the boardwalk.
+  for(const [from,to] of [[0,368],[508,W]])for(let x=from;x<to;x+=144){
+   const w=Math.min(to-x,144);
+   const [sx,sy,,sh]=JOINERY_ATLAS.wall;
+   g.drawImage(joinery,sx,sy,w,sh,x,y-91,w,66);
+  }
+  deck(0,y-25,W,49);
+  // One threshold across the axis; the transverse and vertical decks are level.
+  g.fillStyle='#b1814c';g.fillRect(376,y-12,124,3);
  }
  const branchY=AXIS_JUNCTIONS.slice(1).map(j=>AXIS_FOOT-j.distance);
  for(let y=0;y<AXIS_FOOT;y+=3){
@@ -75,6 +83,7 @@ export function createAxisArt(lobby,tiles){
  }
  // Preserve the original atrium and entrance exactly below the first joint.
  g.drawImage(lobby,0,181,W,lobby.height-181,0,AXIS_FOOT,W,lobby.height-181);
+ drawCornerMark(g,joinery,AXIS_LOBBY_SHIFT);
  // Same roof silhouette across the route, with an actual opening cut out.
  const gate=newLayer(218,159),p=gate.getContext('2d');
  p.imageSmoothingEnabled=false;p.beginPath();
@@ -85,11 +94,17 @@ export function createAxisArt(lobby,tiles){
  // Remaining upright leaves occupy only the sides; boards remain visible through the passage.
  p.drawImage(tiles,370,79,13,76,41,72,13,76);
  p.drawImage(tiles,501,79,14,76,172,72,14,76);
+ const shared=newLayer(JOINERY_ATLAS.frame.width,JOINERY_ATLAS.frame.height);
+ const crop=shared.getContext('2d');crop.imageSmoothingEnabled=false;
+ const {width,height,threshold}=JOINERY_ATLAS.frame;
+ crop.drawImage(joinery,0,0,width,height,0,0,width,height);
  const gates=AXIS_JUNCTIONS.map(j=>{
-  const scale=j.gate===1?1:.76,foot=AXIS_FOOT-j.distance;
-  return {x:AXIS_X-109*scale,y:foot-155*scale,foot,w:218*scale,h:159*scale};
+  const foot=AXIS_FOOT-j.distance,roofed=joineryFrame(j.gate)==='roofed';
+  const source=roofed?gate:shared,scale=roofed?1:.76;
+  const w=source.width*scale,h=source.height*scale;
+  return {source,x:AXIS_X-w/2,y:foot-(roofed?155:threshold*scale+12),foot:foot-(roofed?0:12),w,h};
  });
- return {stage,gate,gates};
+ return {stage,gates};
 }
 
 export function drawAxisBackdrop(g,art,{x,y},vw,vh,drawActor,roofLayers=null){
@@ -100,10 +115,10 @@ export function drawAxisBackdrop(g,art,{x,y},vw,vh,drawActor,roofLayers=null){
  const cover=[];
  for(const frame of art.gates){
   if(y<frame.foot-9&&y>frame.y+6)cover.push(frame);
-  else g.drawImage(art.gate,frame.x-sx,frame.y-sy,frame.w,frame.h);
+  else g.drawImage(frame.source,frame.x-sx,frame.y-sy,frame.w,frame.h);
  }
  drawActor(x-sx,y-sy);
  g.imageSmoothingEnabled=false;
- for(const frame of cover)g.drawImage(art.gate,frame.x-sx,frame.y-sy,frame.w,frame.h);
+ for(const frame of cover)g.drawImage(frame.source,frame.x-sx,frame.y-sy,frame.w,frame.h);
  roofLayers?.(sx,sy);
 }

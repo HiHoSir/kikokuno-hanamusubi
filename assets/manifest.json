@@ -2985,6 +2985,28 @@
       }
     },
     {
+      "id": "fox-shrine-interior-grille-side-720x348",
+      "type": "map",
+      "path": "assets/fox-shrine/interior-grille-side-720x348.webp",
+      "status": "approved",
+      "usage": "fox-shrine-pixel-scene",
+      "dimensions": {
+        "width": 720,
+        "height": 348
+      }
+    },
+    {
+      "id": "fox-shrine-corridor-joinery-480x192",
+      "type": "map",
+      "path": "assets/fox-shrine/corridor-joinery-480x192.webp",
+      "status": "approved",
+      "usage": "fox-shrine-pixel-scene",
+      "dimensions": {
+        "width": 480,
+        "height": 192
+      }
+    },
+    {
       "id": "fox-shrine-outer-gallery-side-720x348",
       "type": "map",
       "path": "assets/fox-shrine/outer-gallery-side-720x348.webp",

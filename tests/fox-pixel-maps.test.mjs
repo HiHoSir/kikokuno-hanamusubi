@@ -4,12 +4,13 @@ import * as layout from '../src/game/fox/layout.mjs';
 import {readFileSync,existsSync} from 'node:fs';
 const {segments,createWalk}=layout;
 const pos=(i,x)=>layout.pixelStageAt({i,x});
-test('the adopted art is registered and replaces only the first three views',()=>{
+test('the adopted art is registered without changing the underlying view slots',()=>{
  const json=JSON.parse(readFileSync(new URL('../assets/manifest.json',import.meta.url)));
  assert.deepEqual(segments.slice(0,4).map(s=>s.pixelView??null),['overhead','overhead','gallery',null]);
  for(const {path} of json.assets.filter(a=>a.usage==='fox-shrine-pixel-scene'))
   assert.ok(existsSync(new URL('../'+path,import.meta.url)));
- assert.equal(json.assets.filter(a=>a.usage==='fox-shrine-pixel-scene').length,6);
+ for(const id of ['outer-gallery-side-720x348','interior-grille-side-720x348','corridor-joinery-480x192'])
+  assert.ok(json.assets.some(a=>a.id==='fox-shrine-'+id&&a.usage==='fox-shrine-pixel-scene'&&a.status==='approved'));
 });
 test('a saved entrance position remains valid; reaching the grille does not jump between maps',()=>{
  const w=createWalk();

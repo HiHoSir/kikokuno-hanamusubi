@@ -54,11 +54,10 @@ export const muralFiles=Object.freeze({
 const flecks=Array.from({length:20},(_,i)=>({
  x:.34+i%7*.067,y:.22+i%5*.115,dx:(i%9-4)*14,dy:-44+(i%7)*6,w:1+i%3
 }));
-export function drawMuralWall(g,art,segment,worldWidth,cam,fx){
+export function drawMuralScrolls(g,art,segment,worldWidth,cam,fx){
  const murals=muralPlacements(segment);
  if(!murals.length)return false;
  g.imageSmoothingEnabled=false;
- g.drawImage(art.muralWall,-cam,0,worldWidth,394);
  for(const {id,center} of murals){
   const friendship=id==='friendship',visible=friendship&&fx.torn?art.tornFriendship:art[id];
   const x=Math.round(worldWidth*center-cam-visible.width/2),y=Math.round(152-visible.height/2);

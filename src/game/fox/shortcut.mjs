@@ -1,4 +1,4 @@
-import {axisCheckpoint,AXIS_LENGTH} from './central-axis.mjs?v=fox-axis-1';
+import {axisCheckpoint,AXIS_LENGTH,AXIS_JUNCTIONS} from './central-axis.mjs?v=fox-shared-wall-1';
 import {segments,pixelStageAt,altarStageAt} from './layout.mjs?v=kyubi-pixel-maps-1-fox-shrine-polish-1-fox-open-floor-1';
 
 export const FOX_SHORTCUT_KEY='kikokuno-hanamusubi-fox-altar-shortcut';
@@ -26,11 +26,11 @@ export function shortcutTarget(p,input,open){
  if(!open)return null;
  if(p.i<=1&&input==='up'){
   const {x,y}=pixelStageAt(p);
-  if(x>=403&&x<=471&&y<=181.5)return axisCheckpoint(0,1);
+  if(x>=403&&x<=471&&y<=181.5)return axisCheckpoint(AXIS_JUNCTIONS[0].sill,1);
  }
  if(p.i===13&&input==='down'){
   const {x,y}=altarStageAt(p);
-  if(Math.abs(x-852)<=27&&y>=365)return axisCheckpoint(AXIS_LENGTH,0);
+  if(Math.abs(x-852)<=22&&y>=362.8)return axisCheckpoint(AXIS_LENGTH,0);
  }
  return null;
 }

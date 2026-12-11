@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {FOX_CELL_WIDTH,foxRunLength} from '../src/game/fox/geometry.mjs';
+import {segments} from '../src/game/fox/layout.mjs';
 import {AXIS_JUNCTIONS,AXIS_SEGMENT,walkSideDoor} from '../src/game/fox/central-axis.mjs';
 
 test('both side entrances reach the central axis by walking north, without an action key',()=>{
  for(const j of AXIS_JUNCTIONS.slice(1)){
-  const p={i:j.segment,x:j.progress+46};
+  const p={i:j.segment,x:j.progress+46*segments[j.segment].len/(foxRunLength(j.segment)*FOX_CELL_WIDTH)};
   const first=walkSideDoor(p,'up',12,true);
   assert.deepEqual(first,{depth:12,moved:12,face:1});
   const entered=walkSideDoor(p,'up',80,true,first.depth);
-  assert.deepEqual(entered.target,{x:j.distance,y:AXIS_SEGMENT,face:1});
+  assert.deepEqual(entered.target,{x:j.sill,y:AXIS_SEGMENT,face:1});
   assert.ok(entered.moved>0 && entered.moved<80);
  }
 });

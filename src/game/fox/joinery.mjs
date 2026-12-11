@@ -22,7 +22,9 @@ export function drawJoinedSide(g,side,atlas,worldWidth,branchX,cam,amount){
  g.imageSmoothingEnabled=false;
  for(const [from,to] of [[0,262],[262,458],[458,720]]){
   const x=project(from)-cam,w=project(to)-project(from);
-  g.drawImage(side,from,0,to-from,1,x,0,w,dy);
+  g.save();g.translate(0,dy);g.scale(1,-1);
+  g.drawImage(side,from,0,to-from,dy,x,0,w,dy);
+  g.restore();
   g.drawImage(side,from,0,to-from,348,x,dy,w,348);
  }
  // Sliding leaves reveal the drawn boards and rock within the opening.

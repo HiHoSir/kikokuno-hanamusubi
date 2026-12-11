@@ -50,3 +50,11 @@ test('the torn scroll is scoped to the save slot and new game clears it',()=>{
  assert.ok(restoreSavedGame('manual',local,session).accepted);
  assert.equal(local.getItem(gallery.FOX_MURAL_KEY),null);
 });
+
+test('a late return from battle cannot cut while its shadow is visible',()=>{
+ const fx=gallery.createMuralEffect(false);
+ const before=fx.tick(7,380,0);
+ assert.equal(before.shadow,0);
+ assert.equal(before.torn,false);
+ assert.deepEqual(fx.tick(7,389,.08),{shadow:0,torn:true,age:0,changed:true});
+});

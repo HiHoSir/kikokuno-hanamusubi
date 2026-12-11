@@ -27,10 +27,14 @@ export function createMuralEffect(torn){
    // Arm while the scroll and the adjacent wall are already on screen, still
    // several steps ahead of the player. No controls or encounters are paused.
    if(progress<105)elapsed=null;
-   if(elapsed===null&&progress>=145&&progress<=390)elapsed=0;
+   if(elapsed===null&&progress>=145&&progress<=390){
+    // A battle return may start inside this window. Lead in from the current
+    // distance rather than replaying the shadow at the edge of the reveal.
+    elapsed=Math.min(1.49,(progress-145)/144);
+   }
    if(elapsed!==null){
     elapsed+=dt;
-    if(elapsed>=cutAt||progress>=390||reduced){torn=true;changed=true;age=reduced?1:0;}
+    if(elapsed>=cutAt||reduced){torn=true;changed=true;age=reduced?1:0;}
    }
   }
   const shadow=torn||elapsed===null?0:.83*smooth(elapsed/.36)*(1-smooth((elapsed-.70)/.46));

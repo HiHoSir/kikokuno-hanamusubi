@@ -2930,14 +2930,80 @@
       }
     },
     {
-      "id": "fox-shrine-mural-1704x788",
+      "id": "fox-shrine-scroll-gallery-wall-940x394",
       "type": "map",
-      "path": "assets/fox-shrine/mural-1704x788.webp",
+      "path": "assets/fox-shrine/scroll-gallery-wall-940x394.webp",
       "status": "approved",
       "usage": "fox-shrine-scene",
       "dimensions": {
-        "width": 1704,
-        "height": 788
+        "width": 940,
+        "height": 394
+      }
+    },
+    {
+      "id": "fox-shrine-scroll-human-oni-340x170",
+      "type": "object",
+      "path": "assets/fox-shrine/scroll-human-oni-340x170.webp",
+      "status": "approved",
+      "usage": "fox-shrine-scene",
+      "dimensions": {
+        "width": 340,
+        "height": 170
+      }
+    },
+    {
+      "id": "fox-shrine-scroll-flower-rite-420x165",
+      "type": "object",
+      "path": "assets/fox-shrine/scroll-flower-rite-420x165.webp",
+      "status": "approved",
+      "usage": "fox-shrine-scene",
+      "dimensions": {
+        "width": 420,
+        "height": 165
+      }
+    },
+    {
+      "id": "fox-shrine-scroll-forgotten-foxes-156x122",
+      "type": "object",
+      "path": "assets/fox-shrine/scroll-forgotten-foxes-156x122.webp",
+      "status": "approved",
+      "usage": "fox-shrine-scene",
+      "dimensions": {
+        "width": 156,
+        "height": 122
+      }
+    },
+    {
+      "id": "fox-shrine-scroll-human-fox-420x165",
+      "type": "object",
+      "path": "assets/fox-shrine/scroll-human-fox-420x165.webp",
+      "status": "approved",
+      "usage": "fox-shrine-scene",
+      "dimensions": {
+        "width": 420,
+        "height": 165
+      }
+    },
+    {
+      "id": "fox-shrine-scroll-human-fox-torn-420x165",
+      "type": "object",
+      "path": "assets/fox-shrine/scroll-human-fox-torn-420x165.webp",
+      "status": "approved",
+      "usage": "fox-shrine-scene",
+      "dimensions": {
+        "width": 420,
+        "height": 165
+      }
+    },
+    {
+      "id": "fox-shrine-shadow-nine-tail-soft-360x198",
+      "type": "object",
+      "path": "assets/fox-shrine/shadow-nine-tail-soft-360x198.webp",
+      "status": "approved",
+      "usage": "fox-shrine-scene",
+      "dimensions": {
+        "width": 360,
+        "height": 198
       }
     },
     {

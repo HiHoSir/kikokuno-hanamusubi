@@ -1,3 +1,4 @@
+import {FOX_MURAL_KEY,readFoxMural,writeFoxMural} from '../fox/mural.mjs?v=fox-scroll-gallery-1';
 import {FOX_SHORTCUT_KEY,readFoxShortcut} from '../fox/shortcut.mjs?v=fox-shortcut-1';
 import {isOverlookPoint} from '../../../data/maps/fox-shrine/secret.mjs';
 // Two independent checkpoints: a user-written slot and a rotating autosave.
@@ -71,6 +72,7 @@ export function readSavedGame(slot='manual',storage=globalThis.localStorage){
     const legacyVisits=SHIOMACHI_ARMORY_STOCK.some(item=>player.equipmentInventory[item.id]>0)?['shiomachi']:[];
     return {version:1,savedAt:raw.savedAt,player,
       visitedVillages:knownVillages(raw.visitedVillages??legacyVisits,location.scene),story:normalizeStage(raw.story),ushioheiHammerCelebrated:raw.ushioheiHammerCelebrated===true,
+      ...(raw.foxMuralTorn===true?{foxMuralTorn:true}:{}),
       ...(raw.foxShortcutOpen===true?{foxShortcutOpen:true}:{}),location};
   }catch{return null;}
 }
@@ -86,6 +88,7 @@ export function saveGame(slot,location,storage=globalThis.localStorage,now=Date.
   const save={visitedVillages,version:1,savedAt:new Date(now()).toISOString(),
     player:readPlayer(storage),story:readStoryStage(storage),
     ushioheiHammerCelebrated:hasUshioheiCelebratedHammer(storage),
+    ...(readFoxMural(storage)?{foxMuralTorn:true}:{}),
     ...(readFoxShortcut(storage)?{foxShortcutOpen:true}:{}),location:clean};
   try{
     if(visitedVillages.length!==previousVisits.length)storage.setItem(VISITS_KEY,JSON.stringify(visitedVillages));
@@ -123,7 +126,7 @@ export function routeForSavedGame(save,root){
 export function restoreSavedGame(slot,storage=globalThis.localStorage,session=globalThis.sessionStorage,{guardianRematch=false}={}){
   const save=readSavedGame(slot,storage);
   if(!save)return {accepted:false,message:'記録されたデータがありません。'};
-  const keys=[VISITS_KEY,PLAYER_KEY,CHAPTER_ONE_KEY,USHIOHEI_HAMMER_KEY,FOX_SHORTCUT_KEY];
+  const keys=[VISITS_KEY,PLAYER_KEY,CHAPTER_ONE_KEY,USHIOHEI_HAMMER_KEY,FOX_SHORTCUT_KEY,FOX_MURAL_KEY];
   let location=save.location,editedSlot=null;
   if(guardianRematch){
     if(!save.player.caveQuest.rockBreaker)return {accepted:false,message:'岩守の鬼を倒した記録がありません。'};
@@ -149,6 +152,7 @@ export function restoreSavedGame(slot,storage=globalThis.localStorage,session=gl
     else storage.removeItem(USHIOHEI_HAMMER_KEY);
     if(save.foxShortcutOpen)storage.setItem(FOX_SHORTCUT_KEY,'1');
     else storage.removeItem(FOX_SHORTCUT_KEY);
+    writeFoxMural(save.foxMuralTorn===true,storage);
     if(editedSlot)storage.setItem(editedSlot,JSON.stringify(save));
     // A prior encounter/return must never hijack the checkpoint's location.
     for(const key of [FIELD_RETURN_KEY,BATTLE_REQUEST_KEY,FIELD_PLACE_RETURN_KEY])
@@ -171,6 +175,7 @@ export function startNewGame(storage=globalThis.localStorage,session=globalThis.
     storage.removeItem(VISITS_KEY);
     storage.setItem(CHAPTER_ONE_KEY,'chief');
     storage.removeItem(USHIOHEI_HAMMER_KEY);
+    writeFoxMural(false,storage);
     storage.removeItem(FOX_SHORTCUT_KEY);
     for(const key of [RESTORE_POSITION_KEY,FIELD_RETURN_KEY,BATTLE_REQUEST_KEY,FIELD_PLACE_RETURN_KEY])
       session?.removeItem(key);

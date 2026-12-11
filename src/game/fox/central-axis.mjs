@@ -1,16 +1,16 @@
 import {SIDE_GATE_OPENING,SIDE_GATE_SILL_Y,SIDE_LANE_Y} from './joinery.mjs?v=fox-walk-grille-1';
 import {path} from '../../../data/maps/fox-shrine/route.mjs';
+import {FOX_CELL_DEPTH,FOX_CELL_WIDTH,FOX_AXIS_SOUTH,FOX_AXIS_NORTH,foxGates,foxRunLength} from './geometry.mjs';
 import {segments} from './layout.mjs?v=kyubi-pixel-maps-1-fox-shrine-polish-1-fox-open-floor-1';
 
 export const AXIS_SEGMENT=15; // 0–13 are the original route, 14 the hidden stairs.
-export const AXIS_STEP=37;
-const [gridX]=path[0][0],firstY=path[0][1][1],altarY=path.at(-1)[1][1];
-export const AXIS_LENGTH=(firstY-altarY)*AXIS_STEP;
-export const AXIS_JUNCTIONS=Object.freeze(path.flatMap(([a,b],i)=>{
- if(a[1]!==b[1]||a[1]>firstY||a[1]<=altarY||gridX<Math.min(a[0],b[0])||gridX>Math.max(a[0],b[0]))return [];
- return [{segment:i,gridX,gridY:a[1],distance:(firstY-a[1])*AXIS_STEP,
-  progress:(gridX-a[0])/(b[0]-a[0])*segments[i].len}];
-}).sort((a,b)=>b.gridY-a.gridY).map((g,i)=>Object.freeze({...g,gate:i+1})));
+export const AXIS_STEP=FOX_CELL_DEPTH;
+export const AXIS_LENGTH=(FOX_AXIS_SOUTH-FOX_AXIS_NORTH)*AXIS_STEP;
+export const AXIS_JUNCTIONS=Object.freeze(foxGates.map(g=>{
+ const [a,b]=path[g.segment];
+ return Object.freeze({gate:g.id,segment:g.segment,gridX:g.x,gridY:a[1],distance:(FOX_AXIS_SOUTH-g.crossing)*AXIS_STEP,sill:(FOX_AXIS_SOUTH-g.z)*AXIS_STEP,
+  progress:(g.x-a[0])/(b[0]-a[0])*segments[g.segment].len});
+}));
 const faces={up:1,down:0,left:3,right:2};
 export const axisCheckpoint=(x,face)=>({x,y:AXIS_SEGMENT,face});
 export function restoreAxis(point){
@@ -19,8 +19,8 @@ export function restoreAxis(point){
 }
 export function sideAxisTarget({i,x},input,open){
  if(!open||!['up','down'].includes(input))return null;
- const joint=AXIS_JUNCTIONS.find(g=>g.gate>1&&g.segment===i&&Math.abs(g.progress-x)<=SIDE_GATE_OPENING/2-14);
- return joint?axisCheckpoint(joint.distance,faces[input]):null;
+ const joint=AXIS_JUNCTIONS.find(g=>g.gate>1&&g.segment===i&&Math.abs(g.progress-x)*(foxRunLength(i)*FOX_CELL_WIDTH/segments[i].len)<=SIDE_GATE_OPENING/2-14);
+ return joint?axisCheckpoint(joint.sill,faces[input]):null;
 }
 // Advance to the sill seen in the side plate before changing perspective.
 export function walkSideDoor(p,input,amount,open,depth=0){
@@ -50,7 +50,7 @@ export function walkAxis(a,input,amount){
  }
  const before=a.x,next=before+(input==='up'?amount:-amount);
  a.x=Math.min(AXIS_LENGTH,Math.max(0,next));
- const crossed=AXIS_JUNCTIONS.find(g=>input==='up'?before<=g.distance&&g.distance<a.x:a.x<=g.distance&&g.distance<before);
- const target=next<0?{x:0,y:1,face:0,foxLateral:-22}:next>AXIS_LENGTH?{x:segments[13].len,y:13,face:1,foxLateral:2}:null;
+ const crossed=AXIS_JUNCTIONS.find(g=>input==='up'?before<=g.sill&&g.sill<a.x:a.x<=g.sill&&g.sill<before);
+ const target=next<0?{x:0,y:1,face:0}:next>AXIS_LENGTH?{x:segments[13].len,y:13,face:1}:null;
  return {moved:Math.abs(a.x-before),gate:crossed?.gate,target};
 }

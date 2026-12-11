@@ -24,7 +24,7 @@ test('the middle and inner axes intersect the correct side corridor progress and
   const a=axis.restoreAxis({x:hole.distance,y:axis.AXIS_SEGMENT,face:1});
   const side=axis.walkAxis(a,'left',5).target;
   assert.equal(side.y,hole.segment);
-  assert.deepEqual(axis.sideAxisTarget({i:side.y,x:side.x},'up',true),{x:hole.distance,y:axis.AXIS_SEGMENT,face:1});
+  assert.deepEqual(axis.sideAxisTarget({i:side.y,x:side.x},'up',true),{x:hole.sill,y:axis.AXIS_SEGMENT,face:1});
   assert.equal(axis.sideAxisTarget({i:side.y,x:side.x},'up',false),null);
  }
 });

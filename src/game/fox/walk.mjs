@@ -1,3 +1,4 @@
+import {createMuralEffect,drawMuralWall,muralFiles,readFoxMural,writeFoxMural} from './mural.mjs?v=fox-scroll-gallery-1';
 import {drawCornerMark,drawJoinedSide,SIDE_LANE_Y} from './joinery.mjs?v=fox-walk-grille-1';
 import {AXIS_SEGMENT,AXIS_LENGTH,AXIS_JUNCTIONS,axisCheckpoint,restoreAxis,sideAxisTarget,walkAxis,walkSideDoor} from './central-axis.mjs?v=fox-walk-grille-1';
 import {createAxisArt,drawAxisBackdrop,axisFoot,AXIS_LOBBY_SHIFT} from './axis-art.mjs?v=fox-joinery-1';
@@ -11,7 +12,7 @@ import {segments,createWalk,altarStageAt,isOpenFloor,CENTER_ZOOM,pixelStageAt,pi
 import {WORLD_SCENE_ZOOM,WORLD_ACTOR_FRAME,WORLD_ACTOR_FOOT} from '../ui/world-scale.mjs';
 import {hizukiWalkDistance} from '../village/movement.mjs';
 import {readStoryStage} from '../story/chapter-one.mjs';
-import {RESTORE_POSITION_KEY,consumeRestorePosition} from '../save/save-game.mjs?v=fox-overlook-1-gear-set-1-fox-shrine-polish-1-fox-open-floor-1-fox-shortcut-1';
+import {RESTORE_POSITION_KEY,consumeRestorePosition} from '../save/save-game.mjs?v=fox-overlook-1-gear-set-1-fox-shrine-polish-1-fox-open-floor-1-fox-shortcut-1-fox-scroll-gallery-1';
 import {BATTLE_REQUEST_KEY} from '../battle/rules.mjs?v=fox-overlook-1-gear-set-1-fox-shrine-polish-1';
 
 const cv=document.querySelector('#scene'),g=cv.getContext('2d',{alpha:false});
@@ -19,7 +20,7 @@ const load=document.querySelector('#load'),notice=document.querySelector('#notic
 const root=new URL('../../../',import.meta.url);
 const W=852,H=394;
 const paths={
- base:'assets/fox-shrine/shrine-1672x941.webp',mural:'assets/fox-shrine/mural-1704x788.webp',
+ base:'assets/fox-shrine/shrine-1672x941.webp',
  corridor:'assets/fox-shrine/corridor-1254x604.webp',grille:'assets/fox-shrine/grille-1254x617.webp',
  joinery:'assets/fox-shrine/corridor-joinery-480x192.webp?v=fox-joinery-1',
  gateSide:'assets/fox-shrine/interior-grille-side-720x348.webp?v=fox-joinery-1',
@@ -31,6 +32,7 @@ const pixelFiles={
  rightPost:'entry-right-post-occlusion-720x348'
 };
 for(const [key,name] of Object.entries(pixelFiles))paths[key]='assets/fox-shrine/'+name+'.webp'+(key==='gallery'?'?v=fox-joinery-1':'');
+for(const [key,name] of Object.entries(muralFiles))paths[key]='assets/fox-shrine/'+name;
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
 
 async function start(){
@@ -73,6 +75,8 @@ async function start(){
  const tensionKey='kikokuno-fox-shrine-light-seen';
  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
  const paintLight=createShrineLightPainter();
+ const muralEffect=createMuralEffect(readFoxMural());
+ let muralFx=muralEffect.tick(p.i,p.x,0,reducedMotion.matches);
  function storedTension(){
   try{
    if(!restored){sessionStorage.removeItem(tensionKey);return 0;}
@@ -195,16 +199,17 @@ async function start(){
    paintLight(g,SHRINE_LIGHTS.altar,([x,y])=>({x:(x-sx)*z,y:(y-sy)*z}),fx,reducedMotion.matches,vw,([x])=>(Math.min(367,x>1120?350:359)-sy)*z);
    player((pos.x-sx)*z,(pos.y-sy)*z,moving);
   }else{
-   const bg=art[r.type],worldW=r.len+90,goal=Math.max(0,Math.min(worldW-W,sideScreenX(r,p.x)-W/2));
+   const bg=art[r.type]??art.corridor,worldW=r.len+90,goal=Math.max(0,Math.min(worldW-W,sideScreenX(r,p.x)-W/2));
    cam=lastArea!==p.i?goal:cam+(goal-cam)*(1-Math.exp(-dt*19));
-   const floor=bg.height*(r.type==='mural'?.72:.86);
+   const floor=bg.height*.86;
    const cut=r.type==='corridor'?(p.i%3)*.115:0,sw=bg.width*(1-cut);
    const sx=p.i%2?bg.width*cut:0;
    const junction=AXIS_JUNCTIONS.find(j=>j.gate>1&&j.segment===p.i);
    const projectX=x=>(x-sx)/sw*worldW-cam;
+   const gallery=drawMuralWall(g,art,p.i,worldW,cam,muralFx);
    if(junction){
     drawJoinedSide(g,art.gateSide,art.joinery,worldW,sideScreenX(r,junction.progress),cam,gateAmount);
-   }else{
+   }else if(!gallery){
     g.drawImage(bg,sx,0,sw,floor,-cam,0,worldW,301);
     g.drawImage(bg,sx,floor,sw,bg.height-floor,-cam,301,worldW,44);
    }
@@ -213,7 +218,7 @@ async function start(){
    if(junction){
     const join=sideScreenX(r,junction.progress)-cam;
     paintLight(g,[[join-86,260],[join+86,260]],([x,y])=>({x,y}),fx,reducedMotion.matches,vw,304);
-   }else paintLight(g,SHRINE_LIGHTS[r.type],([x,y])=>({x:projectX(x),y:y/floor*301}),fx,reducedMotion.matches,vw,318);
+   }else if(!gallery)paintLight(g,SHRINE_LIGHTS[r.type],([x,y])=>({x:projectX(x),y:y/floor*301}),fx,reducedMotion.matches,vw,318);
    if(r.type==='mural'){
     // A faint join in the floor is all that's visible on first arrival.
     const x=sideScreenX(r,muralHatchPoint(r.len))-cam;
@@ -302,6 +307,8 @@ async function start(){
    if(ringShrineBell(previousSegment,p.i,before,tension.deepest))window.KIKOKU_AUDIO?.se?.('shrine-bell');
    if(cv.dataset.mood!==fx.mood)cv.dataset.mood=fx.mood;
   }
+  muralFx=muralEffect.tick(axis||passage?-1:p.i,p.x,paused?0:elapsed/1000,reducedMotion.matches);
+  if(muralFx.changed){try{writeFoxMural(true);}catch{} autosave();}
   draw(elapsed/1000,moving);
   unlockAtAltar();
   requestAnimationFrame(frame);
@@ -319,7 +326,7 @@ async function start(){
   if(!atMuralHatch(p,segments[MURAL_SEGMENT].len))return;
   if(!hatchExamined){
    hatchExamined=true;
-   announce('縁側で向かい合う二人。なぜか懐かしい。絵の下の床板から、冷たい風が漏れている。');
+   announce('花の枝を前に手を取り合う二人。なぜか懐かしい。絵の下の床板から、冷たい風が漏れている。');
    return;
   }
   clear();passageLoading=true;

@@ -1,3 +1,4 @@
+export const SIDE_GATE_OPENING=148, SIDE_GATE_SILL_Y=254, SIDE_LANE_Y=323;
 // Coordinates on the adopted atlas, not travel/collision coordinates.
 export const JOINERY_ATLAS=Object.freeze({
  frame:Object.freeze({x:0,y:0,width:250,height:148,opening:148,threshold:123}),
@@ -29,13 +30,13 @@ export function drawJoinedSide(g,side,atlas,worldWidth,branchX,cam,amount){
  }
  // Sliding leaves reveal the drawn boards and rock within the opening.
  // No new rectangle or second doorway is painted over the continuous floor.
- const opening=148,span=opening*(1-Math.max(0,Math.min(1,amount)))/2;
+ const opening=SIDE_GATE_OPENING,span=opening*(1-Math.max(0,Math.min(1,amount)))/2;
  if(span>.5){
   const x=branchX-cam-opening/2;
   for(const left of [x,x+opening-span]){
    for(let n=0;n<6;n++)
     g.drawImage(atlas,...JOINERY_ATLAS.lattice,left+n*span/6,91+dy,span/6,145);
-   g.fillStyle='#6e301f';g.fillRect(left,91+dy,span,3);g.fillRect(left,233+dy,span,3);
+   g.fillStyle='#6e301f';g.fillRect(left,91+dy,span,3);g.fillRect(left,SIDE_GATE_SILL_Y-3,span,3);
   }
  }
 }

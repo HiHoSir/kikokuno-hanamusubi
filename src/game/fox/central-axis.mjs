@@ -1,3 +1,4 @@
+import {SIDE_GATE_OPENING,SIDE_GATE_SILL_Y,SIDE_LANE_Y} from './joinery.mjs?v=fox-walk-grille-1';
 import {path} from '../../../data/maps/fox-shrine/route.mjs';
 import {segments} from './layout.mjs?v=kyubi-pixel-maps-1-fox-shrine-polish-1-fox-open-floor-1';
 
@@ -18,8 +19,27 @@ export function restoreAxis(point){
 }
 export function sideAxisTarget({i,x},input,open){
  if(!open||!['up','down'].includes(input))return null;
- const joint=AXIS_JUNCTIONS.find(g=>g.gate>1&&g.segment===i&&Math.abs(g.progress-x)<=24);
+ const joint=AXIS_JUNCTIONS.find(g=>g.gate>1&&g.segment===i&&Math.abs(g.progress-x)<=SIDE_GATE_OPENING/2-14);
  return joint?axisCheckpoint(joint.distance,faces[input]):null;
+}
+// Advance to the sill seen in the side plate before changing perspective.
+export function walkSideDoor(p,input,amount,open,depth=0){
+ if(!Number.isFinite(amount)||amount<=0)return null;
+ if(input==='up'){
+  const target=sideAxisTarget(p,'up',open);
+  if(!target)return null;
+  const limit=SIDE_LANE_Y-SIDE_GATE_SILL_Y;
+  const at=Math.min(depth+amount,limit);
+  if(at>=limit)return {depth:0,moved:limit-depth,face:1,target};
+  return {depth:at,moved:at-depth,face:1};
+ }
+ // Stepping back, or trying to continue along the side hall, first returns
+ // to the walk lane. It is impossible to walk sideways through a jamb.
+ if(depth>0&&['down','left','right'].includes(input)){
+  const at=Math.max(0,depth-amount);
+  return {depth:at,moved:depth-at,face:0};
+ }
+ return null;
 }
 export function walkAxis(a,input,amount){
  if(!Object.hasOwn(faces,input)||!Number.isFinite(amount)||amount<=0)return {moved:0};

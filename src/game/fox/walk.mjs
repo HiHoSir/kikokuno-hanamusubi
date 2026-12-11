@@ -1,5 +1,5 @@
-import {drawCornerMark,drawJoinedSide} from './joinery.mjs?v=fox-joinery-1';
-import {AXIS_SEGMENT,AXIS_LENGTH,AXIS_JUNCTIONS,axisCheckpoint,restoreAxis,sideAxisTarget,walkAxis} from './central-axis.mjs?v=fox-axis-1';
+import {drawCornerMark,drawJoinedSide,SIDE_LANE_Y} from './joinery.mjs?v=fox-walk-grille-1';
+import {AXIS_SEGMENT,AXIS_LENGTH,AXIS_JUNCTIONS,axisCheckpoint,restoreAxis,sideAxisTarget,walkAxis,walkSideDoor} from './central-axis.mjs?v=fox-walk-grille-1';
 import {createAxisArt,drawAxisBackdrop,axisFoot,AXIS_LOBBY_SHIFT} from './axis-art.mjs?v=fox-joinery-1';
 import {readFoxShortcut,writeFoxShortcut,reachedShortcutAltar,shortcutHint,shortcutTarget,
  ringShrineBell} from './shortcut.mjs?v=fox-shortcut-1-fox-axis-1';
@@ -17,7 +17,7 @@ import {BATTLE_REQUEST_KEY} from '../battle/rules.mjs?v=fox-overlook-1-gear-set-
 const cv=document.querySelector('#scene'),g=cv.getContext('2d',{alpha:false});
 const load=document.querySelector('#load'),notice=document.querySelector('#notice'),area=document.querySelector('#area');
 const root=new URL('../../../',import.meta.url);
-const W=852,H=394,GROUND=323;
+const W=852,H=394;
 const paths={
  base:'assets/fox-shrine/shrine-1672x941.webp',mural:'assets/fox-shrine/mural-1704x788.webp',
  corridor:'assets/fox-shrine/corridor-1254x604.webp',grille:'assets/fox-shrine/grille-1254x617.webp',
@@ -82,7 +82,7 @@ async function start(){
  const tension=createShrineTension(p.i,storedTension());
  let fx=tension.tick(p.i,0);
  let shortcutOpen=readFoxShortcut(),gateAmount=shortcutOpen?1:0;
- let axis=shortcutOpen?restoreAxis(restored):null;
+ let axis=shortcutOpen?restoreAxis(restored):null,sideDepth=0;
  function axialArt(){return axisArt??=createAxisArt(plan,art.turn,art.joinery);}
  function unlockAtAltar(){
   if(shortcutOpen||!reachedShortcutAltar(p))return;
@@ -127,6 +127,7 @@ async function start(){
   const width=Math.max(1,Math.round(rect.width*dpr)),height=Math.max(1,Math.round(rect.height*dpr));
   if(cv.width!==width||cv.height!==height){cv.width=width;cv.height=height;}
   const r=segments[p.i],pixel=pixelStageAt(p);
+  const depth=String(Math.round(sideDepth));if(cv.dataset.doorDepth!==depth)cv.dataset.doorDepth=depth;
   const [vw,vh]=(pixel||passage||axis)?PIXEL_VIEWPORT:[W,H];
   const scale=Math.min(width/vw,height/vh),left=(width-vw*scale)/2,top=(height-vh*scale)/2;
   g.resetTransform();g.fillStyle='#100d13';g.fillRect(0,0,width,height);
@@ -219,7 +220,7 @@ async function start(){
     g.fillStyle='#4b3432';g.fillRect(x-13,316,26,3);
     g.fillStyle=hatchExamined?'#ae8d5e':'#795344';g.fillRect(x-10,315,20,1);
    }
-   player(sideScreenX(r,p.x)-cam,GROUND,moving);
+   player(sideScreenX(r,p.x)-cam,SIDE_LANE_Y-sideDepth,moving);
    for(const side of [-1,1]){
     const x=(side<0?22:worldW-45)-cam;
     if(x>W||x+23<0)continue;
@@ -232,7 +233,7 @@ async function start(){
   if(lastArea!==p.i)notice.hidden=true;
   const wayOut=pixel?.view==='overhead'&&pixel.x>=396&&pixel.y<255;
   const backToHall=p.i===12&&p.x<segments[12].len*.3;
-  const hint=shortcutOpen?(shortcutHint(p)||(sideAxisTarget(p,'up',true)?'中央の直通路 A':'')):'';
+  const hint=shortcutOpen?(shortcutHint(p)||(sideAxisTarget(p,'up',gateAmount>=.96)?'中央の直通路 ↑':'')):'';
   const label=r.label+(r.gate?'｜第'+r.gate+'の格子':'')+(hint?'｜'+hint:wayOut?'｜外へ ↓':backToHall?'｜壁画の回廊へ ↑':'');
   cv.dataset.shortcut=shortcutOpen?(gateAmount>=.96?'open':'opening'):'locked';
   if(area.textContent!==label)area.textContent=label;
@@ -280,12 +281,18 @@ async function start(){
   }else if(input&&!paused&&!passageLoading&&!useShortcut(input)){
    const from=p.i,r=segments[from];
    const z=WORLD_SCENE_ZOOM,steps=hizukiWalkDistance(elapsed,z)*z*pixelScaleForSegment(p.i);
-   const out=model.steer(input,steps);moving=out.moved>0;
-   if(out.exit){leaving=true;window.KIKOKU_ROUTE.go(new URL('../../field/?from=fox',import.meta.url));return;}
-   if(out.changed&&(!isOpenFloor(p.i)||!isOpenFloor(from))&&r.forward!==segments[p.i].forward)clear();
-   if(moving&&!out.changed&&r.encounters&&quest==='fox'){
-    encounterDistance-=(out.moved/r.len)*r.gridSteps;
-    if(encounterDistance<=0){encounter();return;}
+   const door=walkSideDoor(p,input,steps,shortcutOpen&&gateAmount>=.96,sideDepth);
+   if(door){
+    sideDepth=door.depth;p.face=door.face;p.stride+=door.moved;moving=door.moved>0;
+    if(door.target){axis=restoreAxis(door.target);dissolve();autosave();}
+   }else{
+    const out=model.steer(input,steps);moving=out.moved>0;
+    if(out.exit){leaving=true;window.KIKOKU_ROUTE.go(new URL('../../field/?from=fox',import.meta.url));return;}
+    if(out.changed&&(!isOpenFloor(p.i)||!isOpenFloor(from))&&r.forward!==segments[p.i].forward)clear();
+    if(moving&&!out.changed&&r.encounters&&quest==='fox'){
+     encounterDistance-=(out.moved/r.len)*r.gridSteps;
+     if(encounterDistance<=0){encounter();return;}
+    }
    }
   }
   if(!passage&&!axis){
@@ -305,8 +312,8 @@ async function start(){
  }
  async function interact(){
   if(paused||portrait.matches||passage||passageLoading||axis)return;
-  const side=sideAxisTarget(p,p.face===1?'up':p.face===0?'down':'',shortcutOpen);
-  if(side){clear();axis=restoreAxis(side);dissolve();autosave();return;}
+  const side=sideAxisTarget(p,p.face===1?'up':p.face===0?'down':'',shortcutOpen&&gateAmount>=.96);
+  if(side){clear();sideDepth=0;axis=restoreAxis(side);dissolve();autosave();return;}
   if((p.face===1||p.face===0)&&useShortcut(p.face===1?'up':'down'))return;
   if(p.i===13&&p.x===segments[13].len){announce('祭壇の前に立った。');return;}
   if(!atMuralHatch(p,segments[MURAL_SEGMENT].len))return;

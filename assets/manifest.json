@@ -3115,6 +3115,396 @@
         "width": 720,
         "height": 348
       }
+    },
+    {
+      "id": "fox-shrine-objects-fox-shrine-roof",
+      "type": "map",
+      "path": "assets/field/objects/fox-shrine-roof.png",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-objects",
+      "dimensions": {
+        "width": 64,
+        "height": 41
+      }
+    },
+    {
+      "id": "fox-shrine-ascent-bank-0",
+      "type": "map",
+      "path": "assets/fox-shrine/ascent/bank-0.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-ascent",
+      "dimensions": {
+        "width": 108,
+        "height": 95
+      }
+    },
+    {
+      "id": "fox-shrine-ascent-bank-1",
+      "type": "map",
+      "path": "assets/fox-shrine/ascent/bank-1.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-ascent",
+      "dimensions": {
+        "width": 132,
+        "height": 95
+      }
+    },
+    {
+      "id": "fox-shrine-ascent-bank-2",
+      "type": "map",
+      "path": "assets/fox-shrine/ascent/bank-2.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-ascent",
+      "dimensions": {
+        "width": 134,
+        "height": 95
+      }
+    },
+    {
+      "id": "fox-shrine-ascent-battle",
+      "type": "map",
+      "path": "assets/fox-shrine/ascent/battle.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-ascent",
+      "dimensions": {
+        "width": 888,
+        "height": 500
+      }
+    },
+    {
+      "id": "fox-shrine-ascent-fox-east",
+      "type": "map",
+      "path": "assets/fox-shrine/ascent/fox-east.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-ascent",
+      "dimensions": {
+        "width": 77,
+        "height": 130
+      }
+    },
+    {
+      "id": "fox-shrine-ascent-fox-west",
+      "type": "map",
+      "path": "assets/fox-shrine/ascent/fox-west.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-ascent",
+      "dimensions": {
+        "width": 73,
+        "height": 130
+      }
+    },
+    {
+      "id": "fox-shrine-ascent-honden",
+      "type": "map",
+      "path": "assets/fox-shrine/ascent/honden.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-ascent",
+      "dimensions": {
+        "width": 366,
+        "height": 234
+      }
+    },
+    {
+      "id": "fox-shrine-ascent-lantern",
+      "type": "map",
+      "path": "assets/fox-shrine/ascent/lantern.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-ascent",
+      "dimensions": {
+        "width": 129,
+        "height": 130
+      }
+    },
+    {
+      "id": "fox-shrine-ascent-left-slab",
+      "type": "map",
+      "path": "assets/fox-shrine/ascent/left-slab.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-ascent",
+      "dimensions": {
+        "width": 108,
+        "height": 95
+      }
+    },
+    {
+      "id": "fox-shrine-ascent-tree-0",
+      "type": "map",
+      "path": "assets/fox-shrine/ascent/tree-0.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-ascent",
+      "dimensions": {
+        "width": 257,
+        "height": 420
+      }
+    },
+    {
+      "id": "fox-shrine-ascent-tree-1",
+      "type": "map",
+      "path": "assets/fox-shrine/ascent/tree-1.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-ascent",
+      "dimensions": {
+        "width": 290,
+        "height": 344
+      }
+    },
+    {
+      "id": "fox-shrine-ascent-tree-2",
+      "type": "map",
+      "path": "assets/fox-shrine/ascent/tree-2.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-ascent",
+      "dimensions": {
+        "width": 227,
+        "height": 420
+      }
+    },
+    {
+      "id": "fox-shrine-compound-boss-beast",
+      "type": "character",
+      "path": "assets/fox-shrine/compound/boss-beast.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "battle-enemy",
+      "dimensions": {
+        "width": 380,
+        "height": 273
+      }
+    },
+    {
+      "id": "fox-shrine-compound-boss-human",
+      "type": "character",
+      "path": "assets/fox-shrine/compound/boss-human.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "battle-enemy",
+      "dimensions": {
+        "width": 228,
+        "height": 261
+      }
+    },
+    {
+      "id": "fox-shrine-compound-boss-small",
+      "type": "character",
+      "path": "assets/fox-shrine/compound/boss-small.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "battle-enemy",
+      "dimensions": {
+        "width": 115,
+        "height": 89
+      }
+    },
+    {
+      "id": "fox-shrine-compound-east-bond",
+      "type": "map",
+      "path": "assets/fox-shrine/compound/east-bond.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-compound",
+      "dimensions": {
+        "width": 768,
+        "height": 512
+      }
+    },
+    {
+      "id": "fox-shrine-compound-front-open",
+      "type": "map",
+      "path": "assets/fox-shrine/compound/front-open.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-compound",
+      "dimensions": {
+        "width": 305,
+        "height": 230
+      }
+    },
+    {
+      "id": "fox-shrine-compound-main-hall-exterior",
+      "type": "map",
+      "path": "assets/fox-shrine/compound/main-hall-exterior.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-compound",
+      "dimensions": {
+        "width": 768,
+        "height": 384
+      }
+    },
+    {
+      "id": "fox-shrine-compound-main-hall-interior",
+      "type": "map",
+      "path": "assets/fox-shrine/compound/main-hall-interior.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-compound",
+      "dimensions": {
+        "width": 768,
+        "height": 384
+      }
+    },
+    {
+      "id": "fox-shrine-compound-north-rite",
+      "type": "map",
+      "path": "assets/fox-shrine/compound/north-rite.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-compound",
+      "dimensions": {
+        "width": 768,
+        "height": 512
+      }
+    },
+    {
+      "id": "fox-shrine-compound-precinct-open",
+      "type": "map",
+      "path": "assets/fox-shrine/compound/precinct-open.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-compound",
+      "dimensions": {
+        "width": 440,
+        "height": 315
+      }
+    },
+    {
+      "id": "fox-shrine-compound-precinct",
+      "type": "map",
+      "path": "assets/fox-shrine/compound/precinct.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-compound",
+      "dimensions": {
+        "width": 768,
+        "height": 432
+      }
+    },
+    {
+      "id": "fox-shrine-compound-south-offering-hall",
+      "type": "map",
+      "path": "assets/fox-shrine/compound/south-offering-hall.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-compound",
+      "dimensions": {
+        "width": 768,
+        "height": 512
+      }
+    },
+    {
+      "id": "fox-shrine-compound-torn",
+      "type": "map",
+      "path": "assets/fox-shrine/compound/torn.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-compound",
+      "dimensions": {
+        "width": 300,
+        "height": 118
+      }
+    },
+    {
+      "id": "fox-shrine-compound-west-conflict",
+      "type": "map",
+      "path": "assets/fox-shrine/compound/west-conflict.webp",
+      "status": "approved",
+      "origin": {
+        "kind": "project-asset",
+        "source": "九尾の社の承認済み試遊から、本編用に書き出した表示素材"
+      },
+      "usage": "fox-shrine-compound",
+      "dimensions": {
+        "width": 768,
+        "height": 512
+      }
     }
   ],
   "designReferences": [

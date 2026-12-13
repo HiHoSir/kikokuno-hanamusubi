@@ -1,3 +1,4 @@
+import {SHRINE_PROGRESS_KEY,readShrineProgress,writeShrineProgress,normalizeShrineProgress} from '../fox/ring/progress.mjs';
 import {FOX_MURAL_KEY,readFoxMural,writeFoxMural} from '../fox/mural.mjs?v=fox-scroll-gallery-1';
 import {FOX_SHORTCUT_KEY,readFoxShortcut} from '../fox/shortcut.mjs?v=fox-shortcut-1';
 import {isOverlookPoint} from '../../../data/maps/fox-shrine/secret.mjs';
@@ -17,11 +18,11 @@ export const MANUAL_SAVE_KEY='kikokuno-hanamusubi-manual-save';
 export const AUTO_SAVE_KEY='kikokuno-hanamusubi-auto-save';
 export const RESTORE_POSITION_KEY='kikokuno-hanamusubi-restore-position';
 const FIELD_PLACE_RETURN_KEY='kikokuno-hanamusubi-field-return';
-const SCENES=Object.freeze({village:'鬼灯村',interiors:'室内',field:'花霞野',forest:'忘れの森',fox:'九尾の祠',waterfall:'龍神の滝',
+const SCENES=Object.freeze({village:'鬼灯村',interiors:'室内',field:'花霞野',forest:'忘れの森',fox:'九尾の社',foxRing:'九尾の社',foxAscent:'九尾の社の石段',waterfall:'龍神の滝',
   tenyo:'天妖の社',cove:'海の入り江',shiomachi:'潮待村',kozuene:'梢音村',cave:'社西の洞窟'});
 const ROUTES=Object.freeze({
   village:'src/game/village/',interiors:'src/game/interiors/',
-  field:'src/field/',forest:'src/game/forest/',fox:'src/game/fox/',waterfall:'src/game/waterfall/',tenyo:'src/game/tenyo/',cove:'src/game/cove/',
+  field:'src/field/',forest:'src/game/forest/',fox:'src/game/fox/',foxRing:'src/game/fox/ring/',foxAscent:'src/game/fox/ascent/',waterfall:'src/game/waterfall/',tenyo:'src/game/tenyo/',cove:'src/game/cove/',
   shiomachi:'src/game/shiomachi/',kozuene:'src/game/kozuene/',cave:'src/game/cave/'
 });
 const own=(object,key)=>Object.prototype.hasOwnProperty.call(object,key);
@@ -29,8 +30,17 @@ function normalizeLocation(source){
   if(!source||typeof source!=='object'||!own(SCENES,source.scene))return null;
   const point=source.position;
   if(!point||!Number.isFinite(point.x)||!Number.isFinite(point.y)||
-     point.x<0||point.y<0||point.x>100000||point.y>100000)return null;
+     (point.x<0&&source.scene!=='foxAscent')||point.y<0||point.x>100000||point.y>100000)return null;
   const position={x:point.x,y:point.y};
+  if(source.scene==='foxRing'){
+    if(!Number.isInteger(point.id)||point.id<1||point.id>7||point.x>768||point.y>512)return null;
+    position.id=point.id;
+  }
+  if(source.scene==='foxAscent'){
+    if(Math.abs(point.x)>4||point.y<5||point.y>334)return null;
+    if(Number.isFinite(point.encounterLeft)&&point.encounterLeft>0&&point.encounterLeft<=90)position.encounterLeft=point.encounterLeft;
+  }
+  if(source.scene==='fox'&&point.y===14&&point.foxRing===true)position.foxRing=true;
   if(Number.isInteger(point.face)&&point.face>=0&&point.face<=3)position.face=point.face;
   if(Number.isInteger(point.row)&&point.row>=0&&point.row<=3)position.row=point.row;
   if(source.scene==='fox'&&[0,1,12,13].includes(point.y)&&Number.isFinite(point.foxLateral)&&Math.abs(point.foxLateral)<=48)
@@ -72,6 +82,7 @@ export function readSavedGame(slot='manual',storage=globalThis.localStorage){
     const legacyVisits=SHIOMACHI_ARMORY_STOCK.some(item=>player.equipmentInventory[item.id]>0)?['shiomachi']:[];
     return {version:1,savedAt:raw.savedAt,player,
       visitedVillages:knownVillages(raw.visitedVillages??legacyVisits,location.scene),story:normalizeStage(raw.story),ushioheiHammerCelebrated:raw.ushioheiHammerCelebrated===true,
+      shrineProgress:normalizeShrineProgress(raw.shrineProgress),
       ...(raw.foxMuralTorn===true?{foxMuralTorn:true}:{}),
       ...(raw.foxShortcutOpen===true?{foxShortcutOpen:true}:{}),location};
   }catch{return null;}
@@ -88,6 +99,7 @@ export function saveGame(slot,location,storage=globalThis.localStorage,now=Date.
   const save={visitedVillages,version:1,savedAt:new Date(now()).toISOString(),
     player:readPlayer(storage),story:readStoryStage(storage),
     ushioheiHammerCelebrated:hasUshioheiCelebratedHammer(storage),
+    shrineProgress:readShrineProgress(storage),
     ...(readFoxMural(storage)?{foxMuralTorn:true}:{}),
     ...(readFoxShortcut(storage)?{foxShortcutOpen:true}:{}),location:clean};
   try{
@@ -126,7 +138,7 @@ export function routeForSavedGame(save,root){
 export function restoreSavedGame(slot,storage=globalThis.localStorage,session=globalThis.sessionStorage,{guardianRematch=false}={}){
   const save=readSavedGame(slot,storage);
   if(!save)return {accepted:false,message:'記録されたデータがありません。'};
-  const keys=[VISITS_KEY,PLAYER_KEY,CHAPTER_ONE_KEY,USHIOHEI_HAMMER_KEY,FOX_SHORTCUT_KEY,FOX_MURAL_KEY];
+  const keys=[VISITS_KEY,PLAYER_KEY,CHAPTER_ONE_KEY,USHIOHEI_HAMMER_KEY,FOX_SHORTCUT_KEY,FOX_MURAL_KEY,SHRINE_PROGRESS_KEY];
   let location=save.location,editedSlot=null;
   if(guardianRematch){
     if(!save.player.caveQuest.rockBreaker)return {accepted:false,message:'岩守の鬼を倒した記録がありません。'};
@@ -153,6 +165,7 @@ export function restoreSavedGame(slot,storage=globalThis.localStorage,session=gl
     if(save.foxShortcutOpen)storage.setItem(FOX_SHORTCUT_KEY,'1');
     else storage.removeItem(FOX_SHORTCUT_KEY);
     writeFoxMural(save.foxMuralTorn===true,storage);
+    writeShrineProgress(save.shrineProgress,storage);
     if(editedSlot)storage.setItem(editedSlot,JSON.stringify(save));
     // A prior encounter/return must never hijack the checkpoint's location.
     for(const key of [FIELD_RETURN_KEY,BATTLE_REQUEST_KEY,FIELD_PLACE_RETURN_KEY])
@@ -176,6 +189,7 @@ export function startNewGame(storage=globalThis.localStorage,session=globalThis.
     storage.setItem(CHAPTER_ONE_KEY,'chief');
     storage.removeItem(USHIOHEI_HAMMER_KEY);
     writeFoxMural(false,storage);
+    storage.removeItem(SHRINE_PROGRESS_KEY);
     storage.removeItem(FOX_SHORTCUT_KEY);
     for(const key of [RESTORE_POSITION_KEY,FIELD_RETURN_KEY,BATTLE_REQUEST_KEY,FIELD_PLACE_RETURN_KEY])
       session?.removeItem(key);

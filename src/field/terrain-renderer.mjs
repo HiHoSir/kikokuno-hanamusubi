@@ -1,3 +1,4 @@
+import {drawFoxStairs} from './fox-ascent-landmark.mjs';
 import {fieldMarkerPlace} from './landmarks.mjs?v=1-ff-area-1';
 import {composeCoast,drawWaterfallChips} from './terrain-chips.mjs?v=authored-waterfall-1';
 import {clipAtTerrain,composeRaisedTerrain,terrainY} from './height-projection.mjs?v=field-height-1';
@@ -140,6 +141,10 @@ export function createFieldTerrainRenderer(map,drawHero,art,hero,props=[]){
     (wx,wy)=>landscape.project(wx,terrainY(wy,layer.heightLevel),cam,zoom),
     (x,y,w,h)=>x+w>0&&x<viewWidth&&y+h>136&&y<height);
    c.restore();
+  }
+  if(map.foxAscentLandmark){
+   c.save();c.beginPath();c.rect(0,136,viewWidth,Math.max(0,height-136));c.clip();
+   drawFoxStairs(c,landscape,cam,zoom,viewWidth);c.restore();
   }
   // The camera follows the cell center. Use the near edge of the same
   // cell for the visible foot and for depth sorting.

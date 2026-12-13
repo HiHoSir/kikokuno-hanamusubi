@@ -45,20 +45,16 @@ window.YK_FIELD_ELEVATION=(()=>{
   // Keep the authored raised destinations, but retire every legacy ramp.
   const terraces=[{x:40,from:3,to:7,h:2},{x:40,from:9,to:9,h:1},{x:67,from:18,to:20,h:1}];
   for(const t of terraces)for(let y=t.from;y<=t.to;y++)for(let x=t.x-1;x<=t.x+1;x++)set(x,y,t.h);
-  // Final shrine approach: retain the deliberate two-stage north-facing slope.
-  // (40,8) is the final upper approach, so it is intentionally NOT a ladder.
-  // The lower ramp at (40,10) joins ground 0→1; (40,8) joins 1→2.
-  for(const [cy,base] of [[10,0],[8,1]])for(let x=39;x<=41;x++){
-   set(x,cy,base);
-   if(m[cy]?.[x]&&!water(m[cy][x]))m.ramps[cy][x]='n';
-  }
+  // This marker is entered at the low stair foot rather than via field ramps.
+  // There is no traversable grade change in the stair landmark footprint.
+  for(let x=39;x<=41;x++){set(x,8,1);set(x,9,1);set(x,10,0);}
   // Foundations are authored contact cells, never sprite bounds. Equalize a
   // multi-cell foundation; route reservations win except explicit raised entries.
   for(const o of m.decorations){
    const cells=o.contactTiles||[],valid=cells.filter(([x,y])=>m[y]?.[x]&&!water(m[y][x]));
    if(!valid.length||o.ground)continue;
-   const raisedEntry=['fox','waterfall'].includes(o.destination),nearRoute=valid.some(([x,y])=>protectedCells.has(x+','+y));
-   const h=raisedEntry?(o.destination==='fox'?2:1):nearRoute?0:Math.min(...valid.map(([x,y])=>m.heights[y][x]));
+   const raisedEntry=o.kind==='foxHondenField'||o.destination==='waterfall',nearRoute=valid.some(([x,y])=>protectedCells.has(x+','+y));
+   const h=raisedEntry?(o.kind==='foxHondenField'?2:1):nearRoute?0:Math.min(...valid.map(([x,y])=>m.heights[y][x]));
    for(const [x,y] of valid){set(x,y,h);m.ramps[y][x]=null;}
    o.supportHeight=h;
   }
@@ -164,6 +160,7 @@ window.YK_FIELD_ELEVATION=(()=>{
     for(const [dx,dy,dir] of dirs){
      const nx=x+dx,ny=y+dy,nkey=key(nx,ny);
      if(reachable.has(nkey)||!pass(nx,ny)||reserved.has(nkey))continue;
+     if([[x,y],[nx,ny]].some(([fx,fy])=>fx>=39&&fx<=41&&fy>=5&&fy<=10))continue;
      if(E.level(m,nx,ny)!==E.level(m,x,y)+1)continue;
      if(m.ramps[y]?.[x]||m.ramps[ny]?.[nx])continue;
      if(dy===-1&&!E.outline(m,x,y).cuts.length&&!E.outline(m,nx,ny).cuts.length){

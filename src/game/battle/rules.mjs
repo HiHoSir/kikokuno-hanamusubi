@@ -1,3 +1,4 @@
+import {FOX_BOSS_ID} from '../story/fox-finale.mjs';
 import {FOX_ARMOR_CACHE,FOX_SET_CACHE} from '../../../data/maps/fox-shrine/secret.mjs?v=fox-gear-set-1-fox-shrine-polish-1';
 import {ARTS,findArt} from './arts.mjs';
 import {KOZUENE_ARMORY_STOCK} from '../../../data/maps/kozuene-village/armory.mjs';
@@ -114,6 +115,7 @@ export function equipmentPreview(player,slot,id){
 export const HERB=Object.freeze({name:'薬草',heal:26});
 export const ENEMIES=Object.freeze({
   ...REGIONAL_ENEMIES,
+  [FOX_BOSS_ID]:Object.freeze({id:FOX_BOSS_ID,name:'九尾の狐',asset:'assets/fox-shrine/compound/boss-beast.webp',hp:585,attack:122,defense:57,xp:1900,gold:530}),
   // Approve the new shrine silhouette without introducing new enemy balance.
   'shrine-scroll-spirit':Object.freeze({...REGIONAL_ENEMIES['ridge-fox'],
     id:'shrine-scroll-spirit',name:'絵巻狐',asset:'assets/enemies/shrine-scroll-spirit-128.png',pixelArt:true}),
@@ -327,19 +329,32 @@ export function encounterAnnouncement(enemies){
   :enemies.map(e=>e.name).join('と')+'が現れた！';
 }
 
-export function createBattle(enemyId='field-oni',player=DEFAULT_PLAYER,random=Math.random,count=1){
+const foxForms=[
+ {name:'化け狐・九尾',asset:'assets/fox-shrine/compound/boss-beast.webp',hp:255,attack:108,defense:49},
+ {name:'九尾・人の姿',asset:'assets/fox-shrine/compound/boss-human.webp',hp:315,attack:117,defense:53},
+ {name:'小さな九尾',asset:'assets/fox-shrine/compound/boss-small.webp',hp:130,attack:97,defense:37},
+];
+const foxChanges=[
+ '狐火が消え、煙の中にひとりの人影が立つ。',
+ '衣がほどける。祭壇に、小さな九尾だけが残った。'
+];
+export function createBattle(enemyId='field-oni',player=DEFAULT_PLAYER,random=Math.random,count=1,multiPhase=false){
   const ids=Array.isArray(enemyId)?enemyId:Array(clamp(nonNegative(count,1),1,2)).fill(enemyId);
   if(ids.length<1||ids.length>2)throw Error('An encounter must contain 1–2 enemies');
   const enemies=ids.map((id,instance)=>{
     if(!Object.hasOwn(ENEMIES,id))throw Error('Unknown encounter: '+id);
     return {...ENEMIES[id],instance};
   });
-  const original=enemies[0];
+  const original={...enemies[0]};
+  const staged=multiPhase&&ids.length===1&&original.id===FOX_BOSS_ID;
+  const form=(i)=>({...original,...foxForms[i],form:i+1,pixelArt:true});
+  if(staged)enemies[0]=form(0);
   const hero=normalizePlayer(player);
   if(hero.hp===0)hero.hp=Math.max(1,Math.ceil(hero.maxhp/2));
   const state={hero,enemies,enemy:enemies[0],phase:'command',turn:1,guarding:false,events:[],outcome:null};
   const event=(text,kind='info')=>state.events.push({text,kind});
   const alive=()=>enemies.filter(e=>e.hp>0);
+  let formTurn=1;
   function finish(outcome){
     // Exactly once per concluded encounter, including retreat and defeat.
     // This drives the optional beach-shell replenishment every five battles.
@@ -355,7 +370,7 @@ export function createBattle(enemyId='field-oni',player=DEFAULT_PLAYER,random=Ma
     const xp=enemies.reduce((s,e)=>s+e.xp,0),gold=enemies.reduce((s,e)=>s+e.gold,0);
     hero.xp+=xp;hero.gold+=gold;
     const name=enemies.every(e=>e.id===original.id)?original.name:'魔物たち';
-    event(name+'を倒した！　心'+xp+'、'+gold+'両を獲得。','victory');
+    event((staged?'小さな九尾は、うつむいて尾を下ろした。　心':name+'を倒した！　心')+xp+'、'+gold+'両を獲得。','victory');
     while(hero.lv<STATUS_V2.maxLevel&&hero.xp>=nextLevelXp(hero.lv)){
       hero.xp-=nextLevelXp(hero.lv);hero.lv++;
       Object.assign(hero,applyEquipmentStats(levelStats(hero.lv,hero.equipmentTier,hero.awakening),hero.equipment));
@@ -373,20 +388,27 @@ export function createBattle(enemyId='field-oni',player=DEFAULT_PLAYER,random=Ma
         event('落葉隠れは落ち葉に潜り、こちらをうかがっている。','warning');
         continue;
       }
+      const nineTails=enemy.id===FOX_BOSS_ID;
+      const rhythm=staged?formTurn:state.turn;
+      const warning=enemy.form===2?'人の姿をした九尾が、袖の内で鈴を鳴らした。':enemy.form===3?'小さな九尾は耳を伏せ、残りの狐火をかき集める。':'九尾の尾に狐火が集まる。次の一撃に備えよう。';
+      if(nineTails&&rhythm%3===1){event(warning,'warning');continue;}
+      const fire=nineTails&&rhythm%3===2;
+      const foxStrike=enemy.form===2?'の残響の鈴！ ':enemy.form===3?'の残り火！ ':'の九重の狐火！ ';
+      const ward=fire&&EQUIPMENT_ITEMS[hero.equipment.body]?.ward==='nine-tail-arts';
       const hammer=enemy.id===CAVE_BOSS_ID&&state.turn%3===2;
       if(enemy.id===CAVE_BOSS_ID&&state.turn%3===1){
         event('岩守の鬼は大槌を高く掲げた。次の一撃に備えろ！','warning');
         continue;
       }
       const raw=physicalDamage(enemy.attack+(hammer?12:0),hero.defense,random);
-      const strike=leafAmbush?raw*2:raw;
+      const strike=fire?Math.max(1,Math.floor(physicalDamage(enemy.attack+(enemy.form===3?20:35),hero.defense,()=>.5)*(ward?.72:1))):leafAmbush?raw*2:raw;
       const damage=guarding?Math.max(1,Math.floor(strike/2)):strike;
       hero.hp=Math.max(0,hero.hp-damage);
       if(leafAmbush){
         enemy.hiddenInLeaves=false;
         state.events.push({kind:'hit',ambusher:enemy.instance,
           text:'落葉隠れが飛びかかった！ '+(guarding?'緋月は受け止めた。':'')+damage+'の傷！'});
-      }else event(enemy.name+(hammer?'の岩砕き！ ':'の攻撃！ ')+'緋月は'+damage+'の傷を負った。','hit');
+      }else event(enemy.name+(fire?foxStrike:hammer?'の岩砕き！ ':'の攻撃！ ')+'緋月は'+damage+'の傷を負った。','hit');
       if(hero.hp===0){
         // Money is deducted once, at defeat; it is not restored on town return.
         const lost=Math.floor(hero.gold*.25);hero.gold-=lost;
@@ -394,7 +416,7 @@ export function createBattle(enemyId='field-oni',player=DEFAULT_PLAYER,random=Ma
         finish('defeat');return;
       }
     }
-    state.turn++;state.phase='command';
+    state.turn++;formTurn++;state.phase='command';
   }
   function act(command){
     if(state.phase!=='command')return {accepted:false,events:[],outcome:state.outcome};
@@ -440,6 +462,7 @@ export function createBattle(enemyId='field-oni',player=DEFAULT_PLAYER,random=Ma
     }else if(kind==='guard'){
       guarding=true;event('緋月は身構えた。','guard');
     }else if(kind==='flee'){
+      if(alive().some(enemy=>enemy.id===FOX_BOSS_ID))return {accepted:false,events:[{text:'ここからは逃げられない。',kind:'warning'}],outcome:null};
       const chance=clamp(.70+(hero.speed-9)*.0015,.70,.85);
       if(roll(random)<chance){
         finish('escape');
@@ -448,7 +471,14 @@ export function createBattle(enemyId='field-oni',player=DEFAULT_PLAYER,random=Ma
       }
       event('逃げ道を塞がれた！','warning');
     }
-    if(!alive().length)reward(); else enemyActions(guarding);
+    if(!alive().length){
+      const defeated=enemies[0];
+      if(staged&&defeated.form<foxForms.length){
+        state.enemy=enemies[0]=form(defeated.form);
+        formTurn=1;state.turn++;
+        event(foxChanges[defeated.form-1],'transform');
+      }else reward();
+    }else enemyActions(guarding);
     return {accepted:true,events:state.events.slice(),outcome:state.outcome};
   }
   return {state,act};

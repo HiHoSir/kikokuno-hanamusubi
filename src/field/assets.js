@@ -33,6 +33,7 @@ window.YK_FIELD_ASSETS = (() => {
   snow: 'assets/field/terrain/snow.png',
   barren: 'assets/field/terrain/barren.png',
   sand: 'assets/field/terrain/sand.png',
+  foxHondenField: 'assets/field/objects/fox-shrine-roof.png',
   shrine: 'assets/field/objects/shrine.png',
   lantern: 'assets/field/objects/lantern.png',
   bridge: 'assets/field/objects/bridge.png',

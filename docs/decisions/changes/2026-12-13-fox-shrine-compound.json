@@ -1,0 +1,14 @@
+{
+ "schemaVersion":1,
+ "id":"2026-12-13-fox-shrine-compound",
+ "kind":"user-approved",
+ "scopes":["balance","progression"],
+ "userEvidence":{"source":"2026-12-13 18:47 JST こよみ制作チャット。先行指示：『九尾との戦闘は3段階を想定。いわゆる化け狐の九尾と、変化後の人型と、小さな九尾の狐をイメージして。』","status":"explicit-user-instruction","date":"2026-12-13","quote":"オッケー。画面サイズも合わせた上で本編適用して。"},
+ "previousDesign":"フィールドから旧九尾の祠へ入り、旧位置や高台の往復を本編の保存が記録していた。",
+ "intendedDifference":"承認済みの長い石段、七面、親交の絵巻、古銭と木柵の順で進む社を同一画面に接続。最後の三形態は先行試遊の戦闘処理を再利用。",
+ "impactAnalysis":"最終章の入口と終点を差し替え。九尾戦専用の形態・報酬は先行試遊の値を移植し、通常敵・装備・レベル曲線は変更しない。",
+ "preservedBoundaries":"旧保存は旧位置を復元し、別フラグの旧格子は古銭の状態に変換しない。高台と既存武具を維持。",
+ "readBeforeEditing":["docs/BATTLE_BALANCE.md / 成長、報酬、通常敵","docs/BALANCE_PROGRESSION_CONTRACT.md / 装備と敗北復帰","docs/MAP_ENEMY_EQUIPMENT_RECONCILIATION.md / 経路と敵分布","data/maps/field/terrain.js / 高台と接続元"],
+ "affectedFiles":["src/field/world.js","src/field/walk.mjs","src/game/battle/rules.mjs"],
+ "verification":"既存回帰テスト、七面・旧保存・戦闘復帰、横画面の確認。iPhone実機とは区別する。"
+}

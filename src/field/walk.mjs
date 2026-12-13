@@ -1,7 +1,8 @@
+import {FOX_FIELD_APPROACH as foxFoot} from './fox-ascent-landmark.mjs';
 import {FOX_SET_CACHE,isOverlookPoint,overlookAction,PASSAGE_LENGTH,PASSAGE_SEGMENT} from '../../data/maps/fox-shrine/secret.mjs?v=fox-gear-set-1-fox-shrine-polish-1';
 import {foxOverlookProps} from './fox-overlook-art.mjs';
 import {createVillageShop} from '../game/interiors/shop.mjs?v=field-rest-stops-1';
-import {contact, createFieldRenderer, fieldStep, loadFieldArt, villageArrival, fieldExitPosition, world} from './runtime.mjs?v=shared-field-entrances-1-mountain-tunnel-1-ff-area-1-waterfall-1-kyubi-1-fox-overlook';
+import {contact, createFieldRenderer, fieldStep, loadFieldArt, villageArrival, fieldExitPosition, world} from './runtime.mjs?v=fox-field-stairs-1-shared-field-entrances-1-mountain-tunnel-1-ff-area-1-waterfall-1-kyubi-1-fox-overlook';
 import {FIELD_PLACE_ROUTES} from './landmarks.mjs?v=1-mountain-tunnel-1-ff-area-1-waterfall-1-kyubi-1';
 import {BATTLE_REQUEST_KEY,FIELD_RETURN_KEY,chooseFieldEncounter,collectFind,readPlayer,savePlayer} from '../game/battle/rules.mjs?v=equipment-4slots-2-cave-quest-1-finds-1-guardian-1-regional-1-pools-1-forest-palettes-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop-fox-overlook-1-gear-set-1-fox-shrine-polish-1';
 import {RESTORE_POSITION_KEY,consumeRestorePosition} from '../game/save/save-game.mjs?v=save-slots-1-cave-quest-1-finds-1-guardian-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1-fox-overlook-1-gear-set-1-fox-shrine-polish-1';
@@ -51,8 +52,9 @@ function battleReturnPosition(){
 }
 function enterFieldPlace(destination){
   clearInput();
-  if(destination==='fox'){const [x,y]=fieldExitPosition(destination);
+  if(destination==='fox'){const [x,y]=[(foxFoot.x+.5)*32,(foxFoot.returnY+.5)*32];
     try{sessionStorage.setItem(FIELD_RETURN_KEY,JSON.stringify({x,y}));}catch{}
+    return window.KIKOKU_ROUTE.go(new URL('../game/fox/ascent/',import.meta.url));
   }
   window.KIKOKU_ROUTE.go(new URL(FIELD_PLACE_ROUTES[destination],import.meta.url));
 }
@@ -61,7 +63,7 @@ async function start() {
   if(readPlayer().caveQuest?.bridgeCleared)world.setBridgeRockCleared?.(true);
   const from=new URLSearchParams(location.search).get('from');
   const fromLandmark=Object.hasOwn(FIELD_PLACE_ROUTES,from);
-  const [x,y]=fromLandmark?fieldExitPosition(from):
+  const [x,y]=from==='fox'?[(foxFoot.x+.5)*32,(foxFoot.returnY+.5)*32]:fromLandmark?fieldExitPosition(from):
     from==='battle'?battleReturnPosition():villageArrival();
   const resumed=consumeRestorePosition('field');
   const overlook=Boolean(resumed?.foxCache&&isOverlookPoint(resumed.x,resumed.y)&&world.walkable(resumed.x,resumed.y));
@@ -97,8 +99,8 @@ async function start() {
   }
   let opened=overlook&&readPlayer().foundItems.includes(FOX_SET_CACHE.id);
   if(overlook){
-    document.title='九尾の祠の高台｜鬼哭の花結び';
-    document.querySelector('.viewport').setAttribute('aria-label','九尾の祠の高台');
+    document.title='九尾の社の高台｜鬼哭の花結び';
+    document.querySelector('.viewport').setAttribute('aria-label','九尾の社の高台');
     scene.dataset.foxOverlook='true';
   }
   const render = createFieldRenderer(scene.getContext('2d', {alpha: false}),art,
@@ -202,7 +204,7 @@ async function start() {
       const action=overlookAction(state);
       if(action==='hatch'){
         clearInput();
-        sessionStorage.setItem(RESTORE_POSITION_KEY,JSON.stringify({scene:'fox',position:{x:PASSAGE_LENGTH-2,y:PASSAGE_SEGMENT,face:0}}));
+        sessionStorage.setItem(RESTORE_POSITION_KEY,JSON.stringify({scene:'fox',position:{x:PASSAGE_LENGTH-2,y:PASSAGE_SEGMENT,face:0,foxRing:true}}));
         window.KIKOKU_ROUTE.go(new URL('../game/fox/?from=overlook',import.meta.url));
       }else if(action==='chest'){
         const result=collectFind(readPlayer(),FOX_SET_CACHE.id);
@@ -278,7 +280,7 @@ async function start() {
   load.hidden = true;
   window.KIKOKU_SAVE_SNAPSHOT=()=>({scene:'field',position:{x:state.x,y:state.y,row:state.row,...(overlook?{foxCache:true}:{})}});
   window.parent?.KIKOKU_GAME?.autosave?.(window);
-  if(overlook)overlookNotice('祠の右奥の高台。石の階段から回廊へ戻れる。');
+  if(overlook)overlookNotice('九尾の社の東の高台。石段から廻廊へ戻れる。');
   requestAnimationFrame(frame);
 }
 

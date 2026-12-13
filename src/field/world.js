@@ -21,9 +21,9 @@ window.YK_WORLD=(()=>{
   forest:['忘れの森','森の北の山裾を辿り、龍神の滝へ。'],
   waterfall:['龍神の滝','山脈の南、湖畔の道を西へ進み山越えの洞窟の東口へ。'],
   hotspring:['月見の湯','北の森から山の参道へ進み、九尾の祠へ。'],
-  fox:['九尾の祠','北の山に囲まれた旅路の終点。']
+  fox:['九尾の社','山裾の長い石段を登った先にある。']
  };
- const places=Object.fromEntries(Object.entries({...geography.places,...additionalVillages,...tunnelMouths,cave:caveCells[0]})
+ const places=Object.fromEntries(Object.entries({...geography.places,fox:[40,10],...additionalVillages,...tunnelMouths,cave:caveCells[0]})
   .map(([id,cell])=>[id,{point:center(cell),name:descriptions[id][0],note:descriptions[id][1]}]));
  const start=center([37,71]),hub=start;
  // Roads are navigation metadata only. The historical wilderness has no
@@ -42,7 +42,14 @@ window.YK_WORLD=(()=>{
  };
  mapData.landmarkContactTiles=Object.fromEntries(Object.entries(geography.landmarkContactTiles||{})
   .map(([name,cells])=>[name,cells.map(c=>c.slice())]));
+ mapData.landmarkContactTiles.fox=[[40,10]];
+ mapData.foxAscentLandmark=true;
  mapData.decorations=geography.decorations.map(o=>{
+  if(o.destination==='fox'){
+   const {destination,...visual}=o;
+   return {...visual,kind:'foxHondenField',x:40*32+16-32,y:7*32+20-41,width:64,height:41,foot:7*32+20,
+    contactTiles:[[40,7]],occupiedTiles:[[40,7]],supportHeight:2,walkThrough:false};
+  }
   const contactTiles=o.contactTiles.map(c=>c.slice());
   // Entrance footprints are walkable: transition happens only after the hero overlaps them.
   // Preserve collision on every other cell of the same landmark.

@@ -50,7 +50,7 @@ async function start(){
    if(stage==='waterfall'){mirrorEvent=dialogue.openLines(mirrorLines);return;}
    dialogue.openMessage(stage==='fox'?'水鏡は静かな水面に戻っている。':'澄んだ水面に滝の光が揺れている。');return;
   }
-  child.lines=stage==='fox'?['滝童「九尾の祠は西だよ。山を越えていってね。」']:stage==='waterfall'?['滝童「そこの水鏡に花びらをかざしてみて！」']:['滝童「水鏡には、忘れられた景色が映ることがあるんだよ。」'];
+  child.lines=stage==='fox'?['滝童「九尾の社は西だよ。山を越えていってね。」']:stage==='waterfall'?['滝童「そこの水鏡に花びらをかざしてみて！」']:['滝童「水鏡には、忘れられた景色が映ることがあるんだよ。」'];
   dialogue.update(residentInFront(hero.x,hero.y,hero.face,[child]),hero.x,hero.y);dialogue.open();
  }
  function resize(){

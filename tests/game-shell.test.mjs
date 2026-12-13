@@ -35,6 +35,8 @@ test('BGM ownership is persistent and a door to the interior does not restart vi
   assert.equal(map.get('src/game/waterfall/'),'field');
   assert.equal(map.get('src/game/cave/'),'dungeon');
   assert.equal(map.get('src/game/fox/'),'dungeon');
+  assert.equal(map.get('src/game/fox/ring/'),'dungeon');
+  assert.equal(map.get('src/game/fox/ascent/'),'dungeon');
   assert.equal(map.get('src/game/tenyo/'),'prologue');
   assert.equal(map.get('src/game/kozuene/'),'village');
   assert.equal(map.get('src/game/shiomachi/'),'field','the field and new village share the same BGM without restarting');

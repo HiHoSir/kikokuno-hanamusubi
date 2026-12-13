@@ -1,3 +1,4 @@
+import {isFoxBossRequest,applyFoxBattleOutcome,FOX_BOSS_ID} from '../story/fox-finale.mjs';
 import {battleTerrainFor} from "./terrain.mjs";
 import {findArt,learnedArts} from './arts.mjs';
 import {waterfallFieldPoint} from '../../../data/maps/waterfall/scene.mjs';
@@ -28,16 +29,16 @@ let request=null;
 try{
   const value=JSON.parse(sessionStorage.getItem(BATTLE_REQUEST_KEY)||'null');
   if(value && ENEMIES[value.enemyId] && Number.isFinite(value.at) &&
-    Date.now()-value.at<120000)request=value;
+    Date.now()-value.at<120000&&(value.enemyId!==FOX_BOSS_ID||isFoxBossRequest(value)))request=value;
   sessionStorage.removeItem(BATTLE_REQUEST_KEY);
 }catch{}
 const ids=request?.enemyIds;
-const shrineLineup=request?.zone==='fox-shrine'&&request.foxPosition&&
+const shrineLineup=request?.zone==='fox-shrine'&&(request.foxPosition||request.foxAscent)&&
  Array.isArray(ids)&&ids.length>=1&&ids.length<=2&&ids.length===request.count&&
- ids[0]===request.enemyId&&ids.every(id=>Object.hasOwn(ENEMIES,id)&&id!==CAVE_BOSS_ID);
-const battle=createBattle(shrineLineup?ids:request?.enemyId||'field-oni',readPlayer(),Math.random,request?.count||1);
+ ids[0]===request.enemyId&&ids.every(id=>Object.hasOwn(ENEMIES,id)&&id!==CAVE_BOSS_ID&&id!==FOX_BOSS_ID);
+const battle=createBattle(shrineLineup?ids:request?.enemyId||'field-oni',readPlayer(),Math.random,request?.count||1,request?.inariRebuild===true&&isFoxBossRequest(request));
 const {state}=battle;
-const caveBoss=request?.enemyId===CAVE_BOSS_ID;
+const caveBoss=request?.enemyId===CAVE_BOSS_ID,foxBoss=isFoxBossRequest(request);
 const cavePosition=request?.cavePosition;
 const hasCavePosition=Number.isInteger(cavePosition?.floor)&&Boolean(CAVE_FLOORS[cavePosition.floor])&&
  Number.isFinite(cavePosition.x)&&Number.isFinite(cavePosition.y);
@@ -56,22 +57,23 @@ const forestReturn=Number.isFinite(fp?.x)&&Number.isFinite(fp?.y)?{scene:'forest
 const wp=request?.waterfallPosition;
 const waterfallReturn=Number.isFinite(wp?.x)&&Number.isFinite(wp?.y)?{scene:'waterfall',position:wp}:null;
 const kp=request?.foxPosition;
-const foxReturn=Number.isFinite(kp?.x)&&Number.isInteger(kp?.y)?{scene:'fox',position:kp}:null;
+const foxReturn=isFoxBossRequest(request)?{scene:'foxRing',position:kp}:request?.foxAscent&&Number.isFinite(request.foxAscent.x)&&Number.isFinite(request.foxAscent.y)?{scene:'foxAscent',position:request.foxAscent}:Number.isFinite(kp?.x)&&Number.isInteger(kp?.y)?{scene:'fox',position:kp}:null;
 const explorationReturn=caveReturn??forestReturn??waterfallReturn??foxReturn;
 if(waterfallReturn)fieldPoint=waterfallFieldPoint;
 if(forestReturn)fieldPoint=forestFieldPoint;
+if(foxReturn)fieldPoint={x:40*32+16,y:5*32+16};
 const rescueVillage=nearestInn(readVisits(localStorage),fieldPoint,caveReturn?.position);
 const rescue=rescueLocation(rescueVillage);
 const caveBattle=Boolean(caveReturn);
 if(caveReturn||foxReturn){
  const scene=document.querySelector('main');
- scene.dataset.battleTerrain=battleTerrainFor({caveReturn,foxReturn});
+ scene.dataset.battleTerrain=foxBoss?'inari-final':foxReturn?.scene==='foxAscent'?'fox-outdoor-path':battleTerrainFor({caveReturn,foxReturn});
  scene.classList.toggle('large-enemy',caveBoss);
 }
 const audio=()=>globalThis.KIKOKU_AUDIO;
 let mode='main',selected=0,ready=false,locked=false,targetCommand=null,targetReturn='main';
 const commands={
-  main:[['たたかう','attack'],['術','magic'],['道具','items'],['防御','guard'],['にげる','flee']],
+  main:[['たたかう','attack'],['術','magic'],['道具','items'],['防御','guard'],...(foxBoss?[]:[['にげる','flee']])],
   get magic(){return [...learnedArts(state.hero.lv).map(art=>[art.name+'  技'+art.cost,art.id]),['もどる','back']];},
   items:[['薬草','herb'],['もどる','back']],
   result:[['フィールドへ戻る','return']]
@@ -102,8 +104,9 @@ function updateEnemies(){
     figure.tabIndex=canTarget?0:-1;
     figure.setAttribute?.('aria-label',canTarget?e.name+' '+(i+1)+'番を標的に選ぶ':e?.name||'');
     if(!e)continue;
-    if(image.dataset.enemyId!==e.id){
-      image.dataset.enemyId=e.id;
+    figure.dataset.foxForm=e.form??'';
+    if(image.dataset.enemyId!==e.id+':'+(e.form??0)){
+      image.dataset.enemyId=e.id+':'+(e.form??0);
       // Approved individual 128px pixel sprites use nearest-neighbor display;
       // other enemy originals remain unchanged, never canvas-downsampled.
       image.dataset.pixelArt=String(e.pixelArt||['tanuki','field-oni','onibi',CAVE_BOSS_ID].includes(e.id));
@@ -134,7 +137,7 @@ function changeMode(next){mode=next;selected=0;updateMenu();}
 function updateMenu(){
   title.textContent=mode==='targets'?'標的を選ぶ':mode==='magic'?'術を選ぶ':mode==='items'?'道具を選ぶ':
     mode==='result'?(state.outcome==='victory'?'勝利':state.outcome==='escape'?'退却':'敗北'):'緋月の行動';
-  const rows=mode==='targets'?[...state.enemies.flatMap((enemy,i)=>enemy.hp>0?[[enemy.name+' '+(i+1),'target-'+i]]:[]),['もどる','back']]:mode==='items'?[...carriedConsumables(state.hero).map(item=>[item.name+' ×'+item.count,item.kind==='herb'?'herb':'food:'+item.id]),['もどる','back']]:mode==='result'&&state.outcome==='defeat'?[[innName(rescueVillage)+'の宿へ','return']]:mode==='result'&&explorationReturn?[[foxReturn?'九尾の祠へ戻る':caveBattle?'洞窟へ戻る':waterfallReturn?'滝へ戻る':'森へ戻る','return']]:commands[mode];
+  const rows=mode==='targets'?[...state.enemies.flatMap((enemy,i)=>enemy.hp>0?[[enemy.name+' '+(i+1),'target-'+i]]:[]),['もどる','back']]:mode==='items'?[...carriedConsumables(state.hero).map(item=>[item.name+' ×'+item.count,item.kind==='herb'?'herb':'food:'+item.id]),['もどる','back']]:mode==='result'&&state.outcome==='defeat'?[[innName(rescueVillage)+'の宿へ','return']]:mode==='result'&&explorationReturn?[[foxReturn?'九尾の社へ戻る':caveBattle?'洞窟へ戻る':waterfallReturn?'滝へ戻る':'森へ戻る','return']]:commands[mode];
   list.classList.toggle('spell-list',mode==='magic');
   list.replaceChildren();
   for(let i=0;i<rows.length;i++){
@@ -155,7 +158,7 @@ function navigateBack(){
     window.KIKOKU_ROUTE.go(routeForSavedGame({location:rescue},root));
   }else if(foxReturn){
     sessionStorage.setItem(RESTORE_POSITION_KEY,JSON.stringify(foxReturn));
-    window.KIKOKU_ROUTE.go(new URL('../fox/?from=encounter',import.meta.url));
+    window.KIKOKU_ROUTE.go(routeForSavedGame({location:foxReturn},root));
   }else if(waterfallReturn){
     sessionStorage.setItem(RESTORE_POSITION_KEY,JSON.stringify(waterfallReturn));
     window.KIKOKU_ROUTE.go(new URL('../waterfall/?from=encounter',import.meta.url));
@@ -223,12 +226,14 @@ function perform(command){
   }
   setTimeout(()=>{
     updateStatus(); // Enemy defeated: hide only after its impact.
+    if(result.events.some(e=>e.kind==='transform'))flash(enemyFigure,'inari-transform');
     if(result.outcome==='defeat'){
       state.hero.hp=state.hero.maxhp;
       state.hero.mp=state.hero.maxmp;
     }
     savePlayer(state.hero);
     const wonTool=caveBoss&&result.outcome==='victory';
+    if(foxBoss)applyFoxBattleOutcome(request,result.outcome);
     if(explorationReturn&&['victory','escape'].includes(result.outcome)){
       saveAutoGame(explorationReturn);
     }

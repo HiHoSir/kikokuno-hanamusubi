@@ -29,7 +29,7 @@ test('waterfall uses existing encounter pool and saves the new story destination
  const values=new Map([[CHAPTER_ONE_KEY,'waterfall']]);
  const storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
  assert.equal(advanceStoryStage('fox',storage),'fox');
- assert.match(objectiveForStage('fox'),/九尾の祠/);
+ assert.match(objectiveForStage('fox'),/九尾の社/);
  const save=saveAutoGame({scene:'waterfall',position:{x:960,y:1008,face:1}},storage);
  assert.equal(save.accepted,true);
  assert.equal(routeForSavedGame(save.save,'https://example.test/').pathname,'/src/game/waterfall/');

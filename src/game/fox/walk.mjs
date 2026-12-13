@@ -84,7 +84,7 @@ async function start(){
  function clear(){held.clear();pending=null;}
  function announce(text){delete notice.dataset.anchor;notice.value=text;notice.hidden=false;}
  window.KIKOKU_SAVE_SNAPSHOT=()=>({scene:'fox',position:passage?
-   {x:passage.x,y:PASSAGE_SEGMENT,face:passage.face}:axis?axisCheckpoint(axis.x,axis.face):model.position()});
+   {x:passage.x,y:PASSAGE_SEGMENT,face:passage.face,...(restored?.foxRing?{foxRing:true}:{})}:axis?axisCheckpoint(axis.x,axis.face):model.position()});
  function autosave(){window.parent?.KIKOKU_GAME?.autosave?.(window);}
  function dissolve(){if(!matchMedia('(prefers-reduced-motion: reduce)').matches)cv.animate([{opacity:.2},{opacity:1}],{duration:240});}
  function goOverlook(){
@@ -93,6 +93,7 @@ async function start(){
   window.KIKOKU_ROUTE.go(new URL('../../field/?from=fox-overlook',import.meta.url));
  }
  function backToMural(){
+  if(restored?.foxRing){clear();leaving=true;window.KIKOKU_ROUTE.go(new URL('./ring/?from=hatch',import.meta.url));return;}
   clear();passage=null;putAtMural();hatchExamined=true;dissolve();autosave();
  }
  function player(x,y,moving,face=p.face){

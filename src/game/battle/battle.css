@@ -353,3 +353,26 @@ main[data-battle-terrain="fox-shrine"] .battle-backdrop .horizon,
 main[data-battle-terrain="fox-shrine"] .battle-backdrop .earth{
  display:none;
 }
+
+/* The outdoor route uses mountain scenery, not the former cave galleries. */
+main[data-battle-terrain^="fox-outdoor"] .battle-backdrop{
+ background:#263630 url('../../../assets/battle/backgrounds/grassland.png') center 59%/cover no-repeat;
+ image-rendering:pixelated;
+}
+main[data-battle-terrain="fox-outdoor-path"] .battle-backdrop{
+ background:#263630 url('../../../assets/fox-shrine/ascent/battle.webp') center 67%/cover no-repeat;
+}
+main[data-battle-terrain="fox-outdoor-shrine"] .battle-backdrop{
+ background:linear-gradient(0deg,#1f2825 0%,transparent 38%),url('../../../assets/fox-shrine/compound/main-hall-exterior.webp') center 20%/min(55%,390px) auto no-repeat,
+  linear-gradient(0deg,#4a5148,#222f2d 68%,#293944);
+}
+main[data-battle-terrain^="fox-outdoor"] .battle-backdrop::before,
+main[data-battle-terrain^="fox-outdoor"] .battle-backdrop::after,
+main[data-battle-terrain^="fox-outdoor"] .battle-backdrop .moonlight,
+main[data-battle-terrain^="fox-outdoor"] .battle-backdrop .horizon,
+main[data-battle-terrain^="fox-outdoor"] .battle-backdrop .earth{
+ display:none;
+}
+
+main[data-battle-terrain=inari-final] .battle-backdrop{background:#251919 url('../../../assets/fox-shrine/compound/main-hall-interior.webp') center/cover no-repeat}
+main[data-battle-terrain=inari-final] .battle-backdrop>*{display:none}

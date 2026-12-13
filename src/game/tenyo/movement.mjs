@@ -91,7 +91,7 @@ function blockedCellRects(map,legacyBlocked,profile){
  });
 }
 
-export function sanctuaryCollisionGeometry(map,legacyBlocked,residents,{profile='legacy'}={}){
+export function sanctuaryCollisionGeometry(map,legacyBlocked,residents,{profile='legacy',endingGateOpen=false}={}){
  if(profile!=='legacy'&&profile!=='visual')throw Error('Unknown sanctuary collision profile');
  const unit=map.tileSize;
  const rects=blockedCellRects(map,legacyBlocked,profile);
@@ -122,13 +122,16 @@ export function sanctuaryCollisionGeometry(map,legacyBlocked,residents,{profile=
  const npcRadius=profile==='visual'
   ?TENYO_VISUAL_NPC_FOOT_RADIUS:TENYO_NPC_FOOT_RADIUS;
  const npcs=residents.map(npc=>({
-  id:npc.id,x:(npc.tile[0]+.5)*unit,y:(npc.tile[1]+.5)*unit,
+  id:npc.id,x:(npc.tile[0]+.5)*unit+
+    (endingGateOpen?(npc.id==='guardian-west'?-14:npc.id==='guardian-east'?14:0):0),
+  y:(npc.tile[1]+.5)*unit,
   radius:npcRadius
  }));
  return {
   rects,
   shapes:profile==='visual'?footShapes(map):[],
-  locks,
+  locks:endingGateOpen?[]:locks,
+  endingGate:endingGateOpen?locks[0]:null,
   npcs,
   profile,
   playerRadius:profile==='visual'
@@ -186,4 +189,14 @@ export function shrineExitReached(world,x,y){
  const unit=world.legacyUnit;
  if(y<world.exit.row*unit)return false;
  return world.exit.columns.some(column=>x>=column*unit&&x<(column+1)*unit);
+}
+
+// Only a south-to-north crossing under the centre of the authored water gate.
+export function tenyoEndingGateCrossed(world,fromX,fromY,toX,toY){
+ const gate=world.endingGate;
+ if(!gate)return false;
+ const threshold=gate.top-world.playerRadius;
+ if(!(fromY>threshold&&toY<=threshold))return false;
+ const x=fromX+(toX-fromX)*((fromY-threshold)/(fromY-toY));
+ return Math.abs(x-(gate.left+gate.right)/2)<=25;
 }

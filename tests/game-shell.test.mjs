@@ -58,8 +58,10 @@ test('game shell navigation is delegated and validates scene and frame identity'
   const location={href:new URL('src/game/',base).href};
   const source=shellSource.replace(/import \{makeAudioEngine\} from '[^']+';\s*/,'')
     .replace(/import \{pendingRestoreLocation,[\s\S]*?save-game\.mjs\?v=[^']+';\s*/,'')
+    .replace(/import \{bindEndingMovie\} from '[^']+';\s*/,'')
     .replaceAll('import.meta.url',JSON.stringify(new URL('src/game/navigation/game-shell.mjs',base).href));
   runInNewContext(source,{document,window,globalThis:window,location,URL,makeAudioEngine:()=>audio,
+    bindEndingMovie:()=>({start(){}}),matchMedia:()=>({matches:true}),
     pendingRestoreLocation:()=>null,routeForSavedGame:()=>null,
     saveAutoGame:()=>({accepted:false}),saveManualGame:()=>({accepted:false})});
   assert.equal(frame.src,new URL('src/game/village/',base).href);
@@ -155,8 +157,10 @@ test('equipment build version reaches every scene HTML without losing route para
   const location={href:new URL('src/game/?build='+version,base).href};
   const source=shellSource.replace(/import \{makeAudioEngine\} from '[^']+';\s*/,'')
     .replace(/import \{pendingRestoreLocation,[\s\S]*?save-game\.mjs\?v=[^']+';\s*/,'')
+    .replace(/import \{bindEndingMovie\} from '[^']+';\s*/,'')
     .replaceAll('import.meta.url',JSON.stringify(new URL('src/game/navigation/game-shell.mjs',base).href));
   runInNewContext(source,{document,window,globalThis:window,location,URL,makeAudioEngine:()=>audio,
+    bindEndingMovie:()=>({start(){}}),matchMedia:()=>({matches:true}),
     pendingRestoreLocation:()=>null,routeForSavedGame:()=>null,
     saveAutoGame:()=>({accepted:false}),saveManualGame:()=>({accepted:false})});
   assert.equal(new URL(frame.src).searchParams.get('build'),version);

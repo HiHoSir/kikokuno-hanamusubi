@@ -1,8 +1,10 @@
 // The browser stays on /src/game/ while independent scene renderers swap.
 // Only this parent document owns the BGM player and the sound toggle.
-import {makeAudioEngine} from '../audio/audio.mjs?v=inn-morning-1-shrine-bell-1-fox-shrine-bgm-4';
+import {makeAudioEngine} from '../audio/audio.mjs?v=inn-morning-1-shrine-bell-1-fox-shrine-bgm-4-water-gate-movie-1';
 import {pendingRestoreLocation,routeForSavedGame,saveAutoGame,saveManualGame}
-  from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-cave-quest-1-ushiohei-hammer-1-finds-1-guardian-1-kozuene-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1-kyubi-1-fox-overlook-1-gear-set-1-fox-shrine-polish-1-fox-open-floor-1-fox-shortcut-1-fox-scroll-gallery-1';
+  from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-cave-quest-1-ushiohei-hammer-1-finds-1-guardian-1-kozuene-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1-kyubi-1-fox-overlook-1-gear-set-1-fox-shrine-polish-1-fox-open-floor-1-fox-shortcut-1-fox-scroll-gallery-1-tenyo-ending-1';
+
+import {bindEndingMovie} from './ending-movie.mjs?v=water-gate-movie-1';
 
 const root = new URL('../../../', import.meta.url);
 // Scene HTML itself needs a fresh URL, not just the top-level title page.
@@ -102,7 +104,21 @@ async function playInnMorning(sourceWindow, onWake){
     dawn?.cancel();
   }
 }
-window.KIKOKU_GAME = Object.freeze({acceptsChild, navigate, audio, autosave,manualSave,playInnMorning});
+const ending = bindEndingMovie({
+  dialog:document.querySelector('#water-gate-ending'),
+  video:document.querySelector('#ending-video'),
+  play:document.querySelector('#ending-play'),skip:document.querySelector('#ending-skip'),
+  finish:document.querySelector('#ending-finish'),title:document.querySelector('#ending-title'),
+  orientation:matchMedia('(orientation: landscape)'),doc:document,
+  enabled:()=>audio.enabled,url:new URL('assets/ending/water-gate.mp4',root).href
+});
+function playWaterGateEnding(sourceWindow){
+  if(!acceptsChild(sourceWindow.location.href,sourceWindow)||
+     new URL(sourceWindow.location.href).pathname!==new URL('src/game/tenyo/',root).pathname)return;
+  audio.suspendForCutscene();
+  void ending.start();
+}
+window.KIKOKU_GAME = Object.freeze({acceptsChild, navigate, audio, autosave,manualSave,playInnMorning,playWaterGateEnding});
 globalThis.setInterval?.(()=>{
   if(!document.hidden)autosave();
 },15000);

@@ -88,3 +88,7 @@
 - [旧リポジトリの第1章イベントと会話](https://github.com/HiHoSir/yaksha-hanamusubi/blob/main/js/data.js#L71-L79)
 - [旧リポジトリのシナリオ制作資料](https://github.com/HiHoSir/yaksha-hanamusubi/blob/main/docs/production-bible/SCENARIO_BIBLE.md)
 - [旧リポジトリの採用オープニング仕様](https://github.com/HiHoSir/yaksha-hanamusubi/blob/main/assets/prologue/pixel-v2/INTEGRATION.md)
+
+### 九尾の和解から最終場面へ
+
+九尾との戦いから花結びの儀へ。怪我で参拝できなかった老女が家族と戻り、九尾が忘れられていなかったことを知る。緋月は天妖の社で白妙に会い、水上門をくぐる。完結の記録と3Dエンディングはその通過時に行う。

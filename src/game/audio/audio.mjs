@@ -77,7 +77,7 @@ export function makeAudioEngine(trackName,button=null) {
   player.volume=.48;
   let allowed=true;
   try{allowed=localStorage.getItem(SOUND_SETTING_KEY)!=='off';}catch{}
-  let playing=false,unlockNeeded=false,hiddenPaused=false,suspendedForPage=false;
+  let playing=false,unlockNeeded=false,hiddenPaused=false,suspendedForPage=false,cutscene=false;
   let ctx=null,voiceLast=0,playSerial=0;
 
   // Preserve position for the same area track across document navigations
@@ -102,12 +102,12 @@ export function makeAudioEngine(trackName,button=null) {
     button.title=!allowed?'音声OFF':playing?'音声ON':'タップして音声を再生';
   }
   async function play(){
-    if(!allowed||document.hidden||suspendedForPage)return;
+    if(!allowed||document.hidden||suspendedForPage||cutscene)return;
     const request=++playSerial;
     try{
       await player.play();
       if(request!==playSerial)return; // An older promise resolved after a newer tap.
-      if(!allowed||document.hidden||suspendedForPage){pause();return;}
+      if(!allowed||document.hidden||suspendedForPage||cutscene){pause();return;}
       playing=true;unlockNeeded=false;
     }catch(e){
       if(request!==playSerial)return;
@@ -121,8 +121,13 @@ export function makeAudioEngine(trackName,button=null) {
     playSerial++;
     player.pause();playing=false;updateUI();
   }
+  function suspendForCutscene(){
+    cutscene=true;
+    pause();
+    if(ctx?.state==='running')void ctx.suspend().catch(()=>{});
+  }
   function audioContext(){
-    if(!allowed||document.hidden||suspendedForPage)return null;
+    if(!allowed||document.hidden||suspendedForPage||cutscene)return null;
     if(!ctx){
       const Constructor=globalThis.AudioContext||globalThis.webkitAudioContext;
       if(!Constructor)return null;
@@ -132,7 +137,7 @@ export function makeAudioEngine(trackName,button=null) {
     return ctx;
   }
   function unlock(){
-    if(!allowed||document.hidden||suspendedForPage)return;
+    if(!allowed||document.hidden||suspendedForPage||cutscene)return;
     if(!playing)void play();
     audioContext();
   }
@@ -216,7 +221,7 @@ export function makeAudioEngine(trackName,button=null) {
   // Source loop metadata is not obeyed by HTMLAudio. Respect the authored
   // intro when first playing; skip to loopStart on the second pass.
   function restartAtLoop(){
-    if(!allowed||suspendedForPage)return;
+    if(!allowed||suspendedForPage||cutscene)return;
     if(track.loopStart>0){
       try{player.currentTime=track.loopStart;}catch{}
       if(!document.hidden)void play();
@@ -231,7 +236,7 @@ export function makeAudioEngine(trackName,button=null) {
   });
   player.addEventListener('pause',()=>{playing=false;updateUI();});
   player.addEventListener('playing',()=>{
-    if(!allowed||document.hidden||suspendedForPage){pause();return;}
+    if(!allowed||document.hidden||suspendedForPage||cutscene){pause();return;}
     playing=true;unlockNeeded=false;updateUI();
   });
   player.addEventListener('error',()=>{playing=false;updateUI();console.warn('BGMファイルを読めません',track.file);});
@@ -263,6 +268,6 @@ export function makeAudioEngine(trackName,button=null) {
   });
   updateUI();
   if(allowed)void play(); // Automatic playback is best effort, never assumed.
-  return {get trackName(){return trackName;},player,unlock,se,talkChar,pause,setEnabled,switchTrack,get enabled(){return allowed;},
+  return {get trackName(){return trackName;},player,unlock,se,talkChar,pause,suspendForCutscene,setEnabled,switchTrack,get enabled(){return allowed;},
     get needsGesture(){return unlockNeeded;},get playing(){return playing;}};
 }

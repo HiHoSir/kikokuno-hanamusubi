@@ -6,13 +6,17 @@
 <link rel="stylesheet" href="../../ui/controls.css?v=dotgothic16">
 <link rel="stylesheet" href="../../audio/audio.css">
 <link rel="stylesheet" href="../../village/dialogue.css?v=dotgothic16">
-<title>九尾の祠｜鬼哭の花結び</title>
+<title>九尾の社｜鬼哭の花結び</title>
 <style>canvas{display:block;width:100%;height:100%;image-rendering:pixelated;object-fit:contain;background:#0b1110}#message{left:50%;transform:translateX(-50%);top:auto;bottom:max(18px,env(safe-area-inset-bottom));max-width:min(60%,640px);text-align:center}#message[data-anchor=above]{top:clamp(40px,16vh,64px);bottom:auto}#message[hidden],#load[hidden]{display:none}#load{position:absolute;inset:40% 0 auto;text-align:center}#pad #act{right:max(14px,calc(env(safe-area-inset-right) + 12px));bottom:calc(16px + env(safe-area-inset-bottom));width:76px;height:76px;background:rgba(156,61,99,.75)}
+
+#finale{position:absolute;z-index:20;left:max(106px,env(safe-area-inset-left));right:max(105px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));background:#111d2cfa;color:#fff3dd;border:2px solid #ba9a63;border-radius:9px;padding:.65rem .85rem;line-height:1.42;box-shadow:0 3px 14px #0008;pointer-events:none;font-family:"DotGothic16",sans-serif}
+main:has(#finale:not([hidden])) .dpad{visibility:hidden}#finale[hidden],#finale-speaker[hidden]{display:none}#finale-speaker{display:block;color:#f2ce8d}#finale-line{margin:.15rem 0 0}#finale[data-end="true"]{text-align:center;font-size:1.2em}
 </style>
 </head><body>
-<main data-bgm="dungeon" aria-label="九尾の祠">
-<section class="viewport"><canvas id="game" width="768" height="432" aria-label="九尾の社"></canvas><p id="load">祠を読み込んでいます</p>
- <div class="field-hud"><h1>九尾の祠</h1><output id="area"></output><output id="coin" hidden></output></div><output id="message" class="field-hud" aria-live="polite" hidden></output>
+<main data-bgm="dungeon" aria-label="九尾の社">
+<section class="viewport"><canvas id="game" width="768" height="432" aria-label="九尾の社"></canvas><p id="load">社を読み込んでいます</p>
+ <div class="field-hud"><h1>九尾の社</h1><output id="area"></output><output id="coin" hidden></output></div><output id="message" class="field-hud" aria-live="polite" hidden></output>
+ <section id="finale" aria-live="polite" aria-atomic="true" hidden><strong id="finale-speaker"></strong><p id="finale-line"></p></section>
 
 </section>
 <section id="pad" class="controls" aria-label="ゲーム操作">
@@ -27,5 +31,5 @@
 <button id="sound-toggle" aria-label="サウンドを再生">♪ 再生</button>
 </main>
 <script type="module" src="../../audio/boot.mjs"></script>
-<script type="module" src="./game.mjs?v=fox-shrine-ring-1"></script>
+<script type="module" src="./game.mjs?v=fox-shrine-ring-1-story-finale-1-tenyo-ending-1"></script>
 </body></html>

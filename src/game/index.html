@@ -24,15 +24,36 @@
     #inn-curtain{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;overscroll-behavior:none;touch-action:none}
     #inn-curtain::backdrop{background:transparent}
     #sound-toggle{z-index:50}
+    #water-gate-ending{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:#091216;color:#fff1d0;text-align:center}
+    #water-gate-ending[open]{display:grid;place-items:center}
+    #water-gate-ending video{width:100%;height:100%;object-fit:contain}
+    #water-gate-ending [hidden]{display:none!important}
+    #water-gate-ending a,#water-gate-ending button{background:#151e22;color:inherit;padding:.55em .85em;border:1px solid #c8a979;border-radius:6px;font:inherit;cursor:pointer}
+    #ending-skip{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));font-size:14px!important}
+    #ending-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+    #ending-title{display:inline-block;text-decoration:none}
+    #ending-rotate{display:none}
+    @media(orientation:portrait){#ending-rotate{display:block}#water-gate-ending video,#ending-play,#ending-skip{visibility:hidden}}
   </style>
-  <script type="module" src="./navigation/game-shell.mjs?v=shiomachi-field-20261122-1-save-slots-1-shiomachi-gear-1-cave-quest-1-ushiohei-hammer-1-finds-1-guardian-1-inn-morning-1-kozuene-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1-kyubi-1-fox-overlook-1-gear-set-1-fox-shrine-polish-1-fox-open-floor-1-fox-shortcut-1-fox-scroll-gallery-1-fox-shrine-ring-1-fox-shrine-bgm-4"></script>
-  <script type="module" src="./ui/field-menu.mjs?v=save-slots-1-cove-shells-1-owned-gear-2-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-early-curve-1-table-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1-arts30-fox-overlook-1-gear-set-1-fox-shrine-polish-1-fox-open-floor-1-fox-shrine-ring-1"></script>
+  <script type="module" src="./navigation/game-shell.mjs?v=shiomachi-field-20261122-1-save-slots-1-shiomachi-gear-1-cave-quest-1-ushiohei-hammer-1-finds-1-guardian-1-inn-morning-1-kozuene-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1-kyubi-1-fox-overlook-1-gear-set-1-fox-shrine-polish-1-fox-open-floor-1-fox-shortcut-1-fox-scroll-gallery-1-fox-shrine-ring-1-fox-shrine-bgm-4-water-gate-movie-1"></script>
+  <script type="module" src="./ui/field-menu.mjs?v=save-slots-1-cove-shells-1-owned-gear-2-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-early-curve-1-table-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1-arts30-fox-overlook-1-gear-set-1-fox-shrine-polish-1-fox-open-floor-1-fox-shrine-ring-1-water-gate-movie-1"></script>
 </head>
 <body>
   <main id="game-shell">
     <iframe id="game-scene" title="鬼哭の花結び ゲーム画面" allow="autoplay" loading="eager"></iframe>
     <div id="scene-transition" aria-hidden="true"></div>
   </main>
+  <dialog id="water-gate-ending" aria-label="鬼哭の花結び エンディング">
+    <video id="ending-video" playsinline preload="none" aria-label="緋月、新天地へ"></video>
+    <button type="button" id="ending-play" hidden>映像を再生</button>
+    <button type="button" id="ending-skip">スキップ</button>
+    <p id="ending-rotate">横画面でエンディングをご覧ください。</p>
+    <section id="ending-finish" hidden>
+      <p>水上門の向こうに、新しい大地が広がっていた。</p>
+      <h1>鬼哭の花結び　完</h1>
+      <a id="ending-title" href="../../">タイトルへ</a>
+    </section>
+  </dialog>
   <dialog id="inn-curtain" aria-label="宿泊中"></dialog>
   <button id="field-menu-toggle" type="button" aria-haspopup="dialog" aria-controls="field-menu-backdrop" aria-expanded="false" hidden>メニュー</button>
   <div id="field-menu-backdrop" hidden>

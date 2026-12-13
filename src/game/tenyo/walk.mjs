@@ -5,10 +5,11 @@ import {paddedCameraStart} from '../ui/padded-camera.mjs';
 import {bindDialogue} from '../village/dialogue.mjs';
 import {residentInFront,walkFrame} from '../village/residents.mjs?v=shared-walk-1';
 import {hizukiWalkDistance} from '../village/movement.mjs?v=shared-walk-1';
-import {readStoryStage,advanceStoryStage,objectiveForStage} from '../story/chapter-one.mjs?v=ff-area-1-waterfall-1';
+import {readStoryStage,advanceStoryStage,objectiveForStage} from '../story/chapter-one.mjs?v=ff-area-1-waterfall-1-tenyo-ending-1';
+import {openTenyoEndingGate,finishTenyoEnding} from '../story/fox-finale.mjs?v=tenyo-ending-1';
 import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1';
 import {WORLD_ACTOR_FRAME} from '../ui/world-scale.mjs';
-import {sanctuaryCollisionGeometry,shrineCanStand,shrineAdvance,shrineExitReached} from './movement.mjs';
+import {sanctuaryCollisionGeometry,shrineCanStand,shrineAdvance,shrineExitReached,tenyoEndingGateCrossed} from './movement.mjs?v=tenyo-ending-1';
 
 const {SMModel,SMRender}=globalThis;
 const scene=document.querySelector('#scene');
@@ -137,7 +138,7 @@ async function start(){
   if(!SMModel||!SMRender)throw new Error('天妖の社の描画エンジンが読み込めません');
   const mapUrl=new URL('../../../data/maps/tenyo-sanctuary/scene.json',import.meta.url);
   // A fresh scene JSON is essential after the accepted NPC assets change.
-  mapUrl.searchParams.set('v','tenyo-dialogue-waterfall-1');
+  mapUrl.searchParams.set('v','tenyo-dialogue-waterfall-1-water-gate-movie-1');
   const response=await fetch(mapUrl);
   if(!response.ok)throw new Error('天妖の社のマップデータを読めません');
   const map=SMModel.parse(await response.text());
@@ -153,7 +154,7 @@ async function start(){
   // The published game keeps the previously deployed collision until actual
   // iPhone visual approval. The preview starts with visible-foot contacts.
   let collider=sanctuaryCollisionGeometry(map,blocked,residents,
-    {profile:previewMode?'visual':'legacy'});
+    {profile:previewMode?'visual':'legacy',endingGateOpen:!previewMode&&readStoryStage()==='tenyoGateReady'});
   // Convert source-map coordinates only when loading the old scene/save.
   // The live player moves in continuous world PIXELS, not grid fractions.
   const worldPoint=(x,y)=>({x:(x+.5)*map.tileSize,y:(y+.5)*map.tileSize});
@@ -202,6 +203,14 @@ async function start(){
     x:npc.tile[0],y:npc.tile[1],dir:'d',frame:0,occupiedTiles:[],
   }));
   const paintedMap={...map,objects:[...map.objects,...residentObjects]};
+  function placeGateGuards(){
+    for(const [i,npc] of residents.entries()){
+      if(!npc.id.startsWith('guardian-'))continue;
+      const point=collider.npcs.find(p=>p.id===npc.id);
+      npc.x=point.x;residentObjects[i].x=point.x/map.tileSize-.5;
+    }
+  }
+  placeGateGuards();
 
   const sceneryShadows=useGroundedDepth?prepareShrineShadows(paintedMap,images,globalThis.SMCatalog,SMModel):null;
   const resumed=previewMode?null:consumeRestorePosition('tenyo');
@@ -215,10 +224,16 @@ async function start(){
     objective.textContent=objectiveForStage(readStoryStage());
     for(const npc of residents)npc.lines=storyLines(npc);
   }
+  let showingEnding=false;
   const dialogue=bindDialogue(clearInput,ended=>{
     if(!previewMode&&ended.id==='shirotae'&&readStoryStage()==='shrine'){
       advanceStoryStage('cove');
       globalThis.KIKOKU_AUDIO?.se?.('notify');
+    }
+    if(!previewMode&&ended.id==='shirotae'&&(openTenyoEndingGate()||readStoryStage()==='complete')){
+      collider=sanctuaryCollisionGeometry(map,blocked,residents,{profile:collider.profile,endingGateOpen:true});
+      placeGateGuards();
+      window.parent.KIKOKU_GAME.autosave(window);
     }
     refreshObjective();
   });
@@ -229,7 +244,7 @@ async function start(){
   const waterfall=new Audio(assetURL('assets/tenyo/waterfall-loop.m4a').href);
   waterfall.loop=true;waterfall.volume=.18;waterfall.preload='none';
   function waterSound(){
-    if(document.hidden||!globalThis.KIKOKU_AUDIO?.enabled){
+    if(showingEnding||document.hidden||!globalThis.KIKOKU_AUDIO?.enabled){
       waterfall.pause();return;
     }
     void waterfall.play().catch(()=>{}); // Safari may require another tap.
@@ -257,12 +272,23 @@ async function start(){
     }
     window.KIKOKU_ROUTE.go(new URL('../../field/?from=shrine',import.meta.url));
   }
+  function endAtWaterGate(){
+    if(previewMode||showingEnding||(!finishTenyoEnding()&&readStoryStage()!=='complete'))return;
+    showingEnding=true;
+    clearInput();
+    refreshObjective();
+    window.parent.KIKOKU_GAME.autosave(window);
+    waterfall.pause();
+    window.parent.KIKOKU_GAME.playWaterGateEnding(window);
+  }
   function startMove(direction,elapsedMs){
     const [dx,dy,face,dir]=directions[direction];
     state.face=face;state.dir=dir;
     const result=shrineAdvance(collider,state.x,state.y,dx,dy,
       hizukiWalkDistance(elapsedMs,TENYO_APPROVED_CAMERA));
+    const crossed=direction==='up'&&tenyoEndingGateCrossed(collider,state.x,state.y,result.x,result.y);
     state.x=result.x;state.y=result.y;
+    if(crossed)endAtWaterGate();
     state.moving=result.traveled>0;
     state.distance+=result.traveled;
     if(state.moving)state.steps++;
@@ -391,18 +417,20 @@ async function start(){
   }
   let lastPaint=0,lastMotionTime=0;
   function frame(now){
+    if(showingEnding)return;
     // Continuous movement follows elapsed time and stops at world-pixel
     // shapes, with swept foot-circle checks to avoid crossing thin walls.
     const elapsed=lastMotionTime?Math.min(40,Math.max(0,now-lastMotionTime)):0;
     lastMotionTime=now;
     state.moving=false;
-    if(!dialogue.active){
+    if(!dialogue.active&&!showingEnding){
       const direction=pendingInput??[...input.values()].at(-1);
       pendingInput=null;
       if(direction)startMove(direction,elapsed);
       if(shrineExitReached(collider,state.x,state.y)){leave();return;}
     }
     // Preserve existing costly water/reflection paint budget.
+    if(showingEnding)return;
     if(now-lastPaint>=55){render(now);lastPaint=now;}
     requestAnimationFrame(frame);
   }
@@ -532,7 +560,7 @@ async function start(){
   render(performance.now());
   load.hidden=true;
   window.KIKOKU_SAVE_SNAPSHOT=()=>({scene:'tenyo',position:{
-    x:state.x/map.tileSize-.5,y:state.y/map.tileSize-.5,face:state.face}});
+    x:state.x/map.tileSize-.5,y:showingEnding?9:state.y/map.tileSize-.5,face:state.face}});
   window.parent?.KIKOKU_GAME?.autosave?.(window);
   requestAnimationFrame(frame);
 }

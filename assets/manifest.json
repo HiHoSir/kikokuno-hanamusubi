@@ -89,6 +89,17 @@
       "usage": "prologue-video"
     },
     {
+      "id": "water-gate-ending-movie",
+      "type": "other",
+      "path": "assets/ending/water-gate.mp4",
+      "status": "approved",
+      "usage": "ending-video",
+      "dimensions": {
+        "width": 768,
+        "height": 432
+      }
+    },
+    {
       "id": "title-logo",
       "type": "ui",
       "path": "assets/ui/title/logo.webp",

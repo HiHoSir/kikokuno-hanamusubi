@@ -3505,6 +3505,17 @@
         "width": 768,
         "height": 512
       }
+    },
+    {
+      "id": "bgm-fox-shrine",
+      "type": "audio",
+      "path": "assets/audio/bgm/fox-shrine.mp3",
+      "status": "approved",
+      "origin": {
+        "kind": "original-synthesis",
+        "source": "Original 72-second loop 忘れられた社; synthesized strings, bamboo-like flute, bronze bell; no sampled recordings."
+      },
+      "usage": "bgm-dungeon"
     }
   ],
   "designReferences": [

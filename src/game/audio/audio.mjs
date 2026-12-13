@@ -1,10 +1,11 @@
 // Audio routing for the first game. One BGM player per document; sources
-// are approved files from the November 2026 music pack. Never play BGM over the MP4.
+// include the November music pack and dedicated scene tracks. Never play BGM over the MP4.
 const ASSET_ROOT=new URL('../../../assets/audio/',import.meta.url);
 export const TRACKS=Object.freeze({
   title:  {file:'bgm/title.ogg',loopStart:10.91,length:88.9},
   village:{file:'bgm/village.ogg',loopStart:0,length:62.9},
   field:  {file:'bgm/field.ogg',loopStart:7.27,length:52.5},
+  foxShrine:{file:'bgm/fox-shrine.mp3',loopStart:0,length:72},
   dungeon:{file:'bgm/dungeon.ogg',loopStart:0,length:52.1},
   battle: {file:'bgm/battle.ogg',loopStart:1.54,length:40.1},
   prologue:{file:'bgm/prologue-theme.ogg',loopStart:10,length:81.6},

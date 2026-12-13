@@ -34,9 +34,9 @@ test('BGM ownership is persistent and a door to the interior does not restart vi
   assert.equal(map.get('src/game/forest/'),'field');
   assert.equal(map.get('src/game/waterfall/'),'field');
   assert.equal(map.get('src/game/cave/'),'dungeon');
-  assert.equal(map.get('src/game/fox/'),'dungeon');
-  assert.equal(map.get('src/game/fox/ring/'),'dungeon');
-  assert.equal(map.get('src/game/fox/ascent/'),'dungeon');
+  assert.equal(map.get('src/game/fox/'),'foxShrine');
+  assert.equal(map.get('src/game/fox/ring/'),'foxShrine');
+  assert.equal(map.get('src/game/fox/ascent/'),'foxShrine');
   assert.equal(map.get('src/game/tenyo/'),'prologue');
   assert.equal(map.get('src/game/kozuene/'),'village');
   assert.equal(map.get('src/game/shiomachi/'),'field','the field and new village share the same BGM without restarting');
@@ -78,6 +78,13 @@ test('game shell navigation is delegated and validates scene and frame identity'
   assert.deepEqual(transitions,['field','battle']);
   host.navigate(new URL('src/field/?from=battle',base),frame.contentWindow);
   assert.deepEqual(transitions,['field','battle','field']);
+  host.navigate(new URL('src/game/fox/ascent/',base),frame.contentWindow);
+  host.navigate(new URL('src/game/fox/ring/?from=stairs',base),frame.contentWindow);
+  host.navigate(new URL('src/game/fox/',base),frame.contentWindow);
+  assert.deepEqual(transitions,['field','battle','field','foxShrine']);
+  host.navigate(new URL('src/game/battle/',base),frame.contentWindow);
+  host.navigate(new URL('src/game/fox/ring/',base),frame.contentWindow);
+  assert.deepEqual(transitions.slice(-3),['foxShrine','battle','foxShrine']);
 });
 
 test('world menu is hosted by the persistent game shell, not duplicated in the scenes',()=>{

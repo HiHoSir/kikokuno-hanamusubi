@@ -5,7 +5,7 @@ export const TRACKS=Object.freeze({
   title:  {file:'bgm/title.ogg',loopStart:10.91,length:88.9},
   village:{file:'bgm/village.ogg',loopStart:0,length:62.9},
   field:  {file:'bgm/field.ogg',loopStart:7.27,length:52.5},
-  foxShrine:{file:'bgm/fox-shrine.mp3?v=breath-clean-1',loopStart:0,length:72},
+  foxShrine:{file:'bgm/fox-shrine.mp3?v=sfc-voicing-1',loopStart:0,length:72},
   dungeon:{file:'bgm/dungeon.ogg',loopStart:0,length:52.1},
   battle: {file:'bgm/battle.ogg',loopStart:1.54,length:40.1},
   prologue:{file:'bgm/prologue-theme.ogg',loopStart:10,length:81.6},

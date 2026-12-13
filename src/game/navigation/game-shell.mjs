@@ -1,6 +1,6 @@
 // The browser stays on /src/game/ while independent scene renderers swap.
 // Only this parent document owns the BGM player and the sound toggle.
-import {makeAudioEngine} from '../audio/audio.mjs?v=inn-morning-1-shrine-bell-1-fox-shrine-bgm-3';
+import {makeAudioEngine} from '../audio/audio.mjs?v=inn-morning-1-shrine-bell-1-fox-shrine-bgm-4';
 import {pendingRestoreLocation,routeForSavedGame,saveAutoGame,saveManualGame}
   from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-cave-quest-1-ushiohei-hammer-1-finds-1-guardian-1-kozuene-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1-kyubi-1-fox-overlook-1-gear-set-1-fox-shrine-polish-1-fox-open-floor-1-fox-shortcut-1-fox-scroll-gallery-1';
 
@@ -23,7 +23,7 @@ const routes = new Map([
   [new URL('src/game/shiomachi/', root).pathname, {track:'field', label:'潮待村'}],
   [new URL('src/game/kozuene/', root).pathname, {track:'village', label:'梢音村'}],
   [new URL('src/game/forest/', root).pathname, {track:'field', label:'忘れの森'}],
-  [new URL('src/game/fox/ascent/', root).pathname, {track:'foxShrine', label:'九尾の社の石段'}],
+  [new URL('src/game/fox/ascent/', root).pathname, {track:'foxAscent', label:'九尾の社の石段'}],
   [new URL('src/game/fox/ring/', root).pathname, {track:'foxShrine', label:'九尾の社'}],
   [new URL('src/game/fox/', root).pathname, {track:'foxShrine', label:'九尾の社'}],
   [new URL('src/game/waterfall/', root).pathname, {track:'field', label:'龍神の滝'}],

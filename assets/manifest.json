@@ -3507,6 +3507,17 @@
       }
     },
     {
+      "id": "bgm-fox-ascent",
+      "type": "audio",
+      "path": "assets/audio/bgm/fox-ascent.mp3",
+      "status": "approved",
+      "origin": {
+        "kind": "original-synthesis",
+        "source": "Original 60-second loop 決意の石段; SFC-style synthesized brass, plucked strings and taiko; no external recordings."
+      },
+      "usage": "bgm-dungeon"
+    },
+    {
       "id": "bgm-fox-shrine",
       "type": "audio",
       "path": "assets/audio/bgm/fox-shrine.mp3",

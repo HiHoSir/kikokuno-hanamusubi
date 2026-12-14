@@ -25,7 +25,7 @@ test('village, rooms and cove use stable world scale without district zoom',()=>
  const tenyo=source('src/game/tenyo/walk.mjs');
  assert.match(village,/DEFAULT_CAMERA_ZOOM/);
  assert.match(rooms,/pixelViewport\(parent.clientWidth,parent.clientHeight,devicePixelRatio,DEFAULT_CAMERA_ZOOM\)/);
- assert.match(cove,/pixelViewport\(parent.clientWidth,parent.clientHeight,devicePixelRatio,DEFAULT_CAMERA_ZOOM\)/);
+ assert.match(cove,/pixelViewport\(parent.clientWidth,parent.clientHeight,devicePixelRatio,epilogueShot\?Math\.max\([^)]*\):DEFAULT_CAMERA_ZOOM\)/);
  // Tenyo uses the SAME CSS/world ratio as village, rooms and sea cove.
  // Its 768px intermediate buffer is not a camera magnification setting.
  assert.match(tenyo,/TENYO_APPROVED_CAMERA=1/);

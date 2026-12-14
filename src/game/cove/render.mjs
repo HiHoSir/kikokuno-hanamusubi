@@ -1,6 +1,7 @@
 import {paintSceneryShadows} from '../terrain/sprite-shadow.mjs';
 import {paddedCameraStart} from '../ui/padded-camera.mjs';
 import {COVE_MAP,COVE_SHORE,tileAt} from '../../../data/maps/sea-cove/scene.mjs?v=cove-south-gate-1';
+const epilogueShot=new URLSearchParams(globalThis.location?.search??'').has('epilogue');
 import {drawCharacter} from '../village/residents.mjs';
 import {drawVillageFence} from '../village/boundary.mjs?v=gate-posts-1';
 import {createShellAtlas,SHELL_ART_SIZE} from '../items/shell-art.mjs';
@@ -265,10 +266,24 @@ export function createCoveRenderer(ctx,art,fence,map=COVE_MAP){
      ...sprites.map(s=>({type:'sprite',...s})),
      ...fenceSprites,
      ...shells.map(shell=>({type:'shell',...shell})),
-     {type:'npc',y:fisher.y,x:fisher.x,bitmap:art.fisher,face:fisher.face,distance:0,moving:false},
+     {type:'npc',y:fisher.y,x:fisher.x,bitmap:art.fisher,face:fisher.face,distance:fisher.distance??0,moving:Boolean(fisher.moving)},
      {type:'hero',y:player.y,x:player.x,bitmap:art.hero,face:player.face,distance:player.distance,moving:player.moving}
    ].sort((a,b)=>a.y-b.y||(a.type==='hero'?1:-1));
+   if(epilogueShot){
+     // The two cups from Ushiohei's earlier conversation, on a low tray in the sand.
+     const x=Math.round(fisher.x)+41,y=474;
+     ctx.fillStyle='#62442d78';ctx.fillRect(x-3,y+5,38,6);
+     ctx.fillStyle='#573b29';ctx.fillRect(x-3,y-3,37,12);
+     ctx.fillStyle='#b1844c';ctx.fillRect(x-1,y-2,33,8);
+     for(const u of [x+2,x+18]){
+       ctx.fillStyle='#534a36';ctx.fillRect(u,y-13,12,16);
+       ctx.fillStyle='#ecd7a0';ctx.fillRect(u+1,y-11,10,12);
+       ctx.fillStyle='#9f673d';ctx.fillRect(u+2,y-11,8,3);
+       ctx.fillStyle='#689089';ctx.fillRect(u+1,y-4,10,2);
+     }
+   }
    for(const actor of actors){
+     if(epilogueShot&&actor.type==='hero')continue;
      if(actor.type==='fence'){
        const [x,y]=actor.point;
        if(x<cameraX+viewW&&x+TILE>cameraX&&y-10<cameraY+viewH&&y+TILE>cameraY)

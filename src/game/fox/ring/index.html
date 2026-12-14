@@ -12,10 +12,10 @@
 #finale{position:absolute;z-index:20;left:max(106px,env(safe-area-inset-left));right:max(105px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));background:#111d2cfa;color:#fff3dd;border:2px solid #ba9a63;border-radius:9px;padding:.65rem .85rem;line-height:1.42;box-shadow:0 3px 14px #0008;pointer-events:none;font-family:"DotGothic16",sans-serif}
 main:has(#finale:not([hidden])) .dpad{visibility:hidden}#finale[hidden],#finale-speaker[hidden]{display:none}#finale-speaker{display:block;color:#f2ce8d}#finale-line{margin:.15rem 0 0}#finale[data-end="true"]{text-align:center;font-size:1.2em}
 </style>
-</head><body>
+<style>html.epilogue-shot :is(#pad,.village-hud,.field-hud,#sound-toggle,#message,#finale,#shell-notice,.shell-hud){display:none!important}</style></head><body>
 <main data-bgm="dungeon" aria-label="九尾の社">
 <section class="viewport"><canvas id="game" width="768" height="432" aria-label="九尾の社"></canvas><p id="load">社を読み込んでいます</p>
- <div class="field-hud"><h1>九尾の社</h1><output id="area"></output><output id="coin" hidden></output></div><output id="message" class="field-hud" aria-live="polite" hidden></output>
+ <div class="field-hud"><h1>九尾の社</h1><output id="area"></output></div><output id="message" class="field-hud" aria-live="polite" hidden></output>
  <section id="finale" aria-live="polite" aria-atomic="true" hidden><strong id="finale-speaker"></strong><p id="finale-line"></p></section>
 
 </section>
@@ -31,5 +31,5 @@ main:has(#finale:not([hidden])) .dpad{visibility:hidden}#finale[hidden],#finale-
 <button id="sound-toggle" aria-label="サウンドを再生">♪ 再生</button>
 </main>
 <script type="module" src="../../audio/boot.mjs"></script>
-<script type="module" src="./game.mjs?v=fox-shrine-ring-1-story-finale-1-tenyo-ending-1"></script>
+<script type="module" src="./game.mjs?v=fox-shrine-ring-1-story-finale-1-tenyo-ending-1-hall-3-story-epilogue-1"></script>
 </body></html>

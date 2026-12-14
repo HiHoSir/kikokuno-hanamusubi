@@ -1,11 +1,11 @@
-import {createWaterfall,waterfallEntry,childPoint,mirrorLines,isMirrorNear,canEncounterAt} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-7';
+import {createWaterfall,waterfallEntry,childPoint,mirrorWaterPoint,mirrorLines,isMirrorNear,canEncounterAt} from '../../../data/maps/waterfall/scene.mjs?v=canvas-landscape-7-story-middle-1-journey-polish-1';
 import {paintWaterfallGround,drawWaterfallSurface} from './ground.mjs?v=canvas-landscape-9';
 import {WIDTH,HEIGHT} from '../../../data/maps/village-previews/scenes.mjs';
 import {createVillageLandscape} from '../village-preview/render.mjs?v=waterfall-1';
 import {makeWalk,hizukiWalkDistance} from '../village/movement.mjs';
 import {pixelViewport} from '../village/render.mjs';
 import {residentInFront} from '../village/residents.mjs';
-import {bindDialogue} from '../village/dialogue.mjs';
+import {bindDialogue} from '../village/dialogue.mjs?v=story-middle-1';
 import {readStoryStage,advanceStoryStage} from '../story/chapter-one.mjs?v=waterfall-1';
 import {BATTLE_REQUEST_KEY,chooseEncounter} from '../battle/rules.mjs?v=forest-gear-kozuene-shop';
 import {consumeRestorePosition} from '../save/save-game.mjs?v=waterfall-1';
@@ -21,7 +21,25 @@ async function start(){
   return [id,image];
  })));
  const canvas=document.querySelector('#scene'),ctx=canvas.getContext('2d',{alpha:false});
- const map=createWaterfall();map.drawSurface=drawWaterfallSurface;
+ const map=createWaterfall();
+ const foxReflection=new Image();
+ foxReflection.src=new URL('../../../assets/fox-shrine/shadow-nine-tail-soft-360x198.webp',import.meta.url);
+ const [mx,my]=mirrorWaterPoint;
+ map.drawSurface=(surface,terrain,images,now)=>{
+  drawWaterfallSurface(surface,terrain,images,now);
+  if(!(mirrorEvent&&dialogue.lineIndex>=1&&dialogue.lineIndex<=2&&foxReflection.naturalWidth))return;
+  // A pale memory ripples in the pool, below scenery and actors.
+  surface.save();
+  surface.beginPath();surface.ellipse(mx,my-128,190,77,0,0,Math.PI*2);surface.clip();
+  surface.filter='brightness(0) invert(1)';
+  surface.globalAlpha=.67+.10*Math.sin(now/430);
+  const w=335,h=133,sw=foxReflection.naturalWidth,sh=foxReflection.naturalHeight;
+  for(let row=0;row<19;row++){
+   const dx=Math.round(Math.sin(row*.54-now/160)*4);
+   surface.drawImage(foxReflection,0,row*sh/19,sw,sh/19,mx-w/2+dx,my-198+row*h/19,w,h/19+.25);
+  }
+  surface.restore();
+ };
  const renderer=createVillageLandscape(map,art,paintWaterfallGround);
  const walk=makeWalk(WIDTH,HEIGHT,map.blocked,8);
  const [hx,hy]=childPoint;

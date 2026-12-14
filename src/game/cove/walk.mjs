@@ -7,7 +7,7 @@ import {pixelViewport,DEFAULT_CAMERA_ZOOM} from '../village/render.mjs?v=nonfiel
 import {readStoryStage,advanceStoryStage,hasUshioheiCelebratedHammer,recordUshioheiHammerCelebration
 } from '../story/chapter-one.mjs?v=ushiohei-hammer-1-ff-area-1';
 import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1-forest-gear-kozuene-shop';
-import {createCoveRenderer} from './render.mjs?v=cove-south-gate-1-padded-1-shallows';
+import {createCoveRenderer} from './render.mjs?v=cove-south-gate-1-padded-1-shallows-epilogue-4';
 import {readPlayer,savePlayer} from '../battle/rules.mjs?v=shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop';
 import {SHELL_KINDS} from '../items/shells.mjs';
 import {
@@ -26,6 +26,8 @@ const previewSpots=Object.freeze({
  worksite:Object.freeze({x:884,y:805,face:0}),
  south:Object.freeze({x:COVE_MAP.entry.x,y:COVE_MAP.height*COVE_MAP.tileSize-112,face:0})
 });
+const epilogueShot=new URL(location.href).searchParams.get('epilogue')==='1';
+  if(epilogueShot)document.documentElement.classList.add('epilogue-shot');
 const scene=document.querySelector('#scene');
 const load=document.querySelector('#load');
 const shellNotice=document.querySelector('#shell-notice');
@@ -89,10 +91,7 @@ function bridgeAdvice({rockBreaker,bridgeCleared}){
  if(bridgeCleared)return [];
  const useHammer='潮平「槌を持って橋の大岩の前に立ち、岩の方を向いてAで調べるんだ。」';
  if(rockBreaker)return [useHammer];
- return [
-  '潮平「潮待村の先の橋は、大岩でふさがってる。天妖の社の西にある洞窟の奥には、岩砕きの槌が眠ってるそうだ。」',
-  useHammer
- ];
+ return ['潮平「橋が大岩でふさがってたら、天妖の社の西の洞窟へ。岩砕きの槌がある。」'];
 }
 function linesForFisher(stage,quest){
  if(stage==='chief')return [
@@ -105,9 +104,11 @@ function linesForFisher(stage,quest){
  ];
  if(stage==='cove')return [
   '潮平「昨夜の潮は妙だった。波が引いたあと、見たこともない花がひとひら残っていてな。」',
-  '潮平「これを見ると、昔ここで誰かを待っていた気がする。誰だったかは思い出せないが……。」',
-  '緋月「待っていたことは覚えてるんだね。花びら、預かってもいい？　手がかりを探してみる。」',
-  '潮平「持っていきな。忘れの森の方へ光が伸びている。俺はここで、帰る人を待つよ。」',
+  '潮平「そのあと、気づいたら湯呑みを二つ出していてな。誰の分かも分からないのに、手が覚えてるんだ。」',
+  '緋月「里長も、待ち合わせた相手だけ思い出せなかった。花びら、見せてもらっていい？」',
+  '潮平「ほら。沖じゃなく、北東の忘れの森に向かって光ってるだろ。」',
+  '緋月「この先に手がかりがあるかも。預かって、探してくるね。」',
+  '潮平「ああ。俺はここで待つよ。帰ってきたとき、誰もいなかったら寂しいだろ。」',
   ...bridgeAdvice(quest)
  ];
  return [
@@ -120,8 +121,8 @@ async function start(){
  const invalidShellSites=validateCoveShellSites();
  if(invalidShellSites.length)throw Error('貝殻の位置が不正です: '+invalidShellSites.join(', '));
  // Normalize and persist new five-fight batches in the canonical player save.
- let heroInventory=previewMode?readPlayer():savePlayer(readPlayer());
- let shells=coveVisibleShells(heroInventory);
+ let heroInventory=(previewMode||epilogueShot)?readPlayer():savePlayer(readPlayer());
+ let shells=epilogueShot?[]:coveVisibleShells(heroInventory);
  // The study's approved sand texture is painted by the existing field
  // landscape engine. Load those same assets without changing field code.
  const landscapeReady=new Promise((resolve,reject)=>{
@@ -182,9 +183,10 @@ async function start(){
  const occupied=(px,py)=>
    Math.hypot(px-fishermen.x,py-fishermen.y)<24||
    blockedByProp(px,py);
- const restored=previewMode?null:consumeRestorePosition('cove');
+ const restored=previewMode||epilogueShot?null:consumeRestorePosition('cove');
  const usable=restored&&walk.canStand(restored.x,restored.y,true)&&!occupied(restored.x,restored.y);
  let x=usable?restored.x:entry.x,y=usable?restored.y:entry.y;
+ if(epilogueShot){x=528;y=433;}
  let face=usable?(restored.face??entry.face):entry.face;
  if(previewMode){
   const requested=new URLSearchParams(location.search).get('spot');
@@ -217,7 +219,7 @@ async function start(){
  const viewport={step:1,bufferWidth:1,bufferHeight:1};
  const resize=()=>{
    const parent=scene.parentElement;
-   const dims=pixelViewport(parent.clientWidth,parent.clientHeight,devicePixelRatio,DEFAULT_CAMERA_ZOOM);
+   const dims=pixelViewport(parent.clientWidth,parent.clientHeight,devicePixelRatio,epilogueShot?Math.max(.86,parent.clientWidth/900,parent.clientHeight/590):DEFAULT_CAMERA_ZOOM);
    scene.width=dims.width;scene.height=dims.height;
    viewport.step=dims.step;viewport.bufferWidth=dims.width;viewport.bufferHeight=dims.height;
  };
@@ -242,6 +244,13 @@ async function start(){
    }
    dialogue.update(residentInFront(x,y,face,[fishermen]),x,y);
    refreshShellHint(now);
+   if(epilogueShot){
+     const ms=window.parent.KIKOKU_EPILOGUE_AGE?.()??0;
+     const p=Math.min(1,Math.max(0,(ms-380)/1620));
+     fishermen.y=site.y-32*p;
+     fishermen.face=ms<3600?2:1;
+     fishermen.distance=38*p;fishermen.moving=p>0&&p<1;
+   }
    const tick=Math.floor(now/180);
    if(!menuPaused&&(moving||tick!==lastRenderedFrame)){
      renderer({x,y,face,distance,moving},fishermen,now,viewport,shells);
@@ -252,6 +261,7 @@ async function start(){
    requestAnimationFrame(frame);
  };
  const interact=()=>{
+  if(epilogueShot)return;
    if(dialogue.active){dialogue.advance();return;}
    // Talking to the story NPC always takes precedence.
    if(residentInFront(x,y,face,[fishermen])){

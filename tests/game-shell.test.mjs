@@ -59,6 +59,7 @@ test('game shell navigation is delegated and validates scene and frame identity'
   const source=shellSource.replace(/import \{makeAudioEngine\} from '[^']+';\s*/,'')
     .replace(/import \{pendingRestoreLocation,[\s\S]*?save-game\.mjs\?v=[^']+';\s*/,'')
     .replace(/import \{bindEndingMovie\} from '[^']+';\s*/,'')
+    .replace(/import \{playEpilogue\} from '[^']+';\s*/,'')
     .replaceAll('import.meta.url',JSON.stringify(new URL('src/game/navigation/game-shell.mjs',base).href));
   runInNewContext(source,{document,window,globalThis:window,location,URL,makeAudioEngine:()=>audio,
     bindEndingMovie:()=>({start(){}}),matchMedia:()=>({matches:true}),
@@ -158,6 +159,7 @@ test('equipment build version reaches every scene HTML without losing route para
   const source=shellSource.replace(/import \{makeAudioEngine\} from '[^']+';\s*/,'')
     .replace(/import \{pendingRestoreLocation,[\s\S]*?save-game\.mjs\?v=[^']+';\s*/,'')
     .replace(/import \{bindEndingMovie\} from '[^']+';\s*/,'')
+    .replace(/import \{playEpilogue\} from '[^']+';\s*/,'')
     .replaceAll('import.meta.url',JSON.stringify(new URL('src/game/navigation/game-shell.mjs',base).href));
   runInNewContext(source,{document,window,globalThis:window,location,URL,makeAudioEngine:()=>audio,
     bindEndingMovie:()=>({start(){}}),matchMedia:()=>({matches:true}),

@@ -1,5 +1,5 @@
 import {forestCache,whisperTree,whisperLines} from '../../../data/maps/forest/finds.mjs';
-import {createForest,forestEntry,forestRegion,herbalistLines,herbalistPoint} from '../../../data/maps/forest/scene.mjs?v=forest-gear';
+import {createForest,forestEntry,forestRegion,herbalistLines,herbalistPoint} from '../../../data/maps/forest/scene.mjs?v=forest-gear-story-middle-1-journey-polish-1';
 import {paintForestFloor} from './ground.mjs?v=woodland-floor';
 import {WIDTH,HEIGHT} from '../../../data/maps/village-previews/scenes.mjs';
 import {createVillageLandscape} from '../village-preview/render.mjs?v=forest-1-padded-1';

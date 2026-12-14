@@ -10,6 +10,7 @@
   <meta name="theme-color" content="#07101e">
   <link rel="manifest" href="./app.webmanifest">
   <link rel="stylesheet" href="./audio/audio.css">
+  <link rel="stylesheet" href="./story/epilogue.css?v=1">
   <link rel="stylesheet" href="./ui/landscape-only.css?v=1">
   <script type="module" src="./ui/landscape-only.mjs?v=1-fox-shrine-ring-1"></script>
   <link rel="stylesheet" href="./ui/field-menu.css?v=equipment-ui-1">
@@ -35,7 +36,7 @@
     #ending-rotate{display:none}
     @media(orientation:portrait){#ending-rotate{display:block}#water-gate-ending video,#ending-play,#ending-skip{visibility:hidden}}
   </style>
-  <script type="module" src="./navigation/game-shell.mjs?v=shiomachi-field-20261122-1-save-slots-1-shiomachi-gear-1-cave-quest-1-ushiohei-hammer-1-finds-1-guardian-1-inn-morning-1-kozuene-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1-kyubi-1-fox-overlook-1-gear-set-1-fox-shrine-polish-1-fox-open-floor-1-fox-shortcut-1-fox-scroll-gallery-1-fox-shrine-ring-1-fox-shrine-bgm-4-water-gate-movie-1"></script>
+  <script type="module" src="./navigation/game-shell.mjs?v=shiomachi-field-20261122-1-save-slots-1-shiomachi-gear-1-cave-quest-1-ushiohei-hammer-1-finds-1-guardian-1-inn-morning-1-kozuene-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1-kyubi-1-fox-overlook-1-gear-set-1-fox-shrine-polish-1-fox-open-floor-1-fox-shortcut-1-fox-scroll-gallery-1-fox-shrine-ring-1-fox-shrine-bgm-4-water-gate-movie-1-story-epilogue-1"></script>
   <script type="module" src="./ui/field-menu.mjs?v=save-slots-1-cove-shells-1-owned-gear-2-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-early-curve-1-table-1-mountain-tunnel-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1-arts30-fox-overlook-1-gear-set-1-fox-shrine-polish-1-fox-open-floor-1-fox-shrine-ring-1-water-gate-movie-1"></script>
 </head>
 <body>
@@ -43,6 +44,19 @@
     <iframe id="game-scene" title="鬼哭の花結び ゲーム画面" allow="autoplay" loading="eager"></iframe>
     <div id="scene-transition" aria-hidden="true"></div>
   </main>
+  <section id="epilogue" aria-label="後日談" hidden>
+    <div id="epilogue-dark" data-shown="true"></div>
+    <p id="epilogue-location" hidden></p>
+    <section id="epilogue-caption" aria-live="polite" hidden>
+      <h1 id="epilogue-speaker"></h1><p id="epilogue-text"></p>
+    </section>
+    <div id="epilogue-controls">
+      <span id="epilogue-progress"></span><button id="epilogue-pause" type="button"></button>
+      <button id="epilogue-next" type="button">次の場面</button>
+      <button id="epilogue-again" type="button" hidden>もう一度見る</button>
+      <a id="epilogue-replay" href="../../" hidden>タイトルへ</a>
+    </div>
+  </section>
   <dialog id="water-gate-ending" aria-label="鬼哭の花結び エンディング">
     <video id="ending-video" playsinline preload="none" aria-label="緋月、新天地へ"></video>
     <button type="button" id="ending-play" hidden>映像を再生</button>
@@ -51,6 +65,7 @@
     <section id="ending-finish" hidden>
       <p>水上門の向こうに、新しい大地が広がっていた。</p>
       <h1>鬼哭の花結び　完</h1>
+      <button id="ending-epilogue" type="button">潮平たちのその後</button>
       <a id="ending-title" href="../../">タイトルへ</a>
     </section>
   </dialog>

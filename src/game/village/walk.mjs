@@ -10,20 +10,18 @@ import {collectFind,readPlayer,savePlayer} from '../battle/rules.mjs?v=equipment
 import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-shiomachi-gear-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1';
 import {VILLAGE_FINDS} from '../../../data/maps/hozuki-village/finds.mjs';
 import {drawFindHint,shouldShowFindHint} from './find-indicator.mjs?v=nearby-1';
-import {readStoryStage,advanceStoryStage,objectiveForStage} from '../story/chapter-one.mjs?v=ff-area-1-waterfall-1';
+import {readStoryStage,advanceStoryStage} from '../story/chapter-one.mjs?v=ff-area-1-waterfall-1';
 
 const scene = document.querySelector('#scene');
 const load = document.querySelector('#load');
 
 const context = scene.getContext('2d', {alpha:false});
-const objective = document.querySelector('#objective');
 function completeStoryDialogue(npc) {
+  if(new URL(location.href).searchParams.get('epilogue')==='1')return;
   if (npc.id !== 'chief') return;
   // Never reset a later sanctuary event when the player revisits the village.
   advanceStoryStage('shrine');
-  objective.textContent = objectiveForStage(readStoryStage());
 }
-objective.textContent = objectiveForStage(readStoryStage());
 
 const directions = {
   down:[0,1,0], up:[0,-1,1], right:[1,0,2], left:[-1,0,3],
@@ -64,7 +62,7 @@ function clearInput() {
 
 async function start() {
   const [data,residentConfigs] = await Promise.all([
-    '../../../data/maps/hozuki-village/scene.json?v=armory-signs-1', '../../../data/maps/hozuki-village/residents.json',
+    '../../../data/maps/hozuki-village/scene.json?v=armory-signs-1', '../../../data/maps/hozuki-village/residents.json?v=story-opening-1',
   ].map(async url=>{
     const response = await fetch(url);
     if (!response.ok) throw new Error(url);
@@ -202,6 +200,8 @@ async function start() {
   overlayContext.putImageData(rgba,0,0);
   const walk = makeWalk(width,height,blocked,data.radius);
   const focus=new URL(location.href).searchParams.get('focus');
+  const epilogueShot=new URL(location.href).searchParams.get('epilogue')==='1';
+  if(epilogueShot)document.documentElement.classList.add('epilogue-shot');
   const focusedResident = residents.find(npc=>npc.id===focus);
   let [x,y] = focusedResident ? [focusedResident.x,focusedResident.y+52]
     : data.markers.find(marker=>marker.id===focus)?.point ?? data.spawn;
@@ -212,13 +212,16 @@ async function start() {
   const contactRadius = data.radius+RESIDENT_RADIUS;
   const occupied = (px,py)=>residents.some(npc=>Math.hypot(px-npc.x,py-npc.y)<contactRadius);
   const heroOccupied = (px,py)=>Math.hypot(px-x,py-y)<contactRadius;
-  const resumed=consumeRestorePosition('village');
+  if(epilogueShot && focusedResident){x=1095;y=602;}
+  const chiefStart=focusedResident?.x;
+  const chiefY=focusedResident?.y;
+  const resumed=epilogueShot?null:consumeRestorePosition('village');
   if(!returningFromBuilding && resumed && walk.canStand(resumed.x,resumed.y,true)&&!occupied(resumed.x,resumed.y)){
     x=resumed.x;y=resumed.y;face=villageArrivalFacing(focus,entrances,resumed.face??1);
   }
 
   function resize() {
-    const {step,width,height}=pixelViewport(scene.parentElement.clientWidth,scene.parentElement.clientHeight,devicePixelRatio,zoom);
+    const {step,width,height}=pixelViewport(scene.parentElement.clientWidth,scene.parentElement.clientHeight,devicePixelRatio,epilogueShot?Math.max(.50,scene.parentElement.clientWidth/1640,scene.parentElement.clientHeight/720):zoom);
     pixelStep=step;
     scene.width=width;
     scene.height=height;
@@ -246,7 +249,7 @@ async function start() {
 
   function draw(moving) {
     const left=camera(x,viewportWidth,width);
-    const top=camera(y,viewportHeight,height);
+    const top=epilogueShot?109:camera(y,viewportHeight,height);
     context.setTransform(1,0,0,1,0,0);
     context.fillStyle='#233123';
     context.fillRect(0,0,scene.width,scene.height);
@@ -260,7 +263,7 @@ async function start() {
       paintRiverRipples(context, ripples, width, riverTop, left, right, reducedMotion.matches ? 0 : time);
       context.drawImage(riverCover, 0, riverTop);
     }
-    const characters=[{bitmap:hizuki,x,y,face,distance,moving},...residents].sort((a,b)=>a.y-b.y);
+    const characters=[...(epilogueShot?[]:[{bitmap:hizuki,x,y,face,distance,moving}]),...(epilogueShot?residents.filter(npc=>npc.id===focus):residents)].sort((a,b)=>a.y-b.y);
     let drawn=0;
     for(const sprite of scenery){
       while(drawn<characters.length && characters[drawn].y<sprite.depth){
@@ -326,6 +329,14 @@ async function start() {
       y=ny;
     }
     if(!dialogue.active) for(const npc of residents) advanceResident(npc,elapsed,walk,heroOccupied);
+    if(epilogueShot&&focusedResident){
+      const ms=window.parent.KIKOKU_EPILOGUE_AGE?.()??0;
+      const p=Math.min(1,Math.max(0,(ms-430)/1550));
+      const up=Math.min(1,Math.max(0,(ms-2480)/1250));
+      focusedResident.x=chiefStart+100*p;focusedResident.y=chiefY-44*up;
+      focusedResident.distance=100*p+44*up;focusedResident.face=ms<2050?2:1;
+      focusedResident.moving=(p>0&&p<1)||(up>0&&up<1);
+    }
     draw(moving);
     requestAnimationFrame(frame);
   }

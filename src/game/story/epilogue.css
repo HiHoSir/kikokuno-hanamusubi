@@ -1,0 +1,34 @@
+.epilogue-mode #field-menu-toggle{display:none!important}
+.epilogue-mode #sound-toggle{top:max(8px,env(safe-area-inset-top));right:max(11px,env(safe-area-inset-right));bottom:auto;left:auto}
+#epilogue{position:fixed;inset:0;z-index:25;color:#fff4da;font-family:system-ui,sans-serif;pointer-events:none}
+#epilogue-dark{position:absolute;inset:0;background:#0b1719;display:grid;place-items:center;font-family:serif;font-size:clamp(38px,9vw,78px);letter-spacing:.32em;opacity:0;transition:opacity .32s}
+#epilogue-dark[data-shown=true]{opacity:1}
+#epilogue-caption{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 57px);width:min(76vw,600px);box-sizing:border-box;transform:translateX(-50%);padding:10px 18px 12px;background:#101f23e8;border:1px solid #ad9361;border-radius:9px;box-shadow:0 4px 22px #0007}
+#epilogue-caption[hidden]{display:none}
+#epilogue-place{margin:0;font-size:11px;color:#e7ca92;letter-spacing:.17em}
+#epilogue-speaker{margin:2px 0 4px;font-size:clamp(14px,2.6vh,18px);font-family:serif}
+#epilogue-text{white-space:pre-line;margin:0;font-size:clamp(13px,3.7vh,18px);line-height:1.5}
+#epilogue-controls{position:absolute;bottom:max(7px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;width:max-content;max-width:94vw;pointer-events:auto}
+#epilogue-controls :is(button,a){box-sizing:border-box;min-height:42px;padding:8px 12px;display:inline-grid;place-items:center;color:#fff4da;background:#182a2c;border:1px solid #bda67d;border-radius:7px;font:inherit;font-size:13px;text-decoration:none}
+#epilogue-controls :is(button,a)[hidden]{display:none}
+#epilogue-controls button:disabled{opacity:.5}
+#epilogue-progress{font-size:12px;min-width:30px;text-align:center}
+@media(max-height:290px){#epilogue-caption{padding:6px 12px;bottom:52px}}
+@media(prefers-reduced-motion:reduce){#epilogue-dark{transition:none}}
+/* Keep the scenery visible instead of putting a large HUD over the cast. */
+#epilogue-dark{background:#0b1317;transition:opacity .48s ease}
+#epilogue-dark.epilogue-end{background:radial-gradient(ellipse at 50% 42%,#252726,#0b1317 65%);letter-spacing:normal}
+.epilogue-seal{box-sizing:border-box;display:grid;place-items:center;width:1.55em;height:1.62em;border:2px solid #bfa36f;border-radius:3px;color:#f5e7cb;text-indent:0;box-shadow:inset 0 0 0 4px #232120,inset 0 0 0 5px #705c40;padding-bottom:.05em}
+#epilogue-location{position:absolute;margin:0;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));padding:5px 12px 6px;color:#fae8be;background:linear-gradient(90deg,#131a1eea,#131a1ea8);border-left:2px solid #cfb37d;font-family:serif;font-size:clamp(12px,2.2vw,16px);letter-spacing:.12em}
+#epilogue-caption{width:min(78vw,530px);bottom:calc(env(safe-area-inset-bottom) + 51px);padding:8px 14px 10px;background:#111b20ec;border-color:#a58759;border-radius:4px}
+#epilogue-speaker{margin:0 0 3px;color:#edce94;font-family:inherit;font-size:clamp(12px,2.5vh,15px)}
+#epilogue-text{font-size:clamp(13px,3.4vh,17px);line-height:1.45}
+#epilogue-controls :is(button,a){min-height:44px}
+@media(max-height:300px){#epilogue-caption{padding:6px 11px 8px;bottom:calc(env(safe-area-inset-bottom) + 49px)}}
+@media(prefers-reduced-motion:reduce){#epilogue-dark{transition:none}}
+/* Give all maps the same soft lower matte; protect dialogue from the bright coast. */
+#epilogue-caption{background:linear-gradient(110deg,#141d22f5,#121a1ce8);box-shadow:0 8px 30px #00101588}
+#epilogue-caption[data-speaker="九尾"] #epilogue-speaker{color:#f4c69a}
+#epilogue-controls{bottom:max(5px,env(safe-area-inset-bottom))}
+#epilogue-text{text-wrap:pretty}
+@media(max-height:470px){#epilogue-caption{width:min(81vw,530px);bottom:calc(env(safe-area-inset-bottom) + 52px);padding:7px 12px 9px}}

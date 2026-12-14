@@ -82,6 +82,14 @@
       }
     },
     {
+      "id": "kyubi-hall-portrait-3poses-80x112",
+      "type": "character",
+      "path": "assets/characters/npc/kyubi-hall-portrait-3poses-80x112.png",
+      "status": "approved",
+      "usage": "fox-hall-cutscene",
+      "dimensions": {"width": 240, "height": 112}
+    },
+    {
       "id": "opening-movie",
       "type": "other",
       "path": "assets/prologue/opening.mp4",

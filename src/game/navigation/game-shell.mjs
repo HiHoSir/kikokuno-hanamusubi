@@ -6,6 +6,9 @@ import {pendingRestoreLocation,routeForSavedGame,saveAutoGame,saveManualGame}
 
 import {bindEndingMovie} from './ending-movie.mjs?v=water-gate-movie-1';
 
+import {playEpilogue} from '../story/epilogue.mjs?v=1';
+const epilogueMode=new URL(location.href).searchParams.get('epilogue')==='1';
+
 const root = new URL('../../../', import.meta.url);
 // Scene HTML itself needs a fresh URL, not just the top-level title page.
 const build = new URL(location.href).searchParams.get('build');
@@ -38,6 +41,7 @@ function normalize(url) {
   if (target.origin !== root.origin || !routes.has(target.pathname)) {
     throw new Error('ゲーム本編以外への画面切替は禁止: ' + target.href);
   }
+  if(epilogueMode)target.searchParams.set('epilogue','1');
   if(build) target.searchParams.set('build',build);
   return target;
 }
@@ -52,6 +56,7 @@ function navigate(target, sourceWindow) {
   if (sourceWindow && sourceWindow !== frame.contentWindow) {
     throw new Error('現在のゲーム画面からのみ遷移できます');
   }
+  if(epilogueMode&&sourceWindow)return;
   if(sourceWindow) autosave(sourceWindow);
   const next = normalize(target);
   const route = next.pathname + next.search;
@@ -60,7 +65,9 @@ function navigate(target, sourceWindow) {
   curtain.hidden = false;
   frame.title = '鬼哭の花結び ' + routes.get(next.pathname).label;
   const nextTrack = routes.get(next.pathname).track;
-  if (audio.trackName !== nextTrack) audio.switchTrack(nextTrack);
+  if(!epilogueMode){
+    if (audio.trackName !== nextTrack) audio.switchTrack(nextTrack);
+  }
   frame.src = next.href;
 }
 // The scene's own state is the only reliable position source (village pixels,
@@ -75,11 +82,13 @@ function snapshot(sourceWindow){
   }catch{return null;}
 }
 function autosave(sourceWindow){
+  if(epilogueMode)return {accepted:false};
   const position=snapshot(sourceWindow);
   if(!position)return {accepted:false,message:'自動保存できる場面ではありません。'};
   return saveAutoGame(position);
 }
 function manualSave(){
+  if(epilogueMode)return {accepted:false};
   const position=snapshot();
   if(!position)return {accepted:false,message:'読み込み中は記録できません。'};
   return saveManualGame(position);
@@ -118,6 +127,9 @@ function playWaterGateEnding(sourceWindow){
   audio.suspendForCutscene();
   void ending.start();
 }
+document.querySelector('#ending-epilogue')?.addEventListener('click',()=>{
+  window.KIKOKU_ROUTE.go('./?build=story-epilogue-1&epilogue=1');
+});
 window.KIKOKU_GAME = Object.freeze({acceptsChild, navigate, audio, autosave,manualSave,playInnMorning,playWaterGateEnding});
 globalThis.setInterval?.(()=>{
   if(!document.hidden)autosave();
@@ -130,5 +142,9 @@ frame.addEventListener('load', () => {
     // Keep the transition cover if a scene was unexpectedly replaced.
   }
 });
-const restore=pendingRestoreLocation();
-navigate((restore&&routeForSavedGame({location:restore},root))||new URL('src/game/village/',root));
+if(epilogueMode){
+  playEpilogue({frame,doc:document,navigate:route=>navigate(new URL(route,location.href)),settle:()=>{curtain.hidden=true;},audio});
+}else{
+  const restore=pendingRestoreLocation();
+  navigate((restore&&routeForSavedGame({location:restore},root))||new URL('src/game/village/',root));
+}

@@ -28,11 +28,11 @@ export function objectiveForStage(stage){
     case 'cove':return '白妙の話を聞いた。海の入り江で潮平を探そう';
     case 'foxVictory':return '九尾の社で花結びの儀を執り行おう';
     case 'foxReconciled':return '天妖の社で白妙に会おう';
-    case 'tenyoGateReady':return '天妖の社の水上門をくぐろう';
+    case 'tenyoGateReady':return '天妖の社の水上門の中央をくぐろう';
     case 'complete':return '鬼哭の花結び　完';
-    case 'fox':return '水鏡に映った景色を追い、西の九尾の社へ';
-    case 'waterfall':return '旅の薬師に教わった龍神の滝で、花びらを水鏡に映そう';
-    case 'forest':return '潮花の花びらを手に入れた。北東の忘れの森へ';
-    default:return '里長の話を聞こう';
+    case 'fox':return '水鏡に映った九尾を訪ねよう。西の山、長い石段の先に九尾の社がある';
+    case 'waterfall':return '龍神の滝で、花びらを水鏡にかざそう';
+    case 'forest':return '北東の忘れの森で、旅の薬師に花びらを見せよう';
+    default:return '鬼灯村の北、鐘楼のそばで里長の話を聞こう';
   }
 }

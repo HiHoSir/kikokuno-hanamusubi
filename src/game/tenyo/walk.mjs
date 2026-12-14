@@ -5,7 +5,7 @@ import {paddedCameraStart} from '../ui/padded-camera.mjs';
 import {bindDialogue} from '../village/dialogue.mjs';
 import {residentInFront,walkFrame} from '../village/residents.mjs?v=shared-walk-1';
 import {hizukiWalkDistance} from '../village/movement.mjs?v=shared-walk-1';
-import {readStoryStage,advanceStoryStage,objectiveForStage} from '../story/chapter-one.mjs?v=ff-area-1-waterfall-1-tenyo-ending-1';
+import {readStoryStage,advanceStoryStage} from '../story/chapter-one.mjs?v=ff-area-1-waterfall-1-tenyo-ending-1';
 import {openTenyoEndingGate,finishTenyoEnding} from '../story/fox-finale.mjs?v=tenyo-ending-1';
 import {consumeRestorePosition} from '../save/save-game.mjs?v=save-slots-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1';
 import {WORLD_ACTOR_FRAME} from '../ui/world-scale.mjs';
@@ -15,7 +15,6 @@ const {SMModel,SMRender}=globalThis;
 const scene=document.querySelector('#scene');
 const ctx=scene.getContext('2d',{alpha:false});
 const interactionHint=document.querySelector('#interaction-hint');
-const objective=document.querySelector('#objective');
 const load=document.querySelector('#load');
 const buttons=[...document.querySelectorAll('[data-dir]')];
 const directions={down:[0,1,0,'d'],up:[0,-1,1,'u'],right:[1,0,2,'r'],left:[-1,0,3,'l']};
@@ -138,7 +137,7 @@ async function start(){
   if(!SMModel||!SMRender)throw new Error('天妖の社の描画エンジンが読み込めません');
   const mapUrl=new URL('../../../data/maps/tenyo-sanctuary/scene.json',import.meta.url);
   // A fresh scene JSON is essential after the accepted NPC assets change.
-  mapUrl.searchParams.set('v','tenyo-dialogue-waterfall-1-water-gate-movie-1');
+  mapUrl.searchParams.set('v','story-epilogue-1');
   const response=await fetch(mapUrl);
   if(!response.ok)throw new Error('天妖の社のマップデータを読めません');
   const map=SMModel.parse(await response.text());
@@ -220,8 +219,7 @@ async function start(){
   const face=savedPoint?.face??1;
   const state={x:initialFoot.x,y:initialFoot.y,
     face,dir:facing[face],moving:false,distance:0,steps:0};
-  function refreshObjective(){
-    objective.textContent=objectiveForStage(readStoryStage());
+  function refreshDialogue(){
     for(const npc of residents)npc.lines=storyLines(npc);
   }
   let showingEnding=false;
@@ -235,9 +233,9 @@ async function start(){
       placeGateGuards();
       window.parent.KIKOKU_GAME.autosave(window);
     }
-    refreshObjective();
+    refreshDialogue();
   });
-  refreshObjective();
+  refreshDialogue();
 
   // Preserve the separately approved sanctuary waterfall loop without
   // bypassing the existing audio ON/OFF or iOS user-gesture restrictions.
@@ -276,7 +274,7 @@ async function start(){
     if(previewMode||showingEnding||(!finishTenyoEnding()&&readStoryStage()!=='complete'))return;
     showingEnding=true;
     clearInput();
-    refreshObjective();
+    refreshDialogue();
     window.parent.KIKOKU_GAME.autosave(window);
     waterfall.pause();
     window.parent.KIKOKU_GAME.playWaterGateEnding(window);

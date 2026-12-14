@@ -15,8 +15,8 @@ function warp(s,id,x,y,face=s.face){return {...s,id,x,y,phase:0,face,moving:fals
 export function act(s){
  if(s.fx>0)return s;
  if(s.id===2&&close(s.x,384,90)){
-  if(s.coin===0)return {...s,note:'柵は閉じている。廻廊で古銭を探そう。'};
-  if(s.coin===1)return {...s,coin:2,note:'木柵が開いた。'};
+  if(s.coin===0)return {...s,note:'古びた賽銭箱が置いてある。奥の木柵は閉じている。'};
+  if(s.coin===1)return {...s,coin:2,note:'古銭を賽銭箱に納めた。かたん、と木の音がした。'};
   return {...s,note:'木柵は開いている。'};
  }
  if(s.id===5&&s.torn&&close(s.x,COIN_X,47)&&s.coin===0)return {...s,coin:1,note:'古銭を拾った。'};

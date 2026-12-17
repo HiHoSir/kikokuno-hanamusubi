@@ -259,7 +259,7 @@ try{
     document.elementFromPoint(1,1)===cover&&document.elementFromPoint(innerWidth-2,innerHeight-2)===cover;
   });
   await curtain.waitFor({state:'hidden'});
-  assert.match(await frame.locator('#shop-message').textContent(),/おはようございます。体力と術力が回復/);
+  assert.match(await frame.locator('#shop-message').textContent(),/おはようございます。体力と技が回復/);
   assert.deepEqual(await snapshot(),before,'wake in the same inn at the same position');
   assert.deepEqual((await sounds()).slice(count),[{covered:true,started:muted?0:2}]);
   const healed=await player();

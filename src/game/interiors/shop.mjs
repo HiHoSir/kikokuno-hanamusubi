@@ -7,7 +7,7 @@ export function stayAtInn(hero,price=INN_PRICE){
  const player=normalizePlayer(hero);
  if(player.gold<price)return {accepted:false,player,message:'両が足りません。'};
  const next=normalizePlayer({...player,gold:player.gold-price,hp:player.maxhp,mp:player.maxmp});
- return {accepted:true,player:next,message:'ごゆっくり。体力と術力が回復しました。'};
+ return {accepted:true,player:next,message:'ごゆっくり。体力と技が回復しました。'};
 }
 
 const titles={teahouse:'茶店の品書き',armory:'兵具屋の品書き',inn:'宿'};
@@ -27,14 +27,14 @@ export function createVillageShop({panel,title,wallet,options,message,clearInput
      goods=armoryStock.map(item=>({id:item.id,label:item.name+'　'+item.price+'両（'+
        (item.attack?'攻撃+'+item.attack:'守備+'+item.defense)+'）'}));
    }else{
-     goods=[{id:'sleep',label:'一泊する　'+INN_PRICE+'両（体力・術力を回復）'}];
+     goods=[{id:'sleep',label:'一泊する　'+INN_PRICE+'両（体力・技を回復）'}];
    }
    return [...goods,{id:'exit',label:'もどる'}];
  }
  function refresh(){
    const hero=player();
    wallet.textContent=(isTrial()?'試用所持金 ':'所持金 ')+hero.gold+'両';
-   if(isTrial()&&panel.dataset.layout!=='armory')wallet.textContent+='　体力 '+hero.hp+'/'+hero.maxhp+'　術力 '+hero.mp+'/'+hero.maxmp;
+   if(isTrial()&&panel.dataset.layout!=='armory')wallet.textContent+='　体力 '+hero.hp+'/'+hero.maxhp+'　技 '+hero.mp+'/'+hero.maxmp;
    const scroll=options.scrollTop;
    options.replaceChildren();
    for(const [index,item] of entries(hero).entries()){
@@ -88,7 +88,7 @@ export function createVillageShop({panel,title,wallet,options,message,clearInput
            staying=true;
            clearInput();
            const wake=()=>{
-             message.textContent='おはようございます。体力と術力が回復しました。';
+             message.textContent='おはようございます。体力と技が回復しました。';
              refresh();
            };
            game.playInnMorning(globalThis,wake)

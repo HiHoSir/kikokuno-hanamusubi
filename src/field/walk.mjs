@@ -1,7 +1,7 @@
 import {FOX_FIELD_APPROACH as foxFoot} from './fox-ascent-landmark.mjs';
 import {FOX_SET_CACHE,isOverlookPoint,overlookAction,PASSAGE_LENGTH,PASSAGE_SEGMENT} from '../../data/maps/fox-shrine/secret.mjs?v=fox-gear-set-1-fox-shrine-polish-1';
 import {foxOverlookProps} from './fox-overlook-art.mjs';
-import {createVillageShop} from '../game/interiors/shop.mjs?v=field-rest-stops-1';
+import {createVillageShop} from '../game/interiors/shop.mjs?v=field-rest-stops-1-gi-label-1';
 import {contact, createFieldRenderer, fieldStep, loadFieldArt, villageArrival, fieldExitPosition, world} from './runtime.mjs?v=fox-field-stairs-1-shared-field-entrances-1-mountain-tunnel-1-ff-area-1-waterfall-1-kyubi-1-fox-overlook';
 import {FIELD_PLACE_ROUTES} from './landmarks.mjs?v=1-mountain-tunnel-1-ff-area-1-waterfall-1-kyubi-1';
 import {BATTLE_REQUEST_KEY,FIELD_RETURN_KEY,chooseFieldEncounter,collectFind,readPlayer,savePlayer} from '../game/battle/rules.mjs?v=equipment-4slots-2-cave-quest-1-finds-1-guardian-1-regional-1-pools-1-forest-palettes-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop-fox-overlook-1-gear-set-1-fox-shrine-polish-1';

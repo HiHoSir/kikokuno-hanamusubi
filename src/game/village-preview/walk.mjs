@@ -8,7 +8,7 @@ import {pixelViewport} from '../village/render.mjs';
 import {bindDialogue} from '../village/dialogue.mjs?v=inn-rescue-1';
 import {consumeRestorePosition} from '../save/save-game.mjs?v=kozuene-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-ff-area-1-forest-gear-kozuene-shop-waterfall-1';
 import {SHIOMACHI_ARMORY_STOCK} from '../../../data/maps/shiomachi-village/armory.mjs?v=shiomachi-gear-1';
-import {createShiomachiInteriorPreview} from '../shiomachi/interior-preview.mjs?v=inn-morning-1-armory-side-panel-1-trial-gold-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-live-inn-1-forest-gear-kozuene-shop-padded-1';
+import {createShiomachiInteriorPreview} from '../shiomachi/interior-preview.mjs?v=inn-morning-1-armory-side-panel-1-trial-gold-1-tunnel-puzzle-1-tunnel-floors-1-inn-rescue-1-live-inn-1-forest-gear-kozuene-shop-padded-1-gi-label-1';
 
 const assets={
  hero:'characters/hizuki/walk-4dir-80x112.png',

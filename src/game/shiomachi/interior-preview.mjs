@@ -7,7 +7,7 @@ import {makeWalk,hizukiWalkDistance} from '../village/movement.mjs?v=shared-walk
 import {normalizePlayer,DEFAULT_PLAYER} from '../battle/rules.mjs?v=equipment-4slots-2-cove-shells-1-shiomachi-gear-1-cave-quest-1-finds-1-guardian-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop';
 import {SHIOMACHI_ARMORY_STOCK} from '../../../data/maps/shiomachi-village/armory.mjs?v=shiomachi-gear-1';
 
-import {createVillageShop} from '../interiors/shop.mjs?v=shared-shops-1-cave-quest-1-finds-1-guardian-1-inn-stay-1-inn-morning-1-armory-side-panel-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop';
+import {createVillageShop} from '../interiors/shop.mjs?v=shared-shops-1-cave-quest-1-finds-1-guardian-1-inn-stay-1-inn-morning-1-armory-side-panel-1-tunnel-puzzle-1-tunnel-floors-1-forest-gear-kozuene-shop-gi-label-1';
 
 export function createShiomachiInteriorPreview({
  ctx,images,viewport,clearInput,shopPanel,previewMode,

@@ -283,6 +283,7 @@ test('shop/inn preview uses actual purchase rules on volatile player data',()=>{
  assert.equal(lost.accepted,false);
  assert.equal(lost.player.gold,1);
  const healed=stayAtInn(hero);
+ assert.equal(healed.message,'ごゆっくり。体力と技が回復しました。');
  assert.equal(healed.accepted,true);
  assert.equal(healed.player.hp,healed.player.maxhp);
  assert.equal(healed.player.mp,healed.player.maxmp);

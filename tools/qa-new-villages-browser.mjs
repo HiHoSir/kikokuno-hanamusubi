@@ -125,7 +125,7 @@ try{
    await page.locator('#shop-panel').waitFor({state:'visible',timeout:4000});
    assert.match(await page.locator('#shop-title').textContent(),/試用/);
    await page.locator('[data-shop-item="sleep"]').tap();
-   assert.match(await page.locator('#shop-message').textContent(),/体力と術力が回復/);
+   assert.match(await page.locator('#shop-message').textContent(),/体力と技が回復/);
    assert.match(await page.locator('#shop-wallet').textContent(),map.id==='forest'?/1680両/:/230両/);
    await page.locator('#action-b').tap();
    await pressUntil('ArrowRight','x','min',416);
